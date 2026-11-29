@@ -58,14 +58,17 @@ def ecos_lf(key):
     # 통계표 목록에서 '유동성' 표를 찾고, 그 안에서 Lf 항목을 찾음
     try: tl=get(f"https://ecos.bok.or.kr/api/StatisticTableList/{key}/json/kr/1/10000/")["StatisticTableList"]["row"]
     except Exception as e: say("ECOS 표목록 실패:",e); return {}
-    tabs=[t for t in tl if "유동성" in (t.get("STAT_NAME") or "") and t.get("STAT_CODE")]
+    tabs=[t for t in tl if "유동성" in (t.get("STAT_NAME") or "") and re.fullmatch(r"\d{3}Y\d{3}",t.get("STAT_CODE") or "")]
+    # 원계열 표를 먼저, 신지표(172Y)를 구지표(112Y)보다 먼저
+    tabs.sort(key=lambda t:("계절조정" in t["STAT_NAME"], not t["STAT_CODE"].startswith("172"), t["STAT_CODE"]))
     for t in tabs: say("ECOS 유동성 표:",t.get("STAT_CODE"),t.get("STAT_NAME"))
     for t in tabs:
         code=t["STAT_CODE"]
         try: items=get(f"https://ecos.bok.or.kr/api/StatisticItemList/{key}/json/kr/1/1000/{code}")["StatisticItemList"]["row"]
         except Exception as e: say("항목목록 실패",code,e); continue
-        lf=[i for i in items if re.search(r"Lf|광의유동성",(i.get("ITEM_NAME") or "")) and ((i.get("CYCLE") or "M")=="M")]
-        for i in lf: say("  Lf 후보:",code,i.get("ITEM_CODE1"),i.get("ITEM_NAME"),i.get("CYCLE"))
+        lf=[i for i in items if re.match(r"\s*Lf",(i.get("ITEM_NAME") or "")) and ((i.get("CYCLE") or "M")=="M")]
+        lf.sort(key=lambda i:len(i.get("ITEM_NAME") or ""))          # 가장 큰 합계 항목(이름이 짧은 것)을 우선
+        for i in lf: say("  Lf 후보:",code,i.get("ITEM_CODE"),i.get("ITEM_NAME"),i.get("CYCLE"))
         if not lf: say("  (이 표에는 Lf 항목 없음) 항목 예:",[i.get("ITEM_NAME") for i in items[:6]])
         # 증가율 항목이 있으면 우선, 없으면 수준값에서 직접 계산
         def pick(pred):
@@ -73,12 +76,12 @@ def ecos_lf(key):
                 if pred(i.get("ITEM_NAME") or ""): return i
         inc=pick(lambda n:"증감률" in n or "증가율" in n)
         if inc:
-            rows=ecos_rows(key,code,"M","200001",ym_now(),inc["ITEM_CODE1"])
+            rows=ecos_rows(key,code,"M","200001",ym_now(),inc["ITEM_CODE"])
             r={x["TIME"]:to_f(x["DATA_VALUE"]) for x in rows if to_f(x["DATA_VALUE"]) is not None}
             if r: say("Lf 증가율 항목 사용:",inc["ITEM_NAME"],len(r)); return r
-        lev=pick(lambda n:"평잔" in n and "계절" not in n) or pick(lambda n:"계절" not in n) or (lf[0] if lf else None)
+        lev=pick(lambda n:"계절" not in n) or (lf[0] if lf else None)
         if lev:
-            rows=ecos_rows(key,code,"M","199901",ym_now(),lev["ITEM_CODE1"])
+            rows=ecos_rows(key,code,"M","199901",ym_now(),lev["ITEM_CODE"])
             lv={x["TIME"]:to_f(x["DATA_VALUE"]) for x in rows if to_f(x["DATA_VALUE"]) is not None}
             r={}
             for m,v in lv.items():
