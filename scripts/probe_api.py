@@ -9,7 +9,7 @@ U={"상세(Dev)":"https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMS
 "분양권":"https://apis.data.go.kr/1613000/RTMSDataSvcSilvTrade/getRTMSDataSvcSilvTrade",
 "단지목록":"https://apis.data.go.kr/1613000/AptListService3/getSigunguAptList3"}
 for n,u in U.items():
-    for lawd,ym in (("11680","202610"),("48330","202610")):
+    for lawd,ym in (("11680","202610"),("48330","202609"),("11680","202411")):
         q=f"{u}?serviceKey={kk}&LAWD_CD={lawd}&DEAL_YMD={ym}&numOfRows=3&pageNo=1&sigunguCode={lawd}"
         try:
             with urllib.request.urlopen(q,timeout=30) as r: b=r.read().decode("utf-8","replace"); print(n,lawd,r.status,b[:260].replace("\n"," "))
