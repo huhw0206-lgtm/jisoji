@@ -91,7 +91,9 @@ S=rep(S,'Q("#viewDan").hidden=!dan;','Q("#viewDan").hidden=!dan;Q("#viewBiz").hi
 S=rep(S,'flow||cmp||dan?"false":"page");','flow||cmp||dan||biz?"false":"page");Q("#tabBiz").setAttribute("aria-current",biz?"page":"false");')
 _bp=J("data","biz.json")
 _bd=open(_bp,encoding="utf-8").read().strip() if os.path.exists(_bp) else "{}"
-S=S.rstrip()+"\n<script>\n"+_bj.replace("__BIZDATA__",_bd)+"\n</script>\n"
+_pp=J("data","policies.json")
+_pd=open(_pp,encoding="utf-8").read().strip() if os.path.exists(_pp) else '{"items":[]}'
+S=S.rstrip()+"\n<script>\n"+_bj.replace("__BIZDATA__",_bd).replace("__POLDATA__",_pd)+"\n</script>\n"
 assert S.rstrip().endswith("</script>")
 S=S.rstrip()+"\n"+js
 os.makedirs(J("build"),exist_ok=True)

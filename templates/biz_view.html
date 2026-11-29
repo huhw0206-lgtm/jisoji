@@ -26,10 +26,24 @@
 #viewBiz .bz-ref{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 3}
 #viewBiz .bz-ln{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
 #viewBiz .bz-tip{position:absolute;top:0;left:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:12px;white-space:nowrap;display:none}
+#viewBiz .sg-t td:first-child,#viewBiz .sg-t th:first-child{width:78px;white-space:nowrap}
+#viewBiz .sg-t td{text-align:left;vertical-align:top}
+#viewBiz .sg-t th{text-align:left}
+#viewBiz .sg-up{color:var(--up);font-weight:600;white-space:nowrap}
+#viewBiz .sg-dn{color:var(--down);font-weight:600;white-space:nowrap}
+#viewBiz .sg-eq{color:var(--eq);font-weight:600;white-space:nowrap}
+#viewBiz .sg-sum{margin:6px 0 2px;font-size:15px;font-weight:600}
+#viewBiz details{margin-top:6px}
+#viewBiz summary{cursor:pointer;color:var(--accent);font-size:12.5px}
+#viewBiz .pl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px;font-size:13px}
+#viewBiz .pl li{display:grid;grid-template-columns:58px 1fr;gap:6px}
+#viewBiz .pl .pm{color:var(--mute)}
+#viewBiz .pl small{display:block;color:var(--mute)}
 #viewBiz .bz-empty{color:var(--mute);padding:10px 0}
 </style>
 <div class="view" id="viewBiz" hidden>
   <h1 id="bz_title">월간 보고서</h1>
+  <div class="bz-sec" id="bz_sig"></div>
   <div class="bz-rng" id="bz_rng"></div>
   <div id="bz_body"></div>
   <div class="bz-note">
@@ -42,6 +56,7 @@
 <script>
 (function(){
 const BZ=__BIZDATA__;
+const POL=__POLDATA__;
 const $=id=>document.getElementById(id);
 const fmtM=m=>m.slice(0,4)+"."+m.slice(4);
 const sgn=(v,d,u)=>(v>0?"+":"")+v.toFixed(d)+(u||"");
@@ -93,6 +108,32 @@ function bindTips(){
     svg.addEventListener("mousemove",mv);svg.addEventListener("mouseleave",out);svg.addEventListener("touchstart",mv,{passive:true});svg.addEventListener("touchmove",mv,{passive:true});svg.addEventListener("touchend",out);
   });
 }
+/* ---- 종합 시그널: 지표 3개는 데이터로 자동 판정, 정책 3개는 정책 목록(data/policies.json)의 최근 6개월 방향으로 판정 ---- */
+function ser(k){const s=BZ[k]||{},ms=Object.keys(s).sort();return {s,ms}}
+function runLen(s,ms,dir){let n=0;for(let i=ms.length-1;i>0;i--){const df=s[ms[i]]-s[ms[i-1]];if(dir>0?df>1e-9:df<-1e-9)n++;else break}return n}
+function sigCoin(){const {s,ms}=ser("coin");if(ms.length<2)return null;const m=ms[ms.length-1],df=s[m]-s[ms[ms.length-2]],up=df>1e-9,dn=df<-1e-9;
+  const run=runLen(s,ms,up?1:-1);return {sg:up?1:dn?-1:0,tx:`동행지수 순환변동치 ${s[m].toFixed(1)} (${fmtM(m)}) · 전월 대비 ${sgn(df,1)}`+(run>1?` · ${run}개월 연속 ${up?"상승":"하락"}`:"")+(s[m]>=100?" · 기준선(100) 위":" · 기준선(100) 아래")}}
+function sigRate(){const {s,ms}=ser("rate");if(ms.length<2)return null;const m=ms[ms.length-1];let i=ms.length-1;while(i>0&&Math.abs(s[ms[i]]-s[ms[i-1]])<1e-9)i--;
+  if(i===0)return {sg:0,tx:`기준금리 ${s[m]}% (${fmtM(m)})`};const df=s[ms[i]]-s[ms[i-1]];
+  return {sg:df>0?-1:1,tx:`기준금리 ${+s[m].toFixed(2)}% (${fmtM(m)}) · 마지막 변경 ${fmtM(ms[i])} ${sgn(df,2,"%p")} ${df>0?"인상":"인하"}`}}   // 금리 인상=하락 시그널
+function sigLf(){const {s,ms}=ser("lf");if(ms.length<2)return null;const m=ms[ms.length-1],df=s[m]-s[ms[ms.length-2]],up=df>1e-9,dn=df<-1e-9;
+  const run=runLen(s,ms,up?1:-1);return {sg:up?1:dn?-1:0,tx:`Lf 증가율 ${s[m].toFixed(2)}% (${fmtM(m)}) · 전월 대비 ${sgn(df,2,"%p")}`+(run>1?` · ${run}개월 연속 ${up?"증가":"감소"}`:"")}}
+function sigPol(c){const now=new Date(),cur=now.getFullYear()*12+now.getMonth();
+  const items=(POL.items||[]).filter(x=>x.c===c).sort((a,b)=>(b.ym||"").localeCompare(a.ym||""));
+  let sc=0;for(const x of items){if(!x.ym)continue;const [y,mo]=x.ym.split("-").map(Number),age=cur-(y*12+mo-1);if(age<0||age>5)continue;sc+=x.d*(age<=2?1:0.5)}
+  const top=items.filter(x=>x.ym).slice(0,2);
+  return {sg:sc>=1?1:sc<=-1?-1:0,items,tx:top.map(x=>fmtM(x.ym.replace("-",""))+" "+x.t).join(" / ")}}
+const sgCls=g=>g>0?"sg-up":g<0?"sg-dn":"sg-eq",sgTxt=g=>g>0?"▲ 상승시그널":g<0?"▼ 하락시그널":"– 중립";
+function polList(items){return `<details><summary>정책 흐름 보기 (${items.length}건)</summary><ul class="pl">`+items.map(x=>`<li><span class="pm">${x.ym?x.ym.replace("-","."):"-"}</span><span><span class="${sgCls(x.d)}">${x.d>0?"▲":x.d<0?"▼":"–"}</span> ${x.t}${x.n?`<small>${x.n}</small>`:""}</span></li>`).join("")+`</ul></details>`}
+function drawSig(){
+  const rows=[["내수경기",sigCoin()],["기준금리",sigRate()],["유동성",sigLf()]],P=[["수요정책","demand"],["대출","loan"],["세금","tax"]];
+  const out=[];rows.forEach(([n,r])=>out.push(`<tr><td>${n}</td><td class="${r?sgCls(r.sg):""}">${r?sgTxt(r.sg):"-"}</td><td>${r?r.tx:"데이터 없음"}</td></tr>`));
+  P.forEach(([n,c])=>{const r=sigPol(c);out.push(`<tr><td>${n}</td><td class="${sgCls(r.sg)}">${sgTxt(r.sg)}</td><td>${r.tx||"등록된 정책 없음"}${r.items.length?polList(r.items):""}</td></tr>`)});
+  const all=[...rows.map(x=>x[1]),...P.map(x=>sigPol(x[1]))].filter(Boolean),up=all.filter(x=>x.sg>0).length,dn=all.filter(x=>x.sg<0).length,eq=all.length-up-dn;
+  const mood=up>dn?"상승 우위":dn>up?"하락 우위":"균형";
+  $("bz_sig").innerHTML=`<div class="bz-hd"><span class="bz-nm">종합 시그널 · 경제 및 정책</span><span class="bz-sum"><small>정책 갱신 ${POL.updated||"-"}</small></span></div><div class="sg-sum">상승 ${up} · 하락 ${dn} · 중립 ${eq} → <span class="${up>dn?"sg-up":dn>up?"sg-dn":"sg-eq"}">${mood}</span></div><table class="sg-t"><thead><tr><th>구분</th><th>시그널</th><th>근거</th></tr></thead><tbody>${out.join("")}</tbody></table>
+  <div class="bz-note" style="margin-top:8px"><div>· 내수경기·기준금리·유동성은 위 데이터로 자동 판정합니다(금리 인상, 유동성 감소는 부동산 하락 시그널). 정책은 최근 6개월 정책 방향의 합으로 판정하며, 최근 3개월은 비중을 2배로 둡니다.</div></div>`;
+}
 function draw(){
   const body=$("bz_body");let latestAll="";const html=[];
   for(const d of defs){
@@ -113,6 +154,7 @@ function draw(){
   $("bz_rng").innerHTML="<span>그래프 기간</span>"+[[36,"3년"],[60,"5년"],[120,"10년"],[0,"전체"]].map(([n,t])=>`<button data-n="${n}" aria-pressed="${n===RNG}">${t}</button>`).join("");
   $("bz_rng").querySelectorAll("button").forEach(b=>b.onclick=()=>{RNG=+b.dataset.n;draw()});
   bindTips();
+  drawSig();
 }
 draw();
 })();
