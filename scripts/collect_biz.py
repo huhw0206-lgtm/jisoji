@@ -58,18 +58,19 @@ def ecos_lf(key):
     # 통계표 목록에서 '유동성' 표를 찾고, 그 안에서 Lf 항목을 찾음
     try: tl=get(f"https://ecos.bok.or.kr/api/StatisticTableList/{key}/json/kr/1/10000/")["StatisticTableList"]["row"]
     except Exception as e: say("ECOS 표목록 실패:",e); return {}
-    tabs=[t for t in tl if "유동성" in t.get("STAT_NAME","") and t.get("CYCLE","")!="" and "M" in t.get("CYCLE","")]
+    tabs=[t for t in tl if "유동성" in (t.get("STAT_NAME") or "") and t.get("STAT_CODE")]
     for t in tabs: say("ECOS 유동성 표:",t.get("STAT_CODE"),t.get("STAT_NAME"))
     for t in tabs:
         code=t["STAT_CODE"]
         try: items=get(f"https://ecos.bok.or.kr/api/StatisticItemList/{key}/json/kr/1/1000/{code}")["StatisticItemList"]["row"]
         except Exception as e: say("항목목록 실패",code,e); continue
-        lf=[i for i in items if re.search(r"Lf|광의유동성",i.get("ITEM_NAME","")) and i.get("CYCLE","M")=="M"]
-        for i in lf: say("  Lf 후보:",code,i.get("ITEM_CODE1"),i.get("ITEM_NAME"))
+        lf=[i for i in items if re.search(r"Lf|광의유동성",(i.get("ITEM_NAME") or "")) and ((i.get("CYCLE") or "M")=="M")]
+        for i in lf: say("  Lf 후보:",code,i.get("ITEM_CODE1"),i.get("ITEM_NAME"),i.get("CYCLE"))
+        if not lf: say("  (이 표에는 Lf 항목 없음) 항목 예:",[i.get("ITEM_NAME") for i in items[:6]])
         # 증가율 항목이 있으면 우선, 없으면 수준값에서 직접 계산
         def pick(pred):
             for i in lf:
-                if pred(i.get("ITEM_NAME","")): return i
+                if pred(i.get("ITEM_NAME") or ""): return i
         inc=pick(lambda n:"증감률" in n or "증가율" in n)
         if inc:
             rows=ecos_rows(key,code,"M","200001",ym_now(),inc["ITEM_CODE1"])
