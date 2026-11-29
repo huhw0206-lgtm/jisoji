@@ -1,0 +1,1026 @@
+2026-11-30 서울 종로구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 중구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 용산구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 성동구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 광진구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 동대문구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 중랑구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 성북구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 강북구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 도봉구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 노원구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 은평구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 서대문구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 마포구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 양천구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 강서구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 구로구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 금천구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 영등포구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 동작구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 관악구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 서초구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 강남구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 송파구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 강동구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 제물포구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 영종구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 미추홀구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 남동구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 부평구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 계양구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 서해구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 검단구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 강화군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 옹진군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 수원시 장안구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 수원시 권선구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 수원시 팔달구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 수원시 영통구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 성남시 수정구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 성남시 중원구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 성남시 분당구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 의정부시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 안양시 만안구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 안양시 동안구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 부천시 원미구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 부천시 소사구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 부천시 오정구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 광명시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 평택시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 동두천시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 안산시 상록구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 안산시 단원구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 고양시 덕양구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 고양시 일산동구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 고양시 일산서구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 과천시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 구리시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 남양주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 오산시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 시흥시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 군포시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 의왕시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 하남시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 용인시 처인구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 용인시 기흥구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 용인시 수지구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 파주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 이천시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 안성시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 김포시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 화성시 만세구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 화성시 효행구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 화성시 병점구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 화성시 동탄구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 광주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 양주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 포천시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 여주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 연천군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 가평군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 양평군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 중구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 서구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 동구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 영도구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 부산진구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 동래구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 남구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 북구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 해운대구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 사하구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 금정구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 강서구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 연제구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 수영구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 사상구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 기장군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 중구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 동구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 서구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 남구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 북구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 수성구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 달서구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 달성군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 군위군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대전 동구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대전 중구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대전 서구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대전 유성구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대전 대덕구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 광주 동구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 광주 서구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 광주 남구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 광주 북구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 광주 광산구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 울산 중구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 울산 남구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 울산 동구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 울산 북구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 울산 울주군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 세종 세종시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 청주시 상당구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 청주시 서원구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 청주시 흥덕구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 청주시 청원구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 충주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 제천시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 보은군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 옥천군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 영동군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 증평군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 진천군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 괴산군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 음성군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 단양군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 천안시 동남구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 천안시 서북구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 공주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 보령시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 아산시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 서산시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 논산시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 계룡시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 당진시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 금산군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 부여군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 서천군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 청양군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 홍성군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 예산군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 태안군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 포항시 남구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 포항시 북구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 경주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 김천시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 안동시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 연수구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 종로구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 중구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 용산구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 성동구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 광진구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 동대문구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 중랑구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 성북구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 강북구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 도봉구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 노원구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 은평구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 서대문구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 마포구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 양천구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 강서구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 구로구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 금천구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 영등포구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 동작구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 관악구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 서초구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 강남구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 송파구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 서울 강동구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 제물포구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 영종구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 미추홀구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 남동구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 부평구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 계양구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 서해구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 검단구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 강화군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 수원시 장안구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 수원시 권선구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 수원시 팔달구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 수원시 영통구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 성남시 수정구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 성남시 중원구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 성남시 분당구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 의정부시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 안양시 만안구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 안양시 동안구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 부천시 원미구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 부천시 소사구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 부천시 오정구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 광명시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 평택시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 동두천시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 안산시 상록구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 안산시 단원구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 고양시 덕양구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 고양시 일산동구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 고양시 일산서구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 과천시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 구리시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 남양주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 오산시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 시흥시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 군포시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 의왕시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 하남시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 용인시 처인구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 용인시 기흥구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 용인시 수지구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 파주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 이천시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 안성시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 김포시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 화성시 만세구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 화성시 효행구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 화성시 병점구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 화성시 동탄구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 광주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 양주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 포천시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 여주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 연천군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 가평군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경기 양평군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 중구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 서구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 동구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 영도구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 부산진구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 동래구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 남구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 북구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 해운대구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 사하구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 금정구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 강서구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 연제구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 수영구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 사상구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 부산 기장군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 중구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 동구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 서구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 남구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 북구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 수성구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 달서구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 달성군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대구 군위군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대전 동구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대전 중구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대전 서구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대전 유성구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 대전 대덕구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 울산 중구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 울산 남구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 울산 동구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 울산 북구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 울산 울주군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 세종 세종시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 청주시 상당구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 청주시 서원구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 청주시 흥덕구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 청주시 청원구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 충주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 제천시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 보은군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 옥천군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 영동군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 증평군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 진천군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 괴산군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 음성군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충북 단양군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 천안시 동남구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 천안시 서북구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 공주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 보령시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 아산시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 서산시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 논산시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 계룡시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 당진시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 금산군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 부여군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 서천군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 청양군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 홍성군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 예산군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 충남 태안군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 포항시 남구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 포항시 북구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 경주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 김천시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 안동시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 인천 연수구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 구미시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 영주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 영천시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 상주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 문경시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 경산시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 의성군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 청송군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 영양군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 영덕군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 청도군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 고령군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 성주군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 칠곡군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 예천군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 봉화군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 울진군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경북 울릉군: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경남 창원시 의창구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경남 창원시 성산구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경남 창원시 마산합포구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경남 창원시 마산회원구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경남 창원시 진해구: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경남 진주시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경남 통영시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경남 사천시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경남 김해시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경남 밀양시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경남 거제시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-11-30 경남 양산시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
