@@ -99,7 +99,7 @@ def is_done(name):
 def quota_hit(msg):
     m = str(msg)
     return ("resultCode=22" in m or "LIMITED" in m.upper() or "EXCEEDS" in m.upper()
-            or "한도" in m)
+            or "호출 한도 초과" in m or "예산" in m or "분에 도달" in m)
 
 
 def bass_complete(d):

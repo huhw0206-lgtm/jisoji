@@ -136,8 +136,12 @@ def call(url, params, tries=3, soft=False):
             code = (root.findtext(".//resultCode") or "").strip()
             if code not in ("00", "000", "0"):
                 msg = root.findtext(".//resultMsg") or ""
+                if not code:   # 공공데이터포털 게이트웨이 오류 형식 (OpenAPI_ServiceResponse)
+                    msg = " / ".join(x for x in (root.findtext(".//returnReasonCode"), root.findtext(".//returnAuthMsg"), root.findtext(".//errMsg")) if x) or body[:300]
+                    if "LIMITED" in msg.upper() or "EXCEED" in msg.upper(): msg = "호출 한도 초과 " + msg
+                    code = "gw"
                 sys.exit(f"[오류] resultCode={code} {msg}\n주소: {url}\n"
-                         f"(키 종류 Decoding/Encoding, 활성화 대기, 호출 한도, 주소 오타를 확인하세요)")
+                         f"(키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)")
             items = [{c.tag: (c.text or "").strip() for c in it} for it in root.iter("item")]
             total = int(root.findtext(".//totalCount") or 0)
             return items, total
