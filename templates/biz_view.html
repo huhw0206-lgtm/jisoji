@@ -15,10 +15,22 @@
 #viewBiz .bz-eq{color:var(--eq);font-weight:600}
 #viewBiz .bz-more{margin-top:8px;font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);padding:5px 12px}
 #viewBiz .bz-note{color:var(--mute);font-size:12.5px;display:grid;gap:4px;max-width:900px}
+#viewBiz .bz-rng{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;align-items:center}
+#viewBiz .bz-rng span{color:var(--mute);font-size:12.5px;margin-right:2px}
+#viewBiz .bz-rng button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);padding:4px 10px}
+#viewBiz .bz-rng button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+#viewBiz .bz-ch{position:relative;margin-top:10px}
+#viewBiz .bz-ch svg{display:block;width:100%;height:auto;touch-action:pan-y}
+#viewBiz .bz-ax{fill:var(--mute);font-size:11px}
+#viewBiz .bz-gl{stroke:var(--line);stroke-width:1}
+#viewBiz .bz-ref{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 3}
+#viewBiz .bz-ln{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+#viewBiz .bz-tip{position:absolute;top:0;left:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:12px;white-space:nowrap;display:none}
 #viewBiz .bz-empty{color:var(--mute);padding:10px 0}
 </style>
 <div class="view" id="viewBiz" hidden>
   <h1 id="bz_title">월간 보고서</h1>
+  <div class="bz-rng" id="bz_rng"></div>
   <div id="bz_body"></div>
   <div class="bz-note">
     <div>· 판정은 한 달 값이 아니라 흐름으로 보세요. 3개월 이상 같은 방향이 이어질 때 의미 있는 신호로 봅니다.</div>
@@ -34,9 +46,9 @@ const $=id=>document.getElementById(id);
 const fmtM=m=>m.slice(0,4)+"."+m.slice(4);
 const sgn=(v,d,u)=>(v>0?"+":"")+v.toFixed(d)+(u||"");
 const defs=[
- {k:"coin",name:"내수경기(동행지수)",fmt:v=>v.toFixed(1),dec:1,unit:"",mode:"diff",lab:["상향","보합","하향"]},
+ {k:"coin",name:"내수경기(동행지수)",ref:100,fmt:v=>v.toFixed(1),dec:1,unit:"",mode:"diff",lab:["상향","보합","하향"]},
  {k:"rate",name:"기준금리",fmt:v=>(+v.toFixed(2))+"%",dec:2,unit:"%p",mode:"carry",lab:["인상","","인하"]},
- {k:"lf",name:"유동성(Lf, 전년동월대비)",fmt:v=>(v>0?"+":"")+(+v.toFixed(2))+"%",dec:2,unit:"%p",mode:"diff",lab:["증가","보합","감소"]}
+ {k:"lf",name:"유동성(Lf, 전년동월대비)",ref:0,fmt:v=>(v>0?"+":"")+(+v.toFixed(2))+"%",dec:2,unit:"%p",mode:"diff",lab:["증가","보합","감소"]}
 ];
 function judge(d,ms){          // 월별 판정 배열 (0 오름/1 같음/2 내림, 금리는 직전 방향 유지)
   const out={};let last=null;
@@ -48,7 +60,39 @@ function judge(d,ms){          // 월별 판정 배열 (0 오름/1 같음/2 내�
   return out;
 }
 const cls=c=>c===0?"bz-up":c===2?"bz-dn":"bz-eq";
-let N=6;
+let N=6,RNG=60;   // RNG: 그래프에 보일 개월 수(0=전체)
+function chart(d,ms,J){
+  const W=640,H=200,L=44,R=12,T=10,B=24,s=BZ[d.k];
+  const sl=RNG?ms.slice(-RNG):ms; if(sl.length<2)return "";
+  let lo=Math.min(...sl.map(m=>s[m])),hi=Math.max(...sl.map(m=>s[m]));
+  if(d.ref!=null){lo=Math.min(lo,d.ref);hi=Math.max(hi,d.ref)}
+  const pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
+  const X=i=>L+(W-L-R)*i/(sl.length-1),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  const step=d.mode==="carry";
+  let path="";sl.forEach((m,i)=>{const x=X(i),y=Y(s[m]);path+=(i?(step?"H"+x.toFixed(1)+"V"+y.toFixed(1):"L"+x.toFixed(1)+" "+y.toFixed(1)):"M"+x.toFixed(1)+" "+y.toFixed(1))});
+  let g="";for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);g+=`<line class="bz-gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="bz-ax" x="${L-6}" y="${y+4}" text-anchor="end">${(+v.toFixed((hi-lo)/4>=10?0:1)).toLocaleString()}</text>`}
+  const nx=Math.min(6,sl.length);let xs="";for(let k=0;k<nx;k++){const i=Math.round((sl.length-1)*k/(nx-1));xs+=`<text class="bz-ax" x="${X(i)}" y="${H-6}" text-anchor="${k===0?"start":k===nx-1?"end":"middle"}">${fmtM(sl[i])}</text>`}
+  const ref=d.ref!=null?`<line class="bz-ref" x1="${L}" x2="${W-R}" y1="${Y(d.ref)}" y2="${Y(d.ref)}"/><text class="bz-ax" x="${W-R}" y="${Y(d.ref)-4}" text-anchor="end">${d.ref}</text>`:"";
+  const last=sl[sl.length-1];
+  return `<div class="bz-ch" data-k="${d.k}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${d.name} 추이">${g}${xs}${ref}<path class="bz-ln" d="${path}"/><circle cx="${X(sl.length-1)}" cy="${Y(s[last])}" r="3.5" fill="var(--accent)"/><line class="bz-cur" y1="${T}" y2="${H-B}" stroke="var(--accent)" stroke-width="1" style="display:none"/><circle class="bz-dot" r="4" fill="var(--accent)" style="display:none"/></svg><div class="bz-tip"></div></div>`;
+}
+function bindTips(){
+  document.querySelectorAll("#viewBiz .bz-ch").forEach(box=>{
+    const d=defs.find(x=>x.k===box.dataset.k),s=BZ[d.k],ms=Object.keys(s).sort(),sl=RNG?ms.slice(-RNG):ms;
+    const svg=box.querySelector("svg"),cur=svg.querySelector(".bz-cur"),dot=svg.querySelector(".bz-dot"),tip=box.querySelector(".bz-tip");
+    const W=640,H=200,L=44,R=12,T=10,B=24;
+    let lo=Math.min(...sl.map(m=>s[m])),hi=Math.max(...sl.map(m=>s[m]));if(d.ref!=null){lo=Math.min(lo,d.ref);hi=Math.max(hi,d.ref)}
+    const pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
+    const mv=e=>{const r=svg.getBoundingClientRect(),px=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*W;
+      let i=Math.round((px-L)/(W-L-R)*(sl.length-1));i=Math.max(0,Math.min(sl.length-1,i));
+      const x=L+(W-L-R)*i/(sl.length-1),v=s[sl[i]],y=T+(H-T-B)*(1-(v-lo)/(hi-lo));
+      cur.setAttribute("x1",x);cur.setAttribute("x2",x);cur.style.display="";dot.setAttribute("cx",x);dot.setAttribute("cy",y);dot.style.display="";
+      tip.textContent=fmtM(sl[i])+"  "+d.fmt(v);tip.style.display="block";
+      const bw=box.getBoundingClientRect().width,tx=x/W*bw;tip.style.left=Math.min(Math.max(tx-40,0),bw-tip.offsetWidth)+"px";tip.style.top="0px"};
+    const out=()=>{cur.style.display="none";dot.style.display="none";tip.style.display="none"};
+    svg.addEventListener("mousemove",mv);svg.addEventListener("mouseleave",out);svg.addEventListener("touchstart",mv,{passive:true});svg.addEventListener("touchmove",mv,{passive:true});svg.addEventListener("touchend",out);
+  });
+}
 function draw(){
   const body=$("bz_body");let latestAll="";const html=[];
   for(const d of defs){
@@ -60,12 +104,15 @@ function draw(){
     const chg=dv==null?"":(Math.abs(dv)<1e-9?"전월 대비 변동 없음":"전월 대비 "+sgn(dv,d.dec,d.unit));
     const jt=c==null?"":(d.lab[c]||"");
     const rows=ms.slice(-N).reverse().map(x=>`<tr><td>${fmtM(x)}</td><td>${d.fmt(s[x])}</td><td class="${cls(J[x])}">${J[x]==null?"-":(d.lab[J[x]]||"보합")}</td></tr>`).join("");
-    html.push(`<div class="bz-sec"><div class="bz-hd"><span class="bz-nm">${d.name}</span><span class="bz-sum">${d.fmt(s[m])} · <span class="${cls(c)}">${jt||"-"}</span> <small>(${fmtM(m)})</small>${chg?" · "+chg:""}</span></div><table><thead><tr><th>월</th><th>값</th><th>판정</th></tr></thead><tbody>${rows}</tbody></table></div>`);
+    html.push(`<div class="bz-sec"><div class="bz-hd"><span class="bz-nm">${d.name}</span><span class="bz-sum">${d.fmt(s[m])} · <span class="${cls(c)}">${jt||"-"}</span> <small>(${fmtM(m)})</small>${chg?" · "+chg:""}</span></div>${chart(d,ms,J)}<table><thead><tr><th>월</th><th>값</th><th>판정</th></tr></thead><tbody>${rows}</tbody></table></div>`);
   }
   html.push(`<button class="bz-more" id="bz_more">${N>6?"최근 6개월만 보기":"24개월 보기"}</button>`);
   body.innerHTML=html.join("");
   $("bz_title").textContent="월간 보고서"+(latestAll?" · "+fmtM(latestAll):"");
   $("bz_more").onclick=()=>{N=N>6?6:24;draw()};
+  $("bz_rng").innerHTML="<span>그래프 기간</span>"+[[36,"3년"],[60,"5년"],[120,"10년"],[0,"전체"]].map(([n,t])=>`<button data-n="${n}" aria-pressed="${n===RNG}">${t}</button>`).join("");
+  $("bz_rng").querySelectorAll("button").forEach(b=>b.onclick=()=>{RNG=+b.dataset.n;draw()});
+  bindTips();
 }
 draw();
 })();

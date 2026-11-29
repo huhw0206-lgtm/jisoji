@@ -62,6 +62,17 @@ def ecos_lf(key):
     # 원계열 표를 먼저, 신지표(172Y)를 구지표(112Y)보다 먼저
     tabs.sort(key=lambda t:("계절조정" in t["STAT_NAME"], not t["STAT_CODE"].startswith("172"), t["STAT_CODE"]))
     for t in tabs: say("ECOS 유동성 표:",t.get("STAT_CODE"),t.get("STAT_NAME"))
+    # 진단: 표(원계열·계절조정, 신·구지표)별 Lf 전년동월 증가율 최근값을 로그에 남겨 기준 수치와 비교
+    for t in tabs:
+        try:
+            its=get(f"https://ecos.bok.or.kr/api/StatisticItemList/{key}/json/kr/1/1000/{t['STAT_CODE']}")["StatisticItemList"]["row"]
+            cand=sorted([i for i in its if re.match(r"\s*Lf",(i.get("ITEM_NAME") or ""))],key=lambda i:len(i.get("ITEM_NAME") or ""))
+            if not cand: continue
+            rr=ecos_rows(key,t["STAT_CODE"],"M","200001",ym_now(),cand[0]["ITEM_CODE"])
+            lv={x["TIME"]:to_f(x["DATA_VALUE"]) for x in rr if to_f(x["DATA_VALUE"]) is not None}
+            ys=[(m,round((v/lv[f"{int(m[:4])-1}{m[4:]}"]-1)*100,2)) for m,v in sorted(lv.items()) if f"{int(m[:4])-1}{m[4:]}" in lv][-6:]
+            say("  진단",t["STAT_CODE"],t["STAT_NAME"][-12:],ys)
+        except Exception as e: say("  진단 실패",t.get("STAT_CODE"),e)
     for t in tabs:
         code=t["STAT_CODE"]
         try: items=get(f"https://ecos.bok.or.kr/api/StatisticItemList/{key}/json/kr/1/1000/{code}")["StatisticItemList"]["row"]
