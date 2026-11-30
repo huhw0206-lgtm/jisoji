@@ -28,7 +28,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 345
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -43,6 +43,7 @@ jobs:
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           FORCE_BASS: ${{ github.event.inputs.force_master }}
+          MAX_MINUTES: "300"
         run: python scripts/daily_update.py
       - name: 경기지표 수집 (KOSIS·ECOS)
         if: github.event_name != 'push'
