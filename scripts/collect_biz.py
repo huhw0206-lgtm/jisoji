@@ -3,7 +3,7 @@
  - 기준금리: 한국은행(ECOS) 기준금리                          (환경변수 ECOS_API_KEY)
  - 유동성  : 한국은행(ECOS) Lf(광의유동성) 전년동월대비 증가율    (환경변수 ECOS_API_KEY)
 실패해도 기존 data/biz.json 을 그대로 두고 정상 종료합니다(사이트 빌드가 멈추지 않게). 진단 내용은 data/biz_log.txt."""
-import os,sys,json,re,urllib.request,urllib.parse,datetime
+import time, os,sys,json,re,urllib.request,urllib.parse,datetime
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT=os.path.join(ROOT,"data","biz.json"); LOG=os.path.join(ROOT,"data","biz_log.txt")
 log=[]
@@ -30,11 +30,14 @@ def kosis(key):
     end=ym_now()
     for tbl in cands:
         got={}; ok=False
-        for y0 in range(2000,int(end[:4])+1,6):
-            s=f"{y0}01"; e=f"{min(y0+5,int(end[:4]))}12"
+        for y0 in range(2000,int(end[:4])+1,2):   # 응답이 크면 중간에 끊기므로 2년씩 나눠 받음
+            s=f"{y0}01"; e=f"{min(y0+1,int(end[:4]))}12"
             q=urllib.parse.urlencode(dict(method="getList",apiKey=key,itmId="ALL",objL1="ALL",format="json",jsonVD="Y",prdSe="M",startPrdDe=s,endPrdDe=e,orgId="101",tblId=tbl))
-            try: rows=get(base+"Param/statisticsParameterData.do?"+q)
-            except Exception as ex: say("KOSIS",tbl,s,"호출 실패:",ex); rows=[]
+            rows=[]
+            for _try in range(4):   # 끊김(IncompleteRead) 등은 잠시 후 재시도
+                try: rows=get(base+"Param/statisticsParameterData.do?"+q); break
+                except Exception as ex:
+                    say("KOSIS",tbl,s,f"호출 실패({_try+1}/4):",ex); time.sleep(3*(_try+1))
             if isinstance(rows,dict): say("KOSIS",tbl,s,"응답:",str(rows)[:200]); rows=[]
             for r in rows:
                 nm=nospace(" ".join(str(r.get(k,"")) for k in r if k.endswith("_NM")))
@@ -112,7 +115,7 @@ def main():
         if not key: say(name,": API 키가 없어 건너뜁니다"); continue
         try: r=fn(key)
         except Exception as e: say(name,"수집 실패:",e); r={}
-        if r: new[name]=dict(sorted(r.items()))
+        if r: new[name]=dict(sorted({**new.get(name,{}),**r}.items()))   # 일부 구간 호출 실패해도 기존 값은 보존
     new["updated"]=(datetime.datetime.utcnow()+datetime.timedelta(hours=9)).strftime("%Y-%m-%d")
     os.makedirs(os.path.dirname(OUT),exist_ok=True)
     json.dump(new,open(OUT,"w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
