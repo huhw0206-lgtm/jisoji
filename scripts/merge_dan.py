@@ -94,6 +94,19 @@ _bd=open(_bp,encoding="utf-8").read().strip() if os.path.exists(_bp) else "{}"
 _pp=J("data","policies.json")
 _pd=open(_pp,encoding="utf-8").read().strip() if os.path.exists(_pp) else '{"items":[]}'
 S=S.rstrip()+"\n<script>\n"+_bj.replace("__BIZDATA__",_bd).replace("__POLDATA__",_pd)+"\n</script>\n"
+# ---- 오늘의 뉴스 탭
+NWS=open(J("templates","news_view.html"),encoding="utf-8").read()
+_ns=re.search(r"<style>(.*?)</style>",NWS,re.S).group(1)
+_nh=NWS.split("</style>",1)[1]; _nv,_nj=_nh.split("<script>",1); _nj=_nj.rsplit("</script>",1)[0]
+_np=J("data","news.json"); _nd=open(_np,encoding="utf-8").read().strip() if os.path.exists(_np) else '{"days":[]}'
+S=rep(S,"</style>","/* ===== 뉴스 탭 ===== */\n"+_ns+"</style>")
+S=rep(S,'<a href="#biz" id="tabBiz">경기분석</a></nav>','<a href="#biz" id="tabBiz">경기분석</a><a href="#news" id="tabNews">뉴스</a></nav>')
+S=rep(S,"</main>",_nv.strip()+"\n</main>")
+S=rep(S,'biz=location.hash==="#biz";','biz=location.hash==="#biz",news=location.hash==="#news";')
+S=rep(S,'Q("#viewAna").hidden=flow||cmp||dan||biz;','Q("#viewAna").hidden=flow||cmp||dan||biz||news;')
+S=rep(S,'Q("#viewBiz").hidden=!biz;','Q("#viewBiz").hidden=!biz;Q("#viewNews").hidden=!news;')
+S=rep(S,'flow||cmp||dan||biz?"false":"page");','flow||cmp||dan||biz||news?"false":"page");Q("#tabNews").setAttribute("aria-current",news?"page":"false");')
+S=S.rstrip()+"\n<script>\n"+_nj.replace("__NEWSDATA__",_nd)+"\n</script>\n"
 assert S.rstrip().endswith("</script>")
 S=S.rstrip()+"\n"+js
 os.makedirs(J("build"),exist_ok=True)
