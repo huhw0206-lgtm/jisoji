@@ -1,0 +1,33 @@
+name: 과거 거래 수집
+on:
+  workflow_dispatch:
+    inputs:
+      regions:
+        description: "지역명(쉼표로 구분)"
+        default: "경기 성남시 분당구"
+concurrency:
+  group: old
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  old:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: 수집
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          REGIONS: ${{ github.event.inputs.regions }}
+        run: |
+          IFS=',' read -ra R <<< "$REGIONS"
+          python scripts/collect_old.py "${R[@]}"
+      - name: 저장
+        if: always()
+        run: |
+          git config user.name "daily-bot"; git config user.email "daily-bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "과거 거래 수집 $(date -u +%F)"
+          git pull --rebase origin ${{ github.ref_name }} || true
+          git push || true

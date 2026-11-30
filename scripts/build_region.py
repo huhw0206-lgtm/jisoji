@@ -16,6 +16,9 @@ def mm(cur,k):
 def build(folder, region):
     rd=lambda n:pd.read_csv(os.path.join(folder,n),dtype=str)
     t=rd("trades.csv"); b=rd("apt_bass.csv"); rr=rd("rents.csv")
+    _op=os.path.join(folder,"old.csv")
+    if os.path.exists(_op) and os.environ.get("USE_OLD","1")=="1":     # 25개월 이전 거래: '6개월 전 평균' 찾기용 (가격·거래량 창은 최근 기간만 쓰므로 영향 없음)
+        _old=pd.read_csv(_op,dtype=str); t=pd.concat([t,_old[[c for c in _old.columns if c in t.columns]]],ignore_index=True)
     tcan=t[t.cdealType.fillna("")=="O"].drop_duplicates().copy()   # 해제(취소) 신고 건: 표는 거래량에 포함
     t=t[t.cdealType.fillna("")!="O"].drop_duplicates()
     t["amt"]=t.dealAmount.str.replace(",","").astype(float); t["ar"]=t.excluUseAr.astype(float)
@@ -149,7 +152,7 @@ def build(folder, region):
     pb=lambda p:10 if p<20 else 20 if p<30 else 30 if p<40 else 40
     CUR=_asof(); CY,CM=int(CUR[:4]),int(CUR[4:])
     # W6 = 표 기준: 6개월 전 달부터 당월까지
-    W6=[mm(CUR,k) for k in range(-6,1)]; R3=[mm(CUR,k) for k in (-3,-2,-1)]; O3=[mm(CUR,k) for k in (-8,-7,-6)]; M12S=mm(CUR,-11); M13S=mm(CUR,-12); MOLD=mm(CUR,-int(os.environ.get('O_LOOKBACK','24')))   # 6개월 전 거래를 못 찾을 때 거슬러 올라가는 한도(개월)
+    W6=[mm(CUR,k) for k in range(-6,1)]; R3=[mm(CUR,k) for k in (-3,-2,-1)]; O3=[mm(CUR,k) for k in (-8,-7,-6)]; M12S=mm(CUR,-11); M13S=mm(CUR,-12); MOLD=mm(CUR,-int(os.environ.get('O_LOOKBACK','72')))   # 6개월 전 거래를 못 찾을 때 거슬러 올라가는 한도(개월)
     w6=t[t.ym.isin(W6)]
     dist={k:g.amt.sum()/g.pyeong.sum() for k,g in w6.groupby("bd")}
     allp=w6.amt.sum()/w6.pyeong.sum(); c=0.704
@@ -226,6 +229,7 @@ def build(folder, region):
                     _t0=_tk(ar0); _gp=g[g.ar.map(lambda z_:_tk(z_)==_t0).astype(bool)]
                 else: _gp=gb[(gb.ar*1.3/3.3058).round()==pyx]
                 # N: 직전월까지 중 거래가 있는 가장 최근 달의 평균, O: 6개월 전 달(없으면 그 이전 가장 가까운 달)의 평균
+                if os.environ.get("EXCL_DIRECT","0")=="1": _gp=_gp[_gp.dealingGbn.fillna("")!="직거래"]   # 실험: 직거래 제외
                 _ym_n=sorted(m_ for m_ in set(_gp.ym) if m_<=mm(CUR,-1) and m_>=M13S)
                 _ym_o=sorted(m_ for m_ in set(_gp.ym) if m_<=mm(CUR,-6) and m_>=MOLD)
                 _a=_gp[_gp.ym==_ym_n[-1]].amt if _ym_n else _gp.iloc[0:0].amt
