@@ -38,6 +38,8 @@
 #viewBiz .pl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px;font-size:13px}
 #viewBiz .pl li{display:grid;grid-template-columns:58px 1fr;gap:6px}
 #viewBiz .pl .pm{color:var(--mute)}
+#viewBiz a.src{font-size:11px;color:var(--mute);text-decoration:none;border:1px solid var(--line,currentColor);border-radius:8px;padding:0 5px;margin-left:4px;white-space:nowrap;opacity:.85}
+#viewBiz a.src:hover{color:var(--accent)}
 #viewBiz .pl small{display:block;color:var(--mute)}
 #viewBiz .bz-empty{color:var(--mute);padding:10px 0}
 </style>
@@ -122,9 +124,10 @@ function sigPol(c){const now=new Date(),cur=now.getFullYear()*12+now.getMonth();
   const items=(POL.items||[]).filter(x=>x.c===c).sort((a,b)=>(b.ym||"").localeCompare(a.ym||""));
   let sc=0;for(const x of items){if(!x.ym)continue;const [y,mo]=x.ym.split("-").map(Number),age=cur-(y*12+mo-1);if(age<0||age>5)continue;sc+=x.d*(age<=2?1:0.5)}
   const top=items.filter(x=>x.ym).slice(0,2);
-  return {sg:sc>=1?1:sc<=-1?-1:0,items,tx:top.map(x=>fmtM(x.ym.replace("-",""))+" "+x.t).join(" / ")}}
+  return {sg:sc>=1?1:sc<=-1?-1:0,items,tx:top.map(x=>fmtM(x.ym.replace("-",""))+" "+x.t+srcA(x)).join(" / ")}}
+const srcA=x=>x.u&&/^https?:\/\//.test(x.u)?`<a class="src" href="${x.u}" target="_blank" rel="noopener noreferrer">${x.s||"출처"}↗</a>`:"";
 const sgCls=g=>g>0?"sg-up":g<0?"sg-dn":"sg-eq",sgTxt=g=>g>0?"▲ 상승시그널":g<0?"▼ 하락시그널":"– 중립";
-function polList(items){return `<details><summary>정책 흐름 보기 (${items.length}건)</summary><ul class="pl">`+items.map(x=>`<li><span class="pm">${x.ym?x.ym.replace("-","."):"-"}</span><span><span class="${sgCls(x.d)}">${x.d>0?"▲":x.d<0?"▼":"–"}</span> ${x.t}${x.n?`<small>${x.n}</small>`:""}</span></li>`).join("")+`</ul></details>`}
+function polList(items){return `<details><summary>정책 흐름 보기 (${items.length}건)</summary><ul class="pl">`+items.map(x=>`<li><span class="pm">${x.ym?x.ym.replace("-","."):"-"}</span><span><span class="${sgCls(x.d)}">${x.d>0?"▲":x.d<0?"▼":"–"}</span> ${x.t}${srcA(x)}${x.n?`<small>${x.n}</small>`:""}</span></li>`).join("")+`</ul></details>`}
 function drawSig(){
   const rows=[["내수경기",sigCoin()],["기준금리",sigRate()],["유동성",sigLf()]],P=[["수요정책","demand"],["대출","loan"],["세금","tax"]];
   const out=[];rows.forEach(([n,r])=>out.push(`<tr><td>${n}</td><td class="${r?sgCls(r.sg):""}">${r?sgTxt(r.sg):"-"}</td><td>${r?r.tx:"데이터 없음"}</td></tr>`));
