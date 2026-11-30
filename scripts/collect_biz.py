@@ -57,10 +57,42 @@ def ecos_rate(key):
     rows=ecos_rows(key,"722Y001","M","200001",ym_now(),"0101000")
     r={x["TIME"]:to_f(x["DATA_VALUE"]) for x in rows if to_f(x["DATA_VALUE"]) is not None}
     say("기준금리 개월수",len(r)); return r
+
+# 한국은행 보도자료 '통화 및 유동성 지표 증감률'(평잔 기준 Lf: 2026.7 7.5 / 8 7.2 / 9 6.8)에 맞는 시리즈를 찾음
+LF_REF={"202609":6.8,"202608":7.2,"202607":7.5}
+def lf_by_ref(key,tl):
+    tabs=[t for t in tl if re.fullmatch(r"\d{3}Y\d{3}",t.get("STAT_CODE") or "") and re.search(r"유동성|통화|평잔|M2|Lf",t.get("STAT_NAME") or "")]
+    say("Lf 기준값 탐색: 표",len(tabs),"개")
+    best=None
+    for t in tabs:
+        code=t["STAT_CODE"]
+        try: items=get(f"https://ecos.bok.or.kr/api/StatisticItemList/{key}/json/kr/1/1000/{code}")["StatisticItemList"]["row"]
+        except Exception: continue
+        for i in items:
+            nm=i.get("ITEM_NAME") or ""
+            if not re.search(r"Lf|금융기관\s*유동성",nm) or (i.get("CYCLE") or "M")!="M": continue
+            try: rr=ecos_rows(key,code,"M","199901",ym_now(),i["ITEM_CODE"])
+            except Exception: continue
+            lv={x["TIME"]:to_f(x["DATA_VALUE"]) for x in rr if to_f(x["DATA_VALUE"]) is not None}
+            if not lv: continue
+            yoy={}
+            for m,v in lv.items():
+                p=f"{int(m[:4])-1}{m[4:]}"
+                if p in lv and lv[p]: yoy[m]=round((v/lv[p]-1)*100,2)
+            for kind,ser in (("수준값→전년동월",yoy),("항목값 그대로",lv)):
+                hit=sum(1 for m,v in LF_REF.items() if m in ser and abs(ser[m]-v)<=0.06)
+                last=[(m,ser[m]) for m in sorted(ser)[-3:]]
+                say("  후보",code,(t.get("STAT_NAME") or "")[-14:],nm[:24],kind,"일치",hit,last)
+                if hit==len(LF_REF): 
+                    say("Lf 기준값과 일치하는 시리즈:",code,t.get("STAT_NAME"),nm,kind); return dict(ser)
+                if best is None or hit>best[0]: best=(hit,code,nm,kind)
+    say("Lf 기준값과 일치하는 시리즈 없음. 최선:",best); return {}
 def ecos_lf(key):
     # 통계표 목록에서 '유동성' 표를 찾고, 그 안에서 Lf 항목을 찾음
     try: tl=get(f"https://ecos.bok.or.kr/api/StatisticTableList/{key}/json/kr/1/10000/")["StatisticTableList"]["row"]
     except Exception as e: say("ECOS 표목록 실패:",e); return {}
+    r0=lf_by_ref(key,tl)
+    if r0: return r0
     tabs=[t for t in tl if "유동성" in (t.get("STAT_NAME") or "") and re.fullmatch(r"\d{3}Y\d{3}",t.get("STAT_CODE") or "")]
     # 원계열 표를 먼저, 신지표(172Y)를 구지표(112Y)보다 먼저
     tabs.sort(key=lambda t:("계절조정" in t["STAT_NAME"], not t["STAT_CODE"].startswith("172"), t["STAT_CODE"]))
