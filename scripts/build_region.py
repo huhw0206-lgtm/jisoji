@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """지역 폴더(apt_list/apt_bass/trades/rents CSV 4개) -> 단소지수 탭용 행(JSON)
 사용: python3 build_region.py <폴더> <지역이름> <출력.json>"""
-import pandas as pd, numpy as np, re, json, os, sys
+import sys, pandas as pd, numpy as np, re, json, os, sys
 from datetime import datetime, timedelta
 
 def _asof():
@@ -21,6 +21,20 @@ def build(folder, region):
     t["amt"]=t.dealAmount.str.replace(",","").astype(float); t["ar"]=t.excluUseAr.astype(float)
     t["ym"]=t.dealYear+t.dealMonth.str.zfill(2)
     tcan["ar"]=tcan.excluUseAr.astype(float); tcan["ym"]=tcan.dealYear+tcan.dealMonth.str.zfill(2)
+    if os.environ.get("INCLUDE_SILV","1")=="1" and os.path.exists(os.path.join(folder,"silv.csv")):   # 분양권 전매를 거래량 등에 합산(실험)
+        try:
+            sv=pd.read_csv(os.path.join(folder,"silv.csv"),dtype=str)
+            sv=sv[sv.cdealType.fillna("")!="O"].drop_duplicates()
+            _nz=lambda z:re.sub(r"[\s\(\)\-·,./]|아파트|단지","",str(z))
+            mp={(_nz(r_.aptNm),r_.umdNm):r_.aptSeq for r_ in t.drop_duplicates("aptSeq").itertuples()}
+            sv["aptSeq"]=[mp.get((_nz(a_),u_)) for a_,u_ in zip(sv.aptNm,sv.umdNm)]
+            sv=sv[sv.aptSeq.notna()].copy()
+            sv["amt"]=sv.dealAmount.str.replace(",","").astype(float); sv["ar"]=sv.excluUseAr.astype(float); sv["ym"]=sv.dealYear+sv.dealMonth.str.zfill(2)
+            for c_ in tcan.columns:
+                if c_ not in sv.columns: sv[c_]=None
+            tcan=pd.concat([tcan,sv[tcan.columns]],ignore_index=True)   # 해제 신고 건과 같은 방식으로 '거래량'에만 합산 (가격 계산에는 쓰지 않음)
+            print("분양권 합산",len(sv),"건",file=sys.stderr)
+        except Exception as e_: print("분양권 합산 실패",e_,file=sys.stderr)
     norm=lambda s:re.sub(r"[\s\(\)\-·,./]|아파트|단지","",str(s))
     loc=lambda s:re.search(r"(\S+(?:동|읍|면|가|리))\s+(\d+(?:-\d+)?)",str(s))
     b["nm"]=b.kaptName.map(norm)
