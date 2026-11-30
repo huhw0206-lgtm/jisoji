@@ -131,6 +131,11 @@ def main():
     done = [k for k in ca.REGIONS if ca.is_done(k)]
     todo = [k for k in ca.REGIONS if not ca.is_done(k)]
     print(f"완료 지역 {len(done)}곳, 미수집 {len(todo)}곳, 예산 {BUDGET}건, 마스터 갱신={FORCE}")
+    for name in todo:
+        try:
+            ca.run_region(name, ca.REGIONS[name])
+        except SystemExit as e:
+            if stop_on(e, name): break
     for name in done:
         try:
             refresh_recent(name, ca.REGIONS[name])
@@ -155,11 +160,6 @@ def main():
             if backfill(name, ca.REGIONS[name]): print(f"  {name}: 과거 이어받기 (누적 호출 {calls})")
         except SystemExit as e:
             if stop_on(e, name): print(f"사용한 호출 {calls}건"); return
-    for name in todo:
-        try:
-            ca.run_region(name, ca.REGIONS[name])
-        except SystemExit as e:
-            if stop_on(e, name): break
     print(f"\n오늘 사용한 호출 {calls}건 / 완료 지역 {sum(ca.is_done(k) for k in ca.REGIONS)}곳")
 
 
