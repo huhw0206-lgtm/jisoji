@@ -2,7 +2,12 @@ import os,re,json,urllib.request,urllib.parse,collections,xml.etree.ElementTree 
 k=os.environ["DATA_GO_KR_KEY"]; kk=k if "%" in k else urllib.parse.quote(k,safe="")
 def call(u,pg,n=1000):
     q=f"{u}?serviceKey={kk}&pageNo={pg}&numOfRows={n}&_type=json"
-    with urllib.request.urlopen(q,timeout=60) as r: b=r.read().decode("utf-8","replace")
+    import time
+    for t in range(5):
+        try:
+            with urllib.request.urlopen(q,timeout=90) as r: b=r.read().decode("utf-8","replace"); break
+        except Exception as e: print("재시도",pg,e); time.sleep(5)
+    else: return None,[]
     try: j=json.loads(b); body=j["response"]["body"]; it=body.get("items",{}); it=it.get("item",it) if isinstance(it,dict) else it; return body.get("totalCount"),it if isinstance(it,list) else [it]
     except Exception: print("파싱실패",b[:300]); return None,[]
 for u in ("https://apis.data.go.kr/1613000/AptListService4/getTotalAptList4","https://apis.data.go.kr/1613000/AptListService3/getTotalAptList3"):
