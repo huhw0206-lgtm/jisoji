@@ -6,6 +6,9 @@ sys.path.insert(0, HERE)
 import build_region as br
 
 SRC = os.path.join(ROOT, "data", "수집결과")
+# 단지 자료·점수 계산 코드가 그대로면(지소지수 엑셀·정책·뉴스만 바뀐 경우) 지난번에 계산한 단소지수 행을 재사용 (몇십 분 → 1분)
+if os.environ.get("REUSE_DAN") == "true" and os.path.exists(os.path.join(ROOT, "build", "dan_all.json")):
+    print("단소지수 행 재사용 (자료 변경 없음)"); subprocess.check_call([sys.executable, os.path.join(HERE, "merge_dan.py")]); sys.exit(0)
 need = ["apt_list.csv", "apt_bass.csv", "trades.csv", "rents.csv"]
 rows, ok, bad = [], [], []
 for name in sorted(os.listdir(SRC)):

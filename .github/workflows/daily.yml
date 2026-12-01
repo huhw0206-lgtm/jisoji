@@ -67,8 +67,16 @@ jobs:
         with:
           path: docs
           key: site-${{ hashFiles('data/**', 'templates/**', 'scripts/**') }}
+      - name: 단소지수 계산 캐시
+        id: dancache
+        uses: actions/cache@v4
+        with:
+          path: build/dan_all.json
+          key: dan-${{ hashFiles('data/수집결과/**', 'scripts/build_region.py', 'scripts/collect_all.py') }}
       - name: 사이트 만들기
         if: steps.sitecache.outputs.cache-hit != 'true'
+        env:
+          REUSE_DAN: ${{ steps.dancache.outputs.cache-hit }}
         run: python scripts/build_site.py
       - name: 앱 설치용 파일 넣기
         run: cp apps/pwa/* docs/
