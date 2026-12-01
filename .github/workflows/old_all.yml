@@ -1,5 +1,10 @@
 name: 과거 거래 전 지역 수집
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: "실행할 분할 번호 목록(JSON)"
+        default: "[0,1,2,3,4,5]"
 permissions:
   contents: write
 jobs:
@@ -9,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: ${{ fromJson(github.event.inputs.shards) }}
     steps:
       - uses: actions/checkout@v4
       - name: 수집
@@ -24,6 +29,7 @@ jobs:
           mkdir -p /tmp/oldout
           for d in data/수집결과/*/; do [ -f "$d/old.csv" ] && mkdir -p "/tmp/oldout/$(basename "$d")" && cp "$d/old.csv" "/tmp/oldout/$(basename "$d")/old.csv"; done
           git config user.name "daily-bot"; git config user.email "daily-bot@users.noreply.github.com"
+          git reset --hard -q
           git switch --orphan oldata-${{ matrix.shard }}
           git rm -rf -q . 2>/dev/null || true
           cp -r /tmp/oldout/. .
