@@ -70,6 +70,8 @@ jobs:
       - name: 사이트 만들기
         if: steps.sitecache.outputs.cache-hit != 'true'
         run: python scripts/build_site.py
+      - name: 앱 설치용 파일 넣기
+        run: cp apps/pwa/* docs/
       - name: 내 일정 앱 넣기
         run: |
           mkdir -p docs/schedule

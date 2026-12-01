@@ -117,7 +117,10 @@ F=S.replace("__DATA__",seed).replace("__DANDATA__",dan)
 # ---- 단독 사이트(GitHub Pages)용 문서 뼈대: 아티팩트에서는 자동으로 붙던 doctype·문자셋·모바일 viewport·기본 리셋
 SKEL=('<!doctype html>\n<html lang="ko"><head><meta charset="utf-8">'
       '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-      '<meta name="theme-color" content="#f3f5f8">'
+      '<meta name="theme-color" content="#1f4fd8"><link rel="manifest" href="manifest.json">'
+      '<link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes">'
+      '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="지소지수">'
+      '<script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>'
       '<style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>\n')
 if not F.lstrip().lower().startswith("<!doctype"): F=SKEL+F+"\n</html>\n"
 os.makedirs(J("docs"),exist_ok=True)
