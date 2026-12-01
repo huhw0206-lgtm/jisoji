@@ -1,0 +1,32 @@
+name: 과거 거래 전 지역 수집
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  old:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - name: 수집
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          SHARD: ${{ matrix.shard }}
+          NSHARD: "6"
+        run: python scripts/collect_old_shard.py
+      - name: 별도 브랜치(oldata-${{ matrix.shard }})에 저장
+        if: always()
+        run: |
+          mkdir -p /tmp/oldout
+          for d in data/수집결과/*/; do [ -f "$d/old.csv" ] && mkdir -p "/tmp/oldout/$(basename "$d")" && cp "$d/old.csv" "/tmp/oldout/$(basename "$d")/old.csv"; done
+          git config user.name "daily-bot"; git config user.email "daily-bot@users.noreply.github.com"
+          git switch --orphan oldata-${{ matrix.shard }}
+          git rm -rf -q . 2>/dev/null || true
+          cp -r /tmp/oldout/. .
+          git add -A
+          git commit -qm "과거 거래 shard ${{ matrix.shard }}"
+          git push -f origin oldata-${{ matrix.shard }}
