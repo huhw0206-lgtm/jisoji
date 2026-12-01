@@ -1,0 +1,28 @@
+name: KOSIS 월간 수집
+on:
+  schedule:
+    - cron: "23 1 1-7 * *"     # 매월 1~7일 한국시간 10:23 (발표가 늦으면 다음 날 다시 확인)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: kosis
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install openpyxl
+      - run: python kosis/monthly.py
+        env:
+          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+      - name: 저장
+        run: |
+          git config user.name "daily-bot"
+          git config user.email "daily-bot@users.noreply.github.com"
+          git add data/kosis.json data/kosis_추가분.xlsx data/kosis_log.txt
+          git diff --cached --quiet || git commit -m "KOSIS 월간 수집 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase origin ${{ github.ref_name }} && git push && break; sleep 5; done
