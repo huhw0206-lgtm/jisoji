@@ -169,7 +169,7 @@ def build(folder, region):
         u=x.kaptUsedate; ym=f"{u[:4]}-{u[4:6]}"; age=(CY*12+CM-(int(u[:4])*12+int(u[4:6])))//12
         hh=[int(float(x[k] or 0)) for k in ["kaptMparea60","kaptMparea85","kaptMparea135","kaptMparea136"]]
         g=t[t.kc==x.kaptCode]; gr=rr[rr.kc==x.kaptCode]
-        tys=sorted(set(g[g.ym>=M12S].ar.round(2))|set(gr[gr.ym>=M12S].ar.round(2)))
+        tys=sorted(set(g[(g.ym>=M12S)&(g.ym<=CUR)].ar.round(2))|set(gr[(gr.ym>=M12S)&(gr.ym<=CUR)].ar.round(2)))
         kt=KA.get(x.kaptCode)
         def _tk(a_):
             if not kt: return None
@@ -184,7 +184,7 @@ def build(folder, region):
             if kt and ar0 is not None and _tk(ar0) is not None:           # 타입(전용면적)별 거래량: 같은 K-apt 타입에 배정되는 거래만
                 _t0=_tk(ar0); v6=int(sum(1 for a_,m_ in zip(g.ar,g.ym) if m_ in W6 and _tk(a_)==_t0))
                 _gc=tcan[tcan.kc==x.kaptCode]; v6+=int(sum(1 for a_,m_ in zip(_gc.ar,_gc.ym) if m_ in W6 and _tk(a_)==_t0))
-            src=g6 if v6 else gb[gb.ym>=M13S]
+            src=g6 if v6 else gb[(gb.ym>=M13S)&(gb.ym<=CUR)]
             pp=src.amt.sum()/src.pyeong.sum() if len(src) else None
             py=round((gb.ar.median() if len(gb) else (84 if bd is None else [50,72,100,150][bd]))*1.3/3.3058)
             PB=pb(py); BASE=allp if bd is None else dist.get(bd)
@@ -205,7 +205,7 @@ def build(folder, region):
             split=True
             def latest(df,c_):
                 if c_[0] is None or not len(df): return None,0
-                q=df[(df.ar.round(2)==c_[0])&(df.ym>=M12S)]
+                q=df[(df.ar.round(2)==c_[0])&(df.ym>=M12S)&(df.ym<=CUR)]
                 n=len(q)
                 if not n: return None,0
                 q=q.assign(dd=q.dealDay.astype(int))
@@ -218,7 +218,7 @@ def build(folder, region):
                 # 평당가: 그 평형의 가장 최근 매매가 ÷ 공급평(전용×1.3÷3.3058). 평당가율은 같은 구간 시군구 평균과 같은 전용평 기준으로 비교(배율 무관).
                 recent=[]
                 if ar0 is not None and len(gb):
-                    q_=gb[(gb.ar.round(2)==ar0)&(gb.ym>=M12S)]
+                    q_=gb[(gb.ar.round(2)==ar0)&(gb.ym>=M12S)&(gb.ym<=CUR)]
                     if len(q_): q_=q_.assign(dd=q_.dealDay.astype(int)).sort_values(["ym","dd"]); recent=list(q_.amt.tail(3))   # 이 평형 최근 거래 최대 3건
                 if recent and BASE:
                     used=len(recent); mp_=float(np.median(recent)); ppd=round(mp_/pyx); pr_r=round((mp_/(ar0/3.3058))/BASE*100)
@@ -245,7 +245,7 @@ def build(folder, region):
                     _td=_tb[_tb.dgn==x.dg]; _x6=_td[_td.ym.isin(W6)]
                     if len(_x6)>=5: _ddp=_med(_x6); _dn=len(_x6)
                     else:
-                        _x12=_td[_td.ym>=M13S]; _dw=12
+                        _x12=_td[(_td.ym>=M13S)&(_td.ym<=CUR)]; _dw=12
                         if len(_x12)>=5: _ddp=_med(_x12); _dn=len(_x12)
                 _ok=None if (_dp is None or _ddp is None or _gg is None) else int(_dp>_ddp>_gg)
                 cond=[_dp and round(_dp),_ddp and round(_ddp),_gg and round(_gg),_ok,_dn,_dw]
