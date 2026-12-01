@@ -54,6 +54,26 @@ for k,s in seed.items():
     a=pick(cm.get((s["sido"],n_mv),[]),vm); b=pick(cp.get((s["sido"],n_pp),[]),vp)
     if not a or not b: bad.append(k); continue
     out_mv[k]={m:int(v) for m,v in vm[a].items()}; out_pp[k]={m:int(v) for m,v in vp[b].items()}
+# ---- 2026-07 행정구역 개편(전남광주통합특별시, 인천 신설구): 새 코드는 7월부터만 값이 있어 1~6월은 옛 코드로 채움
+#      (전남광주: 옛 광주 29xxx·전남 46xxx의 같은 이름 지역 / 인천: 제물포←동구, 영종←중구, 서해←서구, 검단←없음(0))
+#      '내 파일' 수요지수 2026-01~09월 279칸과 모두 일치하는 것을 확인한 규칙입니다.
+nmm={r["C1"]:nz(r["C1_NM"]) for r in mv}
+INCHEON_OLD={"제물포구":"28140","영종구":"28110","서해구":"28260","검단구":None}
+FILL_FROM,FILL_TO="202601","202606"
+for k,s in seed.items():
+    if k not in out_mv: continue
+    n=nz(s["gu"]); oc=None; zero=False
+    if s["sido"]=="전남광주":
+        c=[c for c in vm if c[:2] in("29","46") and len(c)==5 and nmm.get(c)==n and any(x for x in vm[c].values())]
+        oc=c[0] if len(c)==1 else None
+    elif s["sido"]=="인천" and n in INCHEON_OLD:
+        oc=INCHEON_OLD[n]; zero=oc is None
+    else: continue
+    for q in range(1,7):
+        m=f"2026{q:02d}"
+        if m in out_mv[k]: continue
+        if oc and m in vm.get(oc,{}): out_mv[k][m]=int(vm[oc][m])
+        elif zero: out_mv[k][m]=0
 latest=max(m for k in out_mv for m in out_mv[k])
 res={"latest":latest,"mv":out_mv,"pop":out_pp,"unmatched":bad,"updated":datetime.datetime.utcnow().isoformat()+"Z"}
 json.dump(res,open(D("kosis.json"),"w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
@@ -70,6 +90,7 @@ def score(k,ym):    # 해당 연도 1월~ym 누적 순이동 ÷ 전년도 12월 
         if v is None: return None
         cum+=v
     pop=out_pp[k].get(f"{y-1}12")
+    if not pop and 0<=y-1-2005<len(seed[k].get("pop",[])): pop=seed[k]["pop"][y-1-2005]     # 새 코드에 인구가 없으면 '내 파일'의 전년도 인구수
     return band(cum/pop*100) if pop else None
 chk=bad_n=0
 for k in out_mv:
