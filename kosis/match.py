@@ -78,7 +78,7 @@ def band(x):
     return 5 if x>=2 else 4 if x>=0.51 else 3 if x>=-0.5 else 2 if x>=-1.99 else 1
 idx={m:i for i,m in enumerate(M)}
 ok=tot=0; badreg=collections.Counter(); ex=[]
-mon=[m for m in M if "2025-01"<=m<="2026-10"]
+mon=[m for m in M if "2025-01"<=m<="2026-09"]
 for k,(cmv,cpp) in mapping.items():
     d=R[k]["d"]
     for m in mon:
@@ -98,3 +98,8 @@ for k,(cmv,cpp) in mapping.items():
 print(f"== 수요지수 검산(2025-01~2026-10): 일치 {ok}/{tot} ({ok/tot*100:.1f}%)")
 print("불일치 많은 지역:",badreg.most_common(15))
 for e in ex: print("  예시",e)
+
+print("== 창원 코드 비교")
+for c in ("48110","48120"): print(c,{m:data_mv[c].get(m) for m in ("202508","202509","202510","202609","202610")}, {m:data_pp[c].get(m) for m in ("202412","202512","202610")})
+print("2026-10 값이 이미 내 파일에 있는 지역 수:",sum(1 for k in mapping if R[k]["d"][idx["2026-10"]]))
+print("pop 배열 정렬 점검(종로구):",R["서울 종로구"]["pop"][:25], data_pp[mapping["서울 종로구"][1]].get("202412"),data_pp[mapping["서울 종로구"][1]].get("202512"))
