@@ -39,3 +39,62 @@ t_mv=tree(mv); t_pp=tree(pp)
 print("== 순이동 표 행정구역 목록(최근월, 코드|이름)"); print(" ".join(f"{c}|{n}" for c,n in t_mv))
 print("== 인구 표 행정구역 목록(최근월)"); print(" ".join(f"{c}|{n}" for c,n in t_pp))
 json.dump({"mv":mv,"pp":pp},open("kosis_raw.json","w"),ensure_ascii=False)
+
+# ================= 지역 매칭 + 수요지수 검산 =================
+import re
+def nz(s): return re.sub(r"\s+","",s)
+SIDO_CODE={"11":"서울","26":"부산","27":"대구","28":"인천","30":"대전","31":"울산","36":"세종","41":"경기","43":"충북","44":"충남","47":"경북","48":"경남","50":"제주","51":"강원","52":"전북","12":"전남광주"}
+def code_of(rows):
+    out={}   # (sido, 이름) -> [코드...]
+    for c,n in {(r["C1"],r["C1_NM"]) for r in rows}:
+        if c[:2] in SIDO_CODE and len(c)==5: out.setdefault((SIDO_CODE[c[:2]],nz(n)),[]).append(c)
+    return out
+cm=code_of(mv); cp=code_of(pp)
+def find(cmap,sido,gu):
+    parts=gu.split(" ")
+    nm=nz(parts[0]) if len(parts)>1 else nz(gu)      # 구가 나뉜 시는 상위 시
+    if sido=="세종": nm="세종시" if cmap is cp else "세종특별자치시"
+    return cmap.get((sido,nm),[])
+data_mv=collections.defaultdict(dict)   # code -> {ym: 값}
+for r in mv:
+    try: data_mv[r["C1"]][r["PRD_DE"]]=float(str(r["DT"]).replace(",",""))
+    except: pass
+data_pp=collections.defaultdict(dict)
+for r in pp:
+    try: data_pp[r["C1"]][r["PRD_DE"]]=float(str(r["DT"]).replace(",",""))
+    except: pass
+miss=[]; mapping={}
+for k,v in R.items():
+    a=find(cm,v["sido"],v["gu"]); b=find(cp,v["sido"],v["gu"])
+    # 코드가 여러 개(옛 코드 포함)면 최근월 값이 있는 쪽
+    a=[c for c in a if last_ok(c)] if False else a
+    ca=[c for c in a if data_mv.get(c,{}).get("202610") is not None]; cb=[c for c in b if data_pp.get(c,{}).get("202610") is not None]
+    if len(ca)!=1 or len(cb)!=1: miss.append((k,a,b,ca,cb))
+    else: mapping[k]=(ca[0],cb[0])
+print("== 매칭 성공",len(mapping),"/",len(R)); 
+for x in miss: print("  매칭 실패",x)
+def band(x):
+    x=round(x,2)
+    return 5 if x>=2 else 4 if x>=0.51 else 3 if x>=-0.5 else 2 if x>=-1.99 else 1
+idx={m:i for i,m in enumerate(M)}
+ok=tot=0; badreg=collections.Counter(); ex=[]
+mon=[m for m in M if "2025-01"<=m<="2026-10"]
+for k,(cmv,cpp) in mapping.items():
+    d=R[k]["d"]
+    for m in mon:
+        y=int(m[:4]); mm=int(m[5:])
+        cum=0; fine=True
+        for q in range(1,mm+1):
+            v=data_mv[cmv].get(f"{y}{q:02d}")
+            if v is None: fine=False; break
+            cum+=v
+        pop=data_pp[cpp].get(f"{y-1}12")
+        if not fine or not pop: continue
+        sc=band(cum/pop*100); got=d[idx[m]]; tot+=1
+        if got==sc: ok+=1
+        else:
+            badreg[k]+=1
+            if len(ex)<25: ex.append((k,m,round(cum),pop,round(cum/pop*100,2),sc,got))
+print(f"== 수요지수 검산(2025-01~2026-10): 일치 {ok}/{tot} ({ok/tot*100:.1f}%)")
+print("불일치 많은 지역:",badreg.most_common(15))
+for e in ex: print("  예시",e)
