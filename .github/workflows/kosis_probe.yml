@@ -1,0 +1,12 @@
+name: KOSIS 점검
+on: workflow_dispatch
+concurrency:
+  group: kosis
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python kosis/probe_new.py
+        env:
+          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
