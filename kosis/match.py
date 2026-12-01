@@ -16,8 +16,15 @@ def data(tbl,s,e,itm="ALL"):
     return r
 seed=json.load(open("data/seed.json")); M=seed["m"]; R=seed["r"]
 last=M[-1].replace("-","")
-mv=data("DT_1B26001_A01","202412",last,"ALL"); mv=[r for r in mv if r["ITM_NM"]=="순이동"]
-pp=data("DT_1B040A3","202412",last,"ALL"); pp=[r for r in pp if r["ITM_NM"]=="총인구수"]
+def itm(tbl,name):
+    for k in range(0,6):
+        d=datetime.date.today(); a=d.year*12+d.month-1-k; ym=f"{a//12}{a%12+1:02d}"
+        rr=data(tbl,ym,ym,"ALL")
+        for r in rr:
+            if r["ITM_NM"]==name: return r["ITM_ID"]
+    raise SystemExit("항목 못 찾음 "+name)
+I_MV=itm("DT_1B26001_A01","순이동"); I_PP=itm("DT_1B040A3","총인구수"); print("항목 ID",I_MV,I_PP)
+mv=data("DT_1B26001_A01","202412",last,I_MV); pp=data("DT_1B040A3","202412",last,I_PP)
 print("순이동 행",len(mv),"인구 행",len(pp),"최근월",max(r["PRD_DE"] for r in mv),max(r["PRD_DE"] for r in pp))
 # 계층 파싱: 같은 월 기준 행 순서대로 (시도 → 시군구, 시 아래 구)
 SIDO={"서울":"서울특별시","부산":"부산광역시","대구":"대구광역시","인천":"인천광역시","대전":"대전광역시","울산":"울산광역시","세종":"세종특별자치시","경기":"경기도","강원":"강원특별자치도","충북":"충청북도","충남":"충청남도","전북":"전북특별자치도","경북":"경상북도","경남":"경상남도","제주":"제주특별자치도","전남광주":"전남광주통합특별시"}
