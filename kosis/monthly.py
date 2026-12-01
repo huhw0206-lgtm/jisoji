@@ -58,6 +58,42 @@ latest=max(m for k in out_mv for m in out_mv[k])
 res={"latest":latest,"mv":out_mv,"pop":out_pp,"unmatched":bad,"updated":datetime.datetime.utcnow().isoformat()+"Z"}
 json.dump(res,open(D("kosis.json"),"w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
 print("저장:",len(out_mv),"개 지역, 최근월",latest,"매칭 실패",bad)
+# ---- 사이트(seed.json) 수요지수 자동 갱신: 비어 있는(0) 달만 채우고, 이미 들어 있는 값은 건드리지 않음
+def band(x):
+    x=round(x,2)
+    return 5 if x>=2 else 4 if x>=0.51 else 3 if x>=-0.5 else 2 if x>=-1.99 else 1
+full=json.load(open(D("seed.json"),encoding="utf-8")); M=full["m"]; R=full["r"]; ix={m:i for i,m in enumerate(M)}
+def score(k,ym):    # 해당 연도 1월~ym 누적 순이동 ÷ 전년도 12월 인구 → 점수 (자료가 모자라면 None)
+    y=int(ym[:4]); cum=0
+    for q in range(1,int(ym[4:])+1):
+        v=out_mv[k].get(f"{y}{q:02d}")
+        if v is None: return None
+        cum+=v
+    pop=out_pp[k].get(f"{y-1}12")
+    return band(cum/pop*100) if pop else None
+chk=bad_n=0
+for k in out_mv:
+    for m in M:
+        if "2025-01"<=m<="2026-09":
+            i=ix[m]; d0=R[k]["d"][i]
+            if d0 and d0>0:
+                sc=score(k,m.replace("-",""))
+                if sc is not None: chk+=1; bad_n+=(sc!=d0)
+print(f"안전 점검: 기존 수요지수와 비교 {chk}건 중 불일치 {bad_n}건")
+if chk<1000 or bad_n/chk>0.02: print("기존 값과 달라 seed.json은 갱신하지 않습니다"); upd=0
+else:
+    upd=0
+    for k in out_mv:
+        for m in M:
+            if m<"2025-01" or m>f"{latest[:4]}-{latest[4:]}": continue
+            i=ix[m]; d0=R[k]["d"][i]
+            if d0 and d0>0: continue
+            sc=score(k,m.replace("-",""))
+            if sc is None: continue
+            R[k]["d"][i]=float(sc); upd+=1
+            if R[k]["t"][i] is not None: R[k]["t"][i]=float(round(R[k]["s"][i]+sc+R[k]["v"][i]+R[k]["k"][i]))
+    if upd: json.dump(full,open(D("seed.json"),"w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
+print("수요지수 새로 채운 칸:",upd)
 # ---- 추가분 엑셀: 내 파일과 같은 가로 월 배열
 from openpyxl import Workbook
 from openpyxl.styles import PatternFill,Font
