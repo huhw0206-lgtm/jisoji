@@ -110,7 +110,6 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
       <button class="tab" id="tg2" aria-expanded="false" aria-controls="p2">가격 필터<span class="badge" id="b2" hidden></span></button>
       <button class="tab" id="tg3" aria-expanded="false" aria-controls="p3">단지 필터<span class="badge" id="b3" hidden></span></button>
       <button id="reset">초기화</button>
-      <button id="preset" title="전체 지역 · 투자금(갭+취득세) 3억 이하 · 20~30평 · 500세대 이상 · 평당가지수 3 이상">3억·25평 조건</button>
     </div>
   </section>
 
@@ -348,14 +347,6 @@ function renderSum(){
   arr.map((a,i)=>`<tr style="border-top:1px solid var(--line,#e6e9f0)"><td style="text-align:right;padding:4px 8px">${i+1}</td><td style="padding:4px 8px;text-align:left"><a href="#" data-rs="${esc(a.rg)}" style="text-decoration:underline">${esc(a.rg)}</a></td><td style="text-align:right;padding:4px 8px"><b>${a.t==null?"-":a.t}</b></td><td style="text-align:right;padding:4px 8px">${a.su}</td><td style="text-align:right;padding:4px 8px">${a.n}</td><td style="text-align:right;padding:4px 8px">${f(a.am)}</td><td style="text-align:right;padding:4px 8px">${f(a.av)}</td></tr>`).join("")+`</tbody></table></div>`:'<div class="msg">조건에 맞는 단지가 없습니다.</div>');
 }
 $("rsum").addEventListener("click",e=>{const a=e.target.closest("[data-rs]");if(!a)return;e.preventDefault();allMode=false;rsel.clear();rsel.add(a.dataset.rs);dsel=new Set();drawRegions();drawDongs();render()});
-$("preset").onclick=()=>{
-  $("reset").onclick();
-  allMode=true;drawRegions();drawDongs();
-  const set=(id,v)=>{const c=$(id+"on");if(c)c.checked=true;$(id+"min").value=v[0]==null?"":v[0];$(id+"max").value=v[1]==null?"":v[1]};
-  set("I",[0,3]);set("T",[500,null]);set("Y",[20,30]);
-  [3,4,5].forEach(v=>{gsel[2].add(v);const c=document.querySelector('[data-g="2"][data-v="'+v+'"]');if(c)c.checked=true});
-  sk="sum";sd=-1;render();$("msg").className="msg";$("msg").textContent="전체 지역 · 투자금 3억 이하 · 20~30평 · 500세대 이상 · 평당가지수 3 이상으로 설정했습니다.";
-};
 function render(){
   const q=$("q").value.trim();
   const dirs=BK.map(b=>{const on=$(b.id+"on").checked;return [b,on?dv(b.id+"min"):null,on?dv(b.id+"max"):null]});
