@@ -272,9 +272,15 @@ const T=[
  o=>`거래량 합(@@V@@) : ${o.v6}건\n세대수(${bandLbl(o)}) : ${F(o.hh)}세대\n거래율 : ${o.tr}%\n기준: 0.6 이하 1점 · 0.7~1.2 2점 · 1.3~1.8 3점 · 1.9~2.4 4점 · 2.5 이상 5점`,
  o=>`최근 거래월(@@N@@까지) 평균 매매가 : ${o.N==null?"거래 없음":F(o.N)+"만원 ("+(o.na||0)+"건)"}\n6개월 전(@@O@@) 평균 매매가 : ${o.O==null?"거래 없음":F(o.O)+"만원 ("+(o.no||0)+"건)"}\n실거래가율 : ${o.dr==null?"계산 불가(1점)":o.dr+"%"}\n기준: 1 이하 1점 · 2~7 2점 · 8~12 3점 · 13~19 4점 · 20 이상 5점`,
 ];
+let NMCNT=null,NMLEN=-1;const nmCnt=k=>{if(NMCNT===null||NMLEN!==D.length){const seen=new Map();D.forEach(o=>{if(!seen.has(o.nm))seen.set(o.nm,new Set());seen.get(o.nm).add(o.rg)});NMCNT=new Map();seen.forEach((v,k2)=>NMCNT.set(k2,v.size));NMLEN=D.length}return NMCNT.get(k)||1};
+const nvQ=o=>{let n=String(o.nm||"").replace(/[\(（][^\)）]*[\)）]/g," ").replace(/\s*아파트\s*$/,"").replace(/\s+/g," ").trim()||String(o.nm||"");
+  if(nmCnt(o.nm)>1){const g=String(o.rg||"").split(" ").slice(-1)[0];n=g+" "+n}   // 같은 이름이 다른 지역에도 있으면 시·군·구 이름을 앞에 붙임
+  return n};
+const nvUrl=o=>"https://new.land.naver.com/search?sk="+encodeURIComponent(nvQ(o));
 const TS=o=>`세대수 ${o.s[0]} + 연식 ${o.s[1]} + 평당가 ${o.s[2]} + 거래량 ${o.s[3]} + 실거래가 ${o.s[4]} = ${o.sum}`;
 const COLS=[
- ["nm","단지 (지역)",o=>o.nm,o=>`${esc(o.nm)} <a href="https://new.land.naver.com/search?sk=${encodeURIComponent(o.dg+" "+o.nm)}" target="_blank" rel="noopener" style="font-size:11px;font-weight:600;text-decoration:none;white-space:nowrap" title="네이버 부동산에서 보기">네이버↗</a><small>${esc(o.rg)} ${esc(o.dg)}</small>`,1],
+ ["nm","단지 (지역)",o=>o.nm,o=>`${esc(o.nm)}<small>${esc(o.rg)} ${esc(o.dg)}</small>`,1],
+ ["nv","네이버",o=>0,o=>`<a href="${nvUrl(o)}" target="_blank" rel="noopener" title="네이버 부동산에서 '${esc(nvQ(o))}' 검색" style="text-decoration:none"><span style="display:inline-block;width:22px;height:22px;line-height:22px;border-radius:4px;background:#03c75a;color:#fff;font-weight:900;font-size:14px;text-align:center">N</span></a>`],
  ["tot","총세대수",o=>o.tot,o=>(o.tot||0).toLocaleString()],
  ["py","평형 (세대수)",o=>o.py,o=>`${o.py}평<small>${o.hh}세대</small>`],
  ["age","입주 (연차)",o=>o.age,o=>`${esc(o.ym)}<small>${o.age}년차</small>`],
