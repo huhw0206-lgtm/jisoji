@@ -110,6 +110,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
       <button class="tab" id="tg2" aria-expanded="false" aria-controls="p2">가격 필터<span class="badge" id="b2" hidden></span></button>
       <button class="tab" id="tg3" aria-expanded="false" aria-controls="p3">단지 필터<span class="badge" id="b3" hidden></span></button>
       <button id="reset">초기화</button>
+      <button id="preset" title="전체 지역 · 투자금(갭+취득세) 3억 이하 · 20~30평 · 500세대 이상 · 평당가지수 3 이상">3억·25평 조건</button>
     </div>
   </section>
 
@@ -124,6 +125,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
     <button id="copy">표 복사</button>
   </div>
 
+  <div id="rsum" hidden style="margin:0 0 10px"></div>
   <div class="tbl"><table id="t"><thead></thead><tbody></tbody></table><div class="empty" id="empty" hidden>조건에 맞는 단지가 없습니다. 조건을 넓혀 보세요.</div></div>
 
   <section class="rules">
@@ -176,6 +178,9 @@ function toObj(a){
   o.J=a[40]!=null?a[40]:o.P!=null&&o.gap!=null?o.P-o.gap:null;
   o.pu=a[29];o.pn=a[41];o.jn=a[42];o.ty=a[24];o.pd=a[25];o.jd=a[26];o.pf=a[27];o.jf=a[28];o.bl=a[43];o.pl=a[44];o.na=a[45];o.no=a[46];o.cd=a[47];o.cn=a[48];o.cg=a[49];o.ck=a[50];o.cnn=a[51];o.cw=a[52];
   o.pub=o.pmax;
+  /* 1주택 취득 기준 취득세(지방교육세 포함): 6억 이하 1.1%, 6~9억 구간 누진, 9억 초과 3.3%, 전용 85㎡ 초과(공급 약 34평↑)는 농어촌특별세 0.2% 추가. 투자금=갭+취득세 */
+  o.tax=null;o.inv=null;
+  if(o.P!=null&&o.gap!=null){const pv=o.P,rt=pv<=60000?0.01:pv<90000?(pv/10000*2/3-3)/100:0.03;o.tax=Math.round(pv*rt*1.1+((o.py||0)>=34?pv*0.002:0));o.inv=o.gap+o.tax}
   return o;
 }
 const sP=pr=>pr==null||pr<=70?1:pr<=100?2:pr<=130?3:pr<160?4:5;
@@ -184,7 +189,7 @@ function applyBase(o){
   o.base=o.base0;o.pr=o.pr0;
   o.s[2]=sP(o.pr);o.sum=o.s.reduce((x,y)=>x+y,0);
 }
-let D=[]; const files={};
+let D=[]; const files={}; let allMode=false;
 function loadRows(label,rows){
   const objs=rows.filter(a=>a&&a[2]).map(toObj);
   files[label]=objs.length;
@@ -198,6 +203,7 @@ const BK=[
  {id:"P",panel:2,t:"매매 시세",get:o=>o.P,unit:E,ul:"억",items:[["1억 미만",0,1*E],["1~3억",1*E,3*E],["3~5억",3*E,5*E],["5~7억",5*E,7*E],["7~10억",7*E,10*E],["10~15억",10*E,15*E],["15억 이상",15*E,Infinity]]},
  {id:"J",panel:2,t:"전세 시세",get:o=>o.J,unit:E,ul:"억",items:[["1억 미만",0,1*E],["1~3억",1*E,3*E],["3~5억",3*E,5*E],["5~7억",5*E,7*E],["7~10억",7*E,10*E],["10억 이상",10*E,Infinity]]},
  {id:"G",panel:2,t:"매전갭",get:o=>o.gap,unit:E,ul:"억",items:[["1천만 미만",0,0.1*E],["1~3천만",0.1*E,0.3*E],["3~5천만",0.3*E,0.5*E],["5~8천만",0.5*E,0.8*E],["8천만~1억",0.8*E,1*E],["1~2억",1*E,2*E],["2~4억",2*E,4*E],["4억 이상",4*E,Infinity]]},
+ {id:"I",panel:2,t:"투자금(갭+취득세·1주택)",get:o=>o.inv,unit:E,ul:"억",items:[["2억 이하",-Infinity,2*E],["2~2.5억",2*E,2.5*E],["2.5~3억",2.5*E,3*E],["3~4억",3*E,4*E],["4억 초과",4*E,Infinity]]},
  {id:"R",panel:2,t:"전세가율",get:o=>o.jr,unit:1,ul:"%",items:[["50% 미만",-Infinity,50],["50~60%",50,60],["60~70%",60,70],["70~80%",70,80],["80~90%",80,90],["90% 이상",90,Infinity]]},
  {id:"U",panel:2,t:"공시가격(최대)",get:o=>o.pub,unit:E,ul:"억",items:[["1억 이하",0,1*E+1],["1~2억 이하",1*E+1,2*E+1],["2~4억",2*E+1,4*E],["4억 초과",4*E,Infinity]]},
  {id:"T",panel:3,t:"단지 총세대수",get:o=>o.tot,unit:1,ul:"세대",items:[["300 미만",0,300],["300~500",300,500],["500~700",500,700],["700~1,000",700,1000],["1,000 이상",1000,Infinity]]},
@@ -221,21 +227,25 @@ document.querySelectorAll("[data-ck]").forEach(c=>c.onchange=()=>{c.checked?ckse
 function drawRegions(){
   D.forEach(applyBase);
   const rgs=Object.keys(files).sort(); rsel.forEach(r=>{if(!files[r])rsel.delete(r)});
-  if(rsel.size!==1){const k=rsel.size?[...rsel][0]:rgs[0];rsel.clear();rsel.add(k)}
+  if(allMode){rsel.clear();rgs.forEach(r=>rsel.add(r))}
+  else if(rsel.size!==1){const k=rsel.size?[...rsel][0]:rgs[0];rsel.clear();rsel.add(k)}
   const sidoOf=r=>r.split(" ")[0], guOf=r=>r.split(" ").slice(1).join(" ")||r;
   const sidos=[...new Set(rgs.map(sidoOf))];
   if(!sidos.includes(curSi))curSi=(rgs.find(r=>rsel.has(r))?sidoOf(rgs.find(r=>rsel.has(r))):sidos[0]);
-  $("rgBtn").textContent=[...rsel][0];
-  $("rgSi").innerHTML=sidos.map(si=>{const all=rgs.filter(r=>sidoOf(r)===si),n=all.filter(r=>rsel.has(r)).length;return `<button type="button" class="rli" data-s="${esc(si)}" aria-selected="${si===curSi}">${esc(si)}<small>${all.length}</small></button>`}).join("");
+  $("rgBtn").textContent=allMode?`전체 지역 (${rgs.length}곳)`:[...rsel][0];
+  $("rgSi").innerHTML=`<button type="button" class="rli" data-all="1" aria-selected="${allMode}">전체 지역<small>${rgs.length}</small></button>`+sidos.map(si=>{const all=rgs.filter(r=>sidoOf(r)===si),n=all.filter(r=>rsel.has(r)).length;return `<button type="button" class="rli" data-s="${esc(si)}" aria-selected="${si===curSi}">${esc(si)}<small>${all.length}</small></button>`}).join("");
   const gus=rgs.filter(r=>sidoOf(r)===curSi);
   $("rgGu").innerHTML=gus.map(r=>`<button type="button" class="rli" data-r="${esc(r)}" aria-selected="${rsel.has(r)}">${esc(guOf(r))}<small>${files[r]}</small></button>`).join("");
   const after=()=>{dsel=new Set();drawRegions();drawDongs();render()};
-  [...$("rgSi").children].forEach(b=>b.onclick=()=>{curSi=b.dataset.s;drawRegions()});
+  [...$("rgSi").children].forEach(b=>b.onclick=()=>{
+    if(b.dataset.all){allMode=true;$("rgPop").hidden=true;$("rgBtn").setAttribute("aria-expanded","false");after();return}
+    curSi=b.dataset.s;drawRegions()});
   [...$("rgGu").children].forEach(b=>b.onclick=()=>{
-    rsel.clear();rsel.add(b.dataset.r);$("rgPop").hidden=true;$("rgBtn").setAttribute("aria-expanded","false");
+    allMode=false;rsel.clear();rsel.add(b.dataset.r);$("rgPop").hidden=true;$("rgBtn").setAttribute("aria-expanded","false");
     after()});
 }
 function drawDongs(){
+  if(allMode){dsel=new Set();$("dongBox").innerHTML='<span class="msg">전체 지역에서는 동 선택을 쓰지 않습니다. 지역을 하나 고르면 쓸 수 있습니다.</span>';return}
   const ds=[...new Set(D.filter(o=>rsel.has(o.rg)).map(o=>o.dg))].sort();
   $("dongBox").innerHTML=ds.map(d=>`<label class="chk"><input type="checkbox" data-dg="${esc(d)}" ${dsel.has(d)?"checked":""}> ${esc(d)}</label>`).join("");
   document.querySelectorAll("[data-dg]").forEach(c=>c.onchange=()=>{c.checked?dsel.add(c.dataset.dg):dsel.delete(c.dataset.dg);render()});
@@ -289,6 +299,7 @@ const COLS=[
  ["s0","세대수",o=>o.s[0],o=>chip(o.s[0]),0,T[0]],["s1","연식",o=>o.s[1],o=>chip(o.s[1]),0,T[1]],["s2","평당가",o=>o.s[2],o=>chipN(o,2),0,T[2]],["s3","거래량",o=>o.s[3],o=>chipN(o,3),0,T[3]],["s4","실거래가",o=>o.s[4],o=>chipN(o,4),0,T[4]],
  ["sum","단소지수",o=>o.sum,o=>`<span class="sum chip g${o.sum<=9?1:o.sum<=13?2:o.sum<=17?3:o.sum<=21?4:5}">${o.sum}</span>`,0,TS],
  ["gap","매전갭",o=>o.gap,o=>o.gap==null?"-":"<b>"+won(o.gap)+"</b>"],
+ ["inv","투자금(갭+취득세)",o=>o.inv,o=>o.inv==null?"-":"<b>"+won(o.inv)+"</b><small>취득세 "+won(o.tax)+"</small>"],
  ["P","매매 시세",o=>o.P,o=>o.P==null?"-":`${won(o.P)}<small>${o.pd?o.pd.slice(2)+" 거래 · 전용"+o.ty+"㎡ "+o.pf+"층":(o.pn||0)+"건 중앙값"}</small>`],
  ["J","전세 시세",o=>o.J,o=>o.J==null?"-":`${won(o.J)}<small>${o.jd?o.jd.slice(2)+" 거래 · "+o.jf:(o.jn||0)+"건 중앙값"}</small>`],
  ["jr","전세가율",o=>o.jr,o=>o.jr==null?"-":o.jr+"%"],
@@ -298,7 +309,7 @@ const COLS=[
 ];
 let sk="sum",sd=-1;
 $("t").tHead.innerHTML="<tr>"+COLS.map(c=>`<th data-k="${c[0]}" title="${/^s\d$/.test(c[0])?"1~5점 (점수 기준표 참고)":"클릭하면 정렬"}">${c[1]}</th>`).join("")+"</tr>";
-document.querySelectorAll("#t th").forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sk===k)sd=-sd;else{sk=k;sd=(k==="nm"||k==="P"||k==="J"||k==="gap"||k==="pub"||k==="mm"||k==="jm"||k==="py"||k==="age")?1:-1}render()});
+document.querySelectorAll("#t th").forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sk===k)sd=-sd;else{sk=k;sd=(k==="nm"||k==="P"||k==="J"||k==="gap"||k==="inv"||k==="pub"||k==="mm"||k==="jm"||k==="py"||k==="age")?1:-1}render()});
 /* 필터 */
 const dv=id=>{const v=$(id).value;return v===""?null:+v};
 let shown=[];
@@ -307,6 +318,7 @@ const SP=v=>v==null?null:Math.round(v/1.3);   // 전용평당가 → 공급평�
 function updInfo(){
   const el=$("pinfo"); if(!el)return;
   const rs=[...rsel]; if(!rs.length){el.innerHTML="";return}
+  if(allMode){el.innerHTML="<div>전체 지역 모드: 지역별 요약표에서 지역을 누르면 그 지역만 볼 수 있습니다.</div>";return}
   const bi=o=>{const i=BN.findIndex(b=>b[1].test(o.bl||""));return i};
   const fmt=m=>BN.map((b,i)=>m[i]==null?null:b[0]+" <b>"+F(SP(m[i]))+"</b>").filter(Boolean).join(" · ")||"-";
   const out=[];
@@ -322,6 +334,28 @@ function updInfo(){
   if(rs.length>3)out.push("<div>외 "+(rs.length-3)+"개 지역</div>");
   el.innerHTML=out.join("")+"<div>(만원/공급평 · 같은 평형대끼리 최근 6개월 중위값)</div>";
 }
+function jisoT(rg){try{if(typeof ALL==="undefined"||!ALL.r||!ALL.r[rg]||!ALL.r[rg].t)return null;const t=ALL.r[rg].t,d=ALL.r[rg].d||[];for(let i=t.length-1;i>=0;i--)if(t[i]!=null&&d[i]>0)return t[i]   /* 수요지수가 채워진 가장 최근 달(그 달이 아직 비어 있으면 지소지수가 미완성이라 제외) */}catch(e){}return null}
+function renderSum(){
+  const el=$("rsum");if(!allMode){el.hidden=true;el.innerHTML="";return}
+  const g=new Map();
+  shown.forEach(o=>{let a=g.get(o.rg);if(!a){a={rg:o.rg,u:new Set(),n:0,sm:0,vl:0};g.set(o.rg,a)}a.u.add(o.dg+"|"+o.nm);a.n++;a.sm+=o.sum;a.vl+=o.s[3]});
+  const arr=[...g.values()].map(a=>({...a,t:jisoT(a.rg),su:a.u.size,am:a.sm/a.n,av:a.vl/a.n}));
+  arr.sort((x,y)=>((y.t==null?-1:y.t)-(x.t==null?-1:x.t))||(y.su-x.su));
+  el.hidden=false;
+  const f=v=>Math.round(v*10)/10;
+  el.innerHTML=`<div style="font-weight:700;margin:0 0 4px">지역별 요약 <span class="msg" style="font-weight:400">· 지금 필터를 통과한 단지 기준 · 지소지수 높은 순 · 지역 이름을 누르면 그 지역만 봅니다 · 아래 표는 단소지수 높은 순 상위 ${Math.min(shown.length,500).toLocaleString()}행만 표시</span></div>`+
+  (arr.length?`<div style="max-height:260px;overflow:auto;border:1px solid var(--line,#d9dee8);border-radius:8px"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="position:sticky;top:0;background:var(--card,#fff)"><th style="text-align:right;padding:4px 8px">순위</th><th style="text-align:left;padding:4px 8px">지역</th><th style="text-align:right;padding:4px 8px">지소지수</th><th style="text-align:right;padding:4px 8px">단지 수</th><th style="text-align:right;padding:4px 8px">행 수</th><th style="text-align:right;padding:4px 8px">단소 합계 평균</th><th style="text-align:right;padding:4px 8px">거래량 점수 평균</th></tr></thead><tbody>`+
+  arr.map((a,i)=>`<tr style="border-top:1px solid var(--line,#e6e9f0)"><td style="text-align:right;padding:4px 8px">${i+1}</td><td style="padding:4px 8px;text-align:left"><a href="#" data-rs="${esc(a.rg)}" style="text-decoration:underline">${esc(a.rg)}</a></td><td style="text-align:right;padding:4px 8px"><b>${a.t==null?"-":a.t}</b></td><td style="text-align:right;padding:4px 8px">${a.su}</td><td style="text-align:right;padding:4px 8px">${a.n}</td><td style="text-align:right;padding:4px 8px">${f(a.am)}</td><td style="text-align:right;padding:4px 8px">${f(a.av)}</td></tr>`).join("")+`</tbody></table></div>`:'<div class="msg">조건에 맞는 단지가 없습니다.</div>');
+}
+$("rsum").addEventListener("click",e=>{const a=e.target.closest("[data-rs]");if(!a)return;e.preventDefault();allMode=false;rsel.clear();rsel.add(a.dataset.rs);dsel=new Set();drawRegions();drawDongs();render()});
+$("preset").onclick=()=>{
+  $("reset").onclick();
+  allMode=true;drawRegions();drawDongs();
+  const set=(id,v)=>{const c=$(id+"on");if(c)c.checked=true;$(id+"min").value=v[0]==null?"":v[0];$(id+"max").value=v[1]==null?"":v[1]};
+  set("I",[0,3]);set("T",[500,null]);set("Y",[20,30]);
+  [3,4,5].forEach(v=>{gsel[2].add(v);const c=document.querySelector('[data-g="2"][data-v="'+v+'"]');if(c)c.checked=true});
+  sk="sum";sd=-1;render();$("msg").className="msg";$("msg").textContent="전체 지역 · 투자금 3억 이하 · 20~30평 · 500세대 이상 · 평당가지수 3 이상으로 설정했습니다.";
+};
 function render(){
   const q=$("q").value.trim();
   const dirs=BK.map(b=>{const on=$(b.id+"on").checked;return [b,on?dv(b.id+"min"):null,on?dv(b.id+"max"):null]});
@@ -342,9 +376,11 @@ function render(){
   const c=COLS.find(c=>c[0]===sk)||COLS[0];
   shown.sort((a,b)=>{const x=c[2](a),y=c[2](b);if(x==null&&y==null)return a.nm.localeCompare(b.nm,"ko");if(x==null)return 1;if(y==null)return -1;
     const r=typeof x==="string"?x.localeCompare(y,"ko"):x-y;return r*sd||(b.sum-a.sum)||a.nm.localeCompare(b.nm,"ko")});
-  $("t").tBodies[0].innerHTML=shown.map((o,i_)=>`<tr data-i="${i_}">`+COLS.map(c=>`<td${c[4]?' class="nm" data-nm="1"':""}${c[5]?` title="${esc(c[5](o))}"`:""}>${c[3](o)}</td>`).join("")+"</tr>").join("");
+  const CAP=allMode?500:Infinity;
+  $("t").tBodies[0].innerHTML=shown.slice(0,CAP).map((o,i_)=>`<tr data-i="${i_}">`+COLS.map(c=>`<td${c[4]?' class="nm" data-nm="1"':""}${c[5]?` title="${esc(c[5](o))}"`:""}>${c[3](o)}</td>`).join("")+"</tr>").join("");
   document.querySelectorAll("#t th").forEach(th=>th.classList.toggle("on",th.dataset.k===sk));
   $("empty").hidden=shown.length>0;
+  renderSum();
   $("cnt").textContent=shown.length.toLocaleString()+"개 단지·평형";
   updInfo();
   $("cnt2").textContent=`(선택한 지역 ${D.filter(o=>rsel.has(o.rg)).length.toLocaleString()}행 중, 단지 ${new Set(shown.map(o=>o.rg+o.nm)).size}곳)`;
