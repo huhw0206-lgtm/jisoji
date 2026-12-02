@@ -274,7 +274,7 @@ const T=[
 ];
 const TS=o=>`세대수 ${o.s[0]} + 연식 ${o.s[1]} + 평당가 ${o.s[2]} + 거래량 ${o.s[3]} + 실거래가 ${o.s[4]} = ${o.sum}`;
 const COLS=[
- ["nm","단지 (지역)",o=>o.nm,o=>`${esc(o.nm)}<small>${esc(o.rg)} ${esc(o.dg)}</small>`,1],
+ ["nm","단지 (지역)",o=>o.nm,o=>`${esc(o.nm)} <a href="https://new.land.naver.com/search?sk=${encodeURIComponent(o.dg+" "+o.nm)}" target="_blank" rel="noopener" style="font-size:11px;font-weight:600;text-decoration:none;white-space:nowrap" title="네이버 부동산에서 보기">네이버↗</a><small>${esc(o.rg)} ${esc(o.dg)}</small>`,1],
  ["tot","총세대수",o=>o.tot,o=>(o.tot||0).toLocaleString()],
  ["py","평형 (세대수)",o=>o.py,o=>`${o.py}평<small>${o.hh}세대</small>`],
  ["age","입주 (연차)",o=>o.age,o=>`${esc(o.ym)}<small>${o.age}년차</small>`],
@@ -356,6 +356,7 @@ $("copy").onclick=()=>{
   try{navigator.clipboard.writeText(txt).then(done,fb)}catch(e){fb()}
 };
 $("t").tBodies[0].addEventListener("click",e=>{
+  if(e.target.closest("a"))return;   // 네이버 링크는 복사하지 않고 그대로 이동
   const td=e.target.closest("td[data-nm]");if(!td)return;
   const sel=window.getSelection&&String(window.getSelection());if(sel&&sel.length>0)return;   // 드래그로 글자를 고르는 중이면 복사하지 않음
   const o=shown[+td.parentNode.dataset.i];if(!o)return;
