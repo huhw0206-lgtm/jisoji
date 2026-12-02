@@ -13,6 +13,12 @@ def mm(cur,k):
     """기준월 cur 에서 k개월 이동한 YYYYMM"""
     n=int(cur[:4])*12+int(cur[4:])-1+k; return f"{n//12}{n%12+1:02d}"
 
+import re as _re
+def _clean_nm(n):
+    """K-apt 등록명 끝에 붙은 관리주체 표기(입주자대표회의·관리사무소 등)를 표시용으로 제거"""
+    n0=str(n); m=_re.sub(r"\s*[\(（]?\s*(입주자\s*대표회의|관리사무소|주민자치회)\s*[\)）]?\s*$","",n0).strip()
+    return m if m else n0
+
 def build(folder, region):
     rd=lambda n:pd.read_csv(os.path.join(folder,n),dtype=str)
     t=rd("trades.csv"); b=rd("apt_bass.csv"); rr=rd("rents.csv")
@@ -169,12 +175,20 @@ def build(folder, region):
         u=x.kaptUsedate; ym=f"{u[:4]}-{u[4:6]}"; age=(CY*12+CM-(int(u[:4])*12+int(u[4:6])))//12
         hh=[int(float(x[k] or 0)) for k in ["kaptMparea60","kaptMparea85","kaptMparea135","kaptMparea136"]]
         g=t[t.kc==x.kaptCode]; gr=rr[rr.kc==x.kaptCode]
-        tys=sorted(set(g[(g.ym>=M12S)&(g.ym<=CUR)].ar.round(2))|set(gr[(gr.ym>=M12S)&(gr.ym<=CUR)].ar.round(2)))
         kt=KA.get(x.kaptCode)
         def _tk(a_):
             if not kt: return None
             k_=min(kt,key=lambda z:abs(z[0]-a_))
             return k_ if abs(k_[0]-a_)<=0.5 else None
+        _c2=pd.Series([round(z_[0],2) for z_ in kt]).value_counts() if kt else None
+        _dups=set(_c2[_c2>1].index) if kt else set()      # 소수 2자리로 반올림하면 서로 겹치는 K-apt 타입 면적들
+        def _key(a_):   # 기본은 소수 2자리 반올림. 반올림하면 K-apt 타입끼리 겹치는 면적(예: 59.9792/59.9804)만 K-apt 타입 면적 그대로 구분
+            r_=round(float(a_),2)
+            if r_ in _dups:
+                k_=_tk(a_)
+                if k_: return k_[0]
+            return r_
+        tys=sorted(set(_key(a_) for a_ in g[(g.ym>=M12S)&(g.ym<=CUR)].ar)|set(_key(a_) for a_ in gr[(gr.ym>=M12S)&(gr.ym<=CUR)].ar))
         units=[(band(a_),(hh[band(a_)] if hh[band(a_)]>0 else tot),a_) for a_ in tys]
         if kt:
             units=[(band(a_),(_tk(a_)[1] if _tk(a_) else (hh[band(a_)] if hh[band(a_)]>0 else tot)),a_) for a_ in tys]
@@ -201,11 +215,11 @@ def build(folder, region):
                1 if tr<=0.6 else 2 if tr<=1.2 else 3 if tr<=1.8 else 4 if tr<=2.4 else 5,
                1 if dr is None or dr<=1 else 2 if dr<=7 else 3 if dr<=12 else 4 if dr<=19 else 5]
             # 매매·전세 시세: 같은 평형(전용면적 묶음) 거래만, 가장 최근 거래 1건 기준. 평형마다 한 행.
-            keep=[(ar0,ar0,int((g.ar.round(2)==ar0).sum()))] if ar0 is not None else [(None,None,0)]
+            keep=[(ar0,ar0,int((g.ar.map(_key)==ar0).sum()))] if ar0 is not None else [(None,None,0)]
             split=True
             def latest(df,c_):
                 if c_[0] is None or not len(df): return None,0
-                q=df[(df.ar.round(2)==c_[0])&(df.ym>=M12S)&(df.ym<=CUR)]
+                q=df[(df.ar.map(_key)==c_[0])&(df.ym>=M12S)&(df.ym<=CUR)]
                 n=len(q)
                 if not n: return None,0
                 q=q.assign(dd=q.dealDay.astype(int))
@@ -218,7 +232,7 @@ def build(folder, region):
                 # 평당가: 그 평형의 가장 최근 매매가 ÷ 공급평(전용×1.3÷3.3058). 평당가율은 같은 구간 시군구 평균과 같은 전용평 기준으로 비교(배율 무관).
                 recent=[]
                 if ar0 is not None and len(gb):
-                    q_=gb[(gb.ar.round(2)==ar0)&(gb.ym>=M12S)&(gb.ym<=CUR)]
+                    q_=gb[(gb.ar.map(_key)==ar0)&(gb.ym>=M12S)&(gb.ym<=CUR)]
                     if len(q_): q_=q_.assign(dd=q_.dealDay.astype(int)).sort_values(["ym","dd"]); recent=list(q_.amt.tail(3))   # 이 평형 최근 거래 최대 3건
                 if recent and BASE:
                     used=len(recent); mp_=float(np.median(recent)); ppd=round(mp_/pyx); pr_r=round((mp_/(ar0/3.3058))/BASE*100)
@@ -253,8 +267,9 @@ def build(folder, region):
                 if rp is not None: ex[0]=float(rp.ar); ex[1]=f"{rp.ym[:4]}-{rp.ym[4:]}-{int(rp.dealDay):02d}"; ex[3]=str(rp.floor)
                 if rj is not None: ex[2]=f"{rj.ym[:4]}-{rj.ym[4:]}-{int(rj.dealDay):02d}"; ex[4]=str(rj.floor)+"층"+(" · "+rj.contractType if isinstance(rj.contractType,str) else "")
                 bl0='전체(최근 12개월 거래 없음)' if bd is None else ['전용 60㎡ 이하','전용 60~85㎡','전용 85~135㎡','전용 135㎡ 초과'][bd]
-                bl=bl0+(f" · {ar0:g}㎡형" if ar0 is not None else "")
-                row=[region,x.dg,x.kaptName,tot,pyx,hv,ym,age,ppd,round(BASE/1.3),pr_r,v6,tr,N_,O_,dr_]+s_r+[sum(s_r)]+[None]*12+[v6,None,None,None,None]
+                _dup=ar0 is not None and kt and sum(1 for z_ in kt if round(z_[0],2)==round(ar0,2))>1
+                bl=bl0+((f" · {ar0:.4f}㎡형" if _dup else f" · {round(ar0,2):g}㎡형") if ar0 is not None else "")
+                row=[region,x.dg,_clean_nm(x.kaptName),tot,pyx,hv,ym,age,ppd,round(BASE/1.3),pr_r,v6,tr,N_,O_,dr_]+s_r+[sum(s_r)]+[None]*12+[v6,None,None,None,None]
                 row[22]=gap; row[23]=jr; row[24:29]=ex; row[29]=used
                 row+=[round(P) if P else None, round(J) if J else None, pn, jn, bl,
                       {10:'10평형대',20:'20평형대',30:'30평형대',40:'40평형대 이상'}[pb(pyx)], len(_a), len(_o)]+cond
