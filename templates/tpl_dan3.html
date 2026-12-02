@@ -70,7 +70,8 @@ th{position:sticky;top:0;background:var(--panel);z-index:2;font-size:12px;color:
 th.on{color:var(--accent)}
 th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1}
 th:first-child{z-index:3}
-td.nm{max-width:230px;overflow:hidden;text-overflow:ellipsis}
+td.nm{max-width:230px;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+td.nm.cp{background:var(--sel,rgba(31,79,216,.14))}
 td small{display:block;color:var(--muted);font-size:11px;line-height:1.2}
 tr:hover td{background:var(--soft)}
 .chip{display:inline-block;width:26px;height:22px;line-height:22px;border-radius:5px;text-align:center;font-size:12px;font-weight:700}
@@ -336,7 +337,7 @@ function render(){
   const c=COLS.find(c=>c[0]===sk)||COLS[0];
   shown.sort((a,b)=>{const x=c[2](a),y=c[2](b);if(x==null&&y==null)return a.nm.localeCompare(b.nm,"ko");if(x==null)return 1;if(y==null)return -1;
     const r=typeof x==="string"?x.localeCompare(y,"ko"):x-y;return r*sd||(b.sum-a.sum)||a.nm.localeCompare(b.nm,"ko")});
-  $("t").tBodies[0].innerHTML=shown.map(o=>"<tr>"+COLS.map(c=>`<td${c[4]?' class="nm"':""}${c[5]?` title="${esc(c[5](o))}"`:""}>${c[3](o)}</td>`).join("")+"</tr>").join("");
+  $("t").tBodies[0].innerHTML=shown.map((o,i_)=>`<tr data-i="${i_}">`+COLS.map(c=>`<td${c[4]?' class="nm"':""}${c[5]?` title="${esc(c[5](o))}"`:""}>${c[3](o)}</td>`).join("")+"</tr>").join("");
   document.querySelectorAll("#t th").forEach(th=>th.classList.toggle("on",th.dataset.k===sk));
   $("empty").hidden=shown.length>0;
   $("cnt").textContent=shown.length.toLocaleString()+"개 단지·평형";
@@ -355,6 +356,14 @@ $("copy").onclick=()=>{
   const fb=()=>{const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}t.remove();$("msg").className="msg";$("msg").textContent=ok?`${shown.length}행을 복사했습니다.`:"복사가 막혀 있습니다. 표를 직접 드래그해 복사해 주세요."};
   try{navigator.clipboard.writeText(txt).then(done,fb)}catch(e){fb()}
 };
+$("t").tBodies[0].addEventListener("click",e=>{
+  const td=e.target.closest("td.nm");if(!td)return;
+  const sel=window.getSelection&&String(window.getSelection());if(sel&&sel.length>0)return;   // 드래그로 글자를 고르는 중이면 복사하지 않음
+  const o=shown[+td.parentNode.dataset.i];if(!o)return;
+  const ok_=()=>{$("msg").className="msg";$("msg").textContent=`"${o.nm}" 복사됨`;td.classList.add("cp");setTimeout(()=>td.classList.remove("cp"),700)};
+  const fb_=()=>{const t=document.createElement("textarea");t.value=o.nm;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}t.remove();if(ok)ok_();else{$("msg").className="msg";$("msg").textContent="복사가 막혀 있습니다."}};
+  try{navigator.clipboard.writeText(o.nm).then(ok_,fb_)}catch(_){fb_()}
+});
 $("rgBtn").onclick=e=>{e.stopPropagation();const o=$("rgPop").hidden;$("rgPop").hidden=!o;$("rgBtn").setAttribute("aria-expanded",String(o))};
 document.addEventListener("click",e=>{if(!e.composedPath().includes($("rgWrap"))){$("rgPop").hidden=true;$("rgBtn").setAttribute("aria-expanded","false")}});
 drawRegions();drawDongs();render();
