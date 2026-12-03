@@ -118,6 +118,12 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
       <button id="svLoad" type="button">불러오기</button>
       <button id="svDel" type="button">삭제</button>
       <span class="msg" id="svMsg"></span>
+      <details id="svx" style="flex:1 1 100%"><summary style="cursor:pointer">다른 기기로 옮기기 (폰 ↔ 컴퓨터)</summary>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start;margin-top:6px">
+          <textarea id="svBox" rows="3" placeholder="내보내기를 누르면 여기에 코드가 나옵니다. 다른 기기에서는 이 칸에 코드를 붙여넣고 가져오기를 누르세요." style="flex:1 1 260px;min-width:0;font-size:12px"></textarea>
+          <div style="display:flex;flex-direction:column;gap:6px"><button id="svExp" type="button">내보내기(복사)</button><button id="svImp" type="button">가져오기</button></div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -407,6 +413,18 @@ $("svSave").onclick=()=>{
   if(svWrite(v)){svDraw(nm);$("svName").value="";svMsg(`"${nm.slice(0,30)}" 저장됨`)}else svMsg("저장이 막혀 있습니다(브라우저 설정 확인)")};
 $("svLoad").onclick=()=>{const k=$("svList").value,v=svRead();if(!k||!v[k]){svMsg("불러올 조건이 없습니다");return}applyState(v[k].st);svMsg("불러왔습니다")};
 $("svDel").onclick=()=>{const k=$("svList").value,v=svRead();if(!k||k==="__last"||!v[k]){svMsg("삭제할 수 있는 저장 항목이 아닙니다");return}delete v[k];svWrite(v);svDraw();svMsg("삭제했습니다")};
+/* 다른 기기로 옮기기: 저장한 조건을 코드(문자열)로 바꿔 복사/붙여넣기 */
+const svEnc=o=>"DANSV1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const svDec=t=>{t=String(t||"").trim();const i=t.indexOf("DANSV1:");if(i<0)throw 0;return JSON.parse(decodeURIComponent(escape(atob(t.slice(i+7).replace(/\s+/g,"")))))};
+$("svExp").onclick=()=>{const v=svRead();delete v.__last;const n=Object.keys(v).length;if(!n){svMsg("내보낼 저장 항목이 없습니다. 먼저 조건 저장을 눌러 주세요");return}
+  const code=svEnc(v);$("svBox").value=code;$("svBox").select();
+  const ok=()=>svMsg(`저장 ${n}개 코드를 복사했습니다. 다른 기기에서 붙여넣고 가져오기를 누르세요`);
+  try{navigator.clipboard.writeText(code).then(ok,()=>svMsg("복사가 막혀 있어 칸에 코드만 표시했습니다. 길게 눌러 복사하세요"))}catch(_){svMsg("칸의 코드를 길게 눌러 복사하세요")}};
+$("svImp").onclick=()=>{let o;try{o=svDec($("svBox").value)}catch(_){svMsg("코드를 읽을 수 없습니다. 내보내기로 만든 코드를 통째로 붙여넣어 주세요");return}
+  const v=svRead();let add=0,upd=0;
+  Object.keys(o).forEach(k=>{if(k==="__last"||!o[k]||!o[k].st||typeof o[k].st!=="object")return;if(!v[k])add++;else if((o[k].t||0)>(v[k].t||0))upd++;else return;v[k]={t:o[k].t||Date.now(),st:o[k].st}});
+  if(!add&&!upd){svMsg("가져올 새 항목이 없습니다(이미 같거나 더 최신)");return}
+  if(svWrite(v)){svDraw();$("svBox").value="";svMsg(`가져왔습니다: 새 항목 ${add}개, 갱신 ${upd}개`)}else svMsg("저장이 막혀 있습니다(브라우저 설정 확인)")};
 let svT=null;
 const svBlank=st=>!st.q&&!st.f&&!(st.s||[]).length&&!(st.ck||[]).length&&!(st.g||[]).some(x=>x.length)&&!Object.values(st.b).some(x=>x.length)&&!BK.some(b=>st.on[b.id]&&(st.num[b.id][0]!==""||st.num[b.id][1]!==""));
 function svAuto(){clearTimeout(svT);svT=setTimeout(()=>{try{const st=curState();if(svBlank(st))return;const v=svRead();v.__last={t:Date.now(),st};svWrite(v)}catch(_){}},800)}   // 필터가 하나도 없는 빈 상태는 '마지막 조건'으로 덮어쓰지 않음
