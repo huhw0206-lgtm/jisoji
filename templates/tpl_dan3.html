@@ -202,7 +202,7 @@ function applyBase(o){
   o.base=o.base0;o.pr=o.pr0;
   o.s[2]=sP(o.pr);o.sum=o.s.reduce((x,y)=>x+y,0);
 }
-let D=[]; const files={}; let allMode=false,focusRg=null,shownAll=[];
+let D=[]; const files={}; let allMode=false,focusRg=null,shownAll=[],sumSk="t",sumSd=-1;
 function loadRows(label,rows){
   const objs=rows.filter(a=>a&&a[2]).map(toObj);
   files[label]=objs.length;
@@ -356,17 +356,26 @@ function renderSum(){
   shownAll.forEach(o=>{let a=g.get(o.rg);if(!a){a={rg:o.rg,u:new Set(),n:0,sm:0,vl:0,bs:[]};g.set(o.rg,a)}a.u.add(o.dg+"|"+o.nm);a.n++;a.sm+=o.sum;a.vl+=o.s[3];if(o.base!=null)a.bs.push(o.base)});
   const med=v=>{if(!v.length)return null;v=v.slice().sort((x,y)=>x-y);const m=v.length>>1;return v.length%2?v[m]:(v[m-1]+v[m])/2};
   const arr=[...g.values()].map(a=>({...a,t:jisoji(a.rg),su:a.u.size,am:a.sm/a.n,av:a.vl/a.n,bm:med(a.bs)}));
-  arr.sort((x,y)=>((y.t==null?-1:y.t)-(x.t==null?-1:x.t))||(y.su-x.su));
+  const SK={t:a=>a.t,bm:a=>a.bm,su:a=>a.su,n:a=>a.n,am:a=>a.am,av:a=>a.av,rg:a=>a.rg};
+  const kf=SK[sumSk]||SK.t;
+  arr.sort((x,y)=>{const a=kf(x),b=kf(y);if(a==null&&b==null)return 0;if(a==null)return 1;if(b==null)return -1;   // 값이 없는 지역은 항상 맨 아래
+    const c=(sumSk==="rg"?String(a).localeCompare(String(b),"ko"):a-b)*sumSd;
+    return c||((y.t==null?-1:y.t)-(x.t==null?-1:x.t))||(y.su-x.su)});
   el.hidden=false;
+  const hd=(k,label,al,tt)=>`<th data-sk="${k}" style="text-align:${al};padding:4px 8px;cursor:pointer;white-space:nowrap;user-select:none" title="${tt||"눌러서 정렬"}">${label}${sumSk===k?(sumSd<0?" ▼":" ▲"):""}</th>`;
   const f=v=>Math.round(v*10)/10, th='style="text-align:right;padding:4px 8px"', td='style="text-align:right;padding:4px 8px"';
   const back=focusRg?`<button type="button" data-rsback="1" style="margin-left:8px">← 전체 지역 보기</button>`:"";
   const hh=`<div style="font-weight:700;margin:0 0 4px">지역별 요약${back} <span class="msg" style="font-weight:400">· 지금 필터를 통과한 단지 기준 · 지소지수 높은 순 · 지역을 누르면 그 지역 단지만 아래 표에 보이고, 다시 누르면 전체로 돌아갑니다${focusRg?"":" · 아래 표는 단소지수 높은 순 상위 "+Math.min(shownAll.length,500).toLocaleString()+"행만 표시"}</span></div>`+
-  (arr.length?`<div style="max-height:260px;overflow:auto;border:1px solid var(--line,#d9dee8);border-radius:8px"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="position:sticky;top:0;background:var(--card,#fff)"><th ${th}>순위</th><th style="text-align:left;padding:4px 8px">지역</th><th ${th}>지소지수</th><th ${th} title="통과한 단지들의 구 평당가(같은 평형대 시군구 중위 평당가, 만원/공급평) 중위값">구 평당가(만원)</th><th ${th}>단지 수</th><th ${th}>행 수</th><th ${th}>단소 합계 평균</th><th ${th}>거래량 점수 평균</th></tr></thead><tbody>`+
+  (arr.length?`<div style="max-height:260px;overflow:auto;border:1px solid var(--line,#d9dee8);border-radius:8px"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="position:sticky;top:0;background:var(--card,#fff)">${hd("rk","순위","right","눌러서 기본 정렬(지소지수 높은 순)")}${hd("rg","지역","left")}${hd("t","지소지수","right")}${hd("bm","구 평당가(만원)","right","통과한 단지들의 구 평당가(같은 평형대 시군구 중위 평당가, 만원/공급평) 중위값 · 눌러서 정렬")}${hd("su","단지 수","right")}${hd("n","행 수","right")}${hd("am","단소 합계 평균","right")}${hd("av","거래량 점수 평균","right")}</tr></thead><tbody>`+
   arr.map((a,i)=>`<tr${a.rg===focusRg?' style="background:rgba(31,79,216,.14)"':' style="border-top:1px solid var(--line,#e6e9f0)"'}><td ${td}>${i+1}</td><td style="padding:4px 8px;text-align:left"><a href="#" data-rs="${esc(a.rg)}" style="text-decoration:underline${a.rg===focusRg?";font-weight:700":""}">${esc(a.rg)}</a></td><td ${td}><b>${a.t==null?"-":a.t}</b></td><td ${td}>${a.bm==null?"-":Math.round(a.bm).toLocaleString()}</td><td ${td}>${a.su}</td><td ${td}>${a.n}</td><td ${td}>${f(a.am)}</td><td ${td}>${f(a.av)}</td></tr>`).join("")+`</tbody></table></div>`:'<div class="msg">조건에 맞는 단지가 없습니다.</div>');
   if(el.dataset.h!==hh){el.dataset.h=hh;el.innerHTML=hh}   // 같은 내용이면 다시 그리지 않음(입력칸에서 포커스가 빠지며 다시 그려져 누른 링크가 사라지는 문제 방지)
 }
 $("rsum").addEventListener("click",e=>{
   if(e.target.closest("[data-rsback]")){focusRg=null;dsel=new Set();drawDongs();render();return}
+  const hs=e.target.closest("th[data-sk]");
+  if(hs){const k=hs.dataset.sk,first=hs.textContent.startsWith("순위");
+    if(first){sumSk="t";sumSd=-1}else if(sumSk===k)sumSd=-sumSd;else{sumSk=k;sumSd=(k==="rg")?1:-1}   // 처음 누르면 숫자는 내림차순, 지역은 가나다순
+    renderSum();svAuto();return}
   const a=e.target.closest("[data-rs]");if(!a)return;e.preventDefault();
   focusRg=(focusRg===a.dataset.rs)?null:a.dataset.rs;dsel=new Set();drawDongs();render();
   if(focusRg){const t=document.getElementById("t");if(t&&t.scrollIntoView)t.scrollIntoView({block:"start",behavior:"smooth"})}
@@ -376,7 +385,7 @@ const SV_KEY="dan_saved_v1";
 function svRead(){try{const v=JSON.parse(localStorage.getItem(SV_KEY)||"{}");return v&&typeof v==="object"?v:{}}catch(_){return {}}}
 function svWrite(v){try{localStorage.setItem(SV_KEY,JSON.stringify(v));return true}catch(_){return false}}
 function curState(){
-  const st={r:allMode?"*":([...rsel][0]||""),f:focusRg,d:[...dsel],q:$("q").value,sk,sd,b:{},g:gsel.map(x=>[...x]),s:[...ssel],ck:[...cksel],on:{},num:{}};
+  const st={r:allMode?"*":([...rsel][0]||""),f:focusRg,d:[...dsel],q:$("q").value,sk,sd,ss:[sumSk,sumSd],b:{},g:gsel.map(x=>[...x]),s:[...ssel],ck:[...cksel],on:{},num:{}};
   BK.forEach(b=>{st.b[b.id]=[...bsel[b.id]];st.on[b.id]=$(b.id+"on").checked;st.num[b.id]=[$(b.id+"min").value,$(b.id+"max").value]});
   return st}
 function describe(st){
@@ -398,7 +407,7 @@ function applyState(st){
   (st.ck||[]).forEach(k=>{cksel.add(k);const c=document.querySelector(`[data-ck="${k}"]`);if(c)c.checked=true});
   allMode=st.r==="*";rsel.clear();if(!allMode&&st.r&&files[st.r])rsel.add(st.r);
   focusRg=(allMode&&st.f&&files[st.f])?st.f:null;
-  dsel=new Set(st.d||[]);$("q").value=st.q||"";sk=st.sk||"sum";sd=st.sd||-1;
+  dsel=new Set(st.d||[]);$("q").value=st.q||"";sk=st.sk||"sum";sd=st.sd||-1;if(st.ss){sumSk=st.ss[0];sumSd=st.ss[1]}else{sumSk="t";sumSd=-1}
   drawRegions();drawDongs();render()}
 function svDraw(sel){
   const v=svRead(),names=Object.keys(v).filter(k=>k!=="__last").sort((a,b)=>v[b].t-v[a].t),L=$("svList");
