@@ -188,7 +188,7 @@ function applyBase(o){
   o.base=o.base0;o.pr=o.pr0;
   o.s[2]=sP(o.pr);o.sum=o.s.reduce((x,y)=>x+y,0);
 }
-let D=[]; const files={}; let allMode=false;
+let D=[]; const files={}; let allMode=false,focusRg=null,shownAll=[];
 function loadRows(label,rows){
   const objs=rows.filter(a=>a&&a[2]).map(toObj);
   files[label]=objs.length;
@@ -237,15 +237,15 @@ function drawRegions(){
   $("rgGu").innerHTML=gus.map(r=>`<button type="button" class="rli" data-r="${esc(r)}" aria-selected="${rsel.has(r)}">${esc(guOf(r))}<small>${files[r]}</small></button>`).join("");
   const after=()=>{dsel=new Set();drawRegions();drawDongs();render()};
   [...$("rgSi").children].forEach(b=>b.onclick=()=>{
-    if(b.dataset.all){allMode=true;$("rgPop").hidden=true;$("rgBtn").setAttribute("aria-expanded","false");after();return}
+    if(b.dataset.all){allMode=true;focusRg=null;$("rgPop").hidden=true;$("rgBtn").setAttribute("aria-expanded","false");after();return}
     curSi=b.dataset.s;drawRegions()});
   [...$("rgGu").children].forEach(b=>b.onclick=()=>{
-    allMode=false;rsel.clear();rsel.add(b.dataset.r);$("rgPop").hidden=true;$("rgBtn").setAttribute("aria-expanded","false");
+    allMode=false;focusRg=null;rsel.clear();rsel.add(b.dataset.r);$("rgPop").hidden=true;$("rgBtn").setAttribute("aria-expanded","false");
     after()});
 }
 function drawDongs(){
-  if(allMode){dsel=new Set();$("dongBox").innerHTML='<span class="msg">전체 지역에서는 동 선택을 쓰지 않습니다. 지역을 하나 고르면 쓸 수 있습니다.</span>';return}
-  const ds=[...new Set(D.filter(o=>rsel.has(o.rg)).map(o=>o.dg))].sort();
+  if(allMode&&!focusRg){dsel=new Set();$("dongBox").innerHTML='<span class="msg">전체 지역에서는 동 선택을 쓰지 않습니다. 지역별 요약에서 지역을 누르면 쓸 수 있습니다.</span>';return}
+  const ds=[...new Set(D.filter(o=>allMode?o.rg===focusRg:rsel.has(o.rg)).map(o=>o.dg))].sort();
   $("dongBox").innerHTML=ds.map(d=>`<label class="chk"><input type="checkbox" data-dg="${esc(d)}" ${dsel.has(d)?"checked":""}> ${esc(d)}</label>`).join("");
   document.querySelectorAll("[data-dg]").forEach(c=>c.onchange=()=>{c.checked?dsel.add(c.dataset.dg):dsel.delete(c.dataset.dg);render()});
 }
@@ -335,27 +335,35 @@ function updInfo(){
   if(rs.length>3)out.push("<div>외 "+(rs.length-3)+"개 지역</div>");
   el.innerHTML=out.join("")+"<div>(만원/공급평 · 같은 평형대끼리 최근 6개월 중위값)</div>";
 }
-function jisoT(rg){try{if(typeof ALL==="undefined"||!ALL.r||!ALL.r[rg]||!ALL.r[rg].t)return null;const t=ALL.r[rg].t,d=ALL.r[rg].d||[];for(let i=t.length-1;i>=0;i--)if(t[i]!=null&&d[i]>0)return t[i]   /* 수요지수가 채워진 가장 최근 달(그 달이 아직 비어 있으면 지소지수가 미완성이라 제외) */}catch(e){}return null}
+function jisoji(rg){try{if(typeof ALL==="undefined"||!ALL.r||!ALL.r[rg]||!ALL.r[rg].t)return null;const t=ALL.r[rg].t,d=ALL.r[rg].d||[];for(let i=t.length-1;i>=0;i--)if(t[i]!=null&&d[i]>0)return t[i]   /* 수요지수가 채워진 가장 최근 달(그 달이 아직 비어 있으면 지소지수가 미완성이라 제외) */}catch(e){}return null}
 function renderSum(){
   const el=$("rsum");if(!allMode){el.hidden=true;el.innerHTML="";return}
   const g=new Map();
-  shown.forEach(o=>{let a=g.get(o.rg);if(!a){a={rg:o.rg,u:new Set(),n:0,sm:0,vl:0};g.set(o.rg,a)}a.u.add(o.dg+"|"+o.nm);a.n++;a.sm+=o.sum;a.vl+=o.s[3]});
-  const arr=[...g.values()].map(a=>({...a,t:jisoT(a.rg),su:a.u.size,am:a.sm/a.n,av:a.vl/a.n}));
+  shownAll.forEach(o=>{let a=g.get(o.rg);if(!a){a={rg:o.rg,u:new Set(),n:0,sm:0,vl:0,bs:[]};g.set(o.rg,a)}a.u.add(o.dg+"|"+o.nm);a.n++;a.sm+=o.sum;a.vl+=o.s[3];if(o.base!=null)a.bs.push(o.base)});
+  const med=v=>{if(!v.length)return null;v=v.slice().sort((x,y)=>x-y);const m=v.length>>1;return v.length%2?v[m]:(v[m-1]+v[m])/2};
+  const arr=[...g.values()].map(a=>({...a,t:jisoji(a.rg),su:a.u.size,am:a.sm/a.n,av:a.vl/a.n,bm:med(a.bs)}));
   arr.sort((x,y)=>((y.t==null?-1:y.t)-(x.t==null?-1:x.t))||(y.su-x.su));
   el.hidden=false;
-  const f=v=>Math.round(v*10)/10;
-  el.innerHTML=`<div style="font-weight:700;margin:0 0 4px">지역별 요약 <span class="msg" style="font-weight:400">· 지금 필터를 통과한 단지 기준 · 지소지수 높은 순 · 지역 이름을 누르면 그 지역만 봅니다 · 아래 표는 단소지수 높은 순 상위 ${Math.min(shown.length,500).toLocaleString()}행만 표시</span></div>`+
-  (arr.length?`<div style="max-height:260px;overflow:auto;border:1px solid var(--line,#d9dee8);border-radius:8px"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="position:sticky;top:0;background:var(--card,#fff)"><th style="text-align:right;padding:4px 8px">순위</th><th style="text-align:left;padding:4px 8px">지역</th><th style="text-align:right;padding:4px 8px">지소지수</th><th style="text-align:right;padding:4px 8px">단지 수</th><th style="text-align:right;padding:4px 8px">행 수</th><th style="text-align:right;padding:4px 8px">단소 합계 평균</th><th style="text-align:right;padding:4px 8px">거래량 점수 평균</th></tr></thead><tbody>`+
-  arr.map((a,i)=>`<tr style="border-top:1px solid var(--line,#e6e9f0)"><td style="text-align:right;padding:4px 8px">${i+1}</td><td style="padding:4px 8px;text-align:left"><a href="#" data-rs="${esc(a.rg)}" style="text-decoration:underline">${esc(a.rg)}</a></td><td style="text-align:right;padding:4px 8px"><b>${a.t==null?"-":a.t}</b></td><td style="text-align:right;padding:4px 8px">${a.su}</td><td style="text-align:right;padding:4px 8px">${a.n}</td><td style="text-align:right;padding:4px 8px">${f(a.am)}</td><td style="text-align:right;padding:4px 8px">${f(a.av)}</td></tr>`).join("")+`</tbody></table></div>`:'<div class="msg">조건에 맞는 단지가 없습니다.</div>');
+  const f=v=>Math.round(v*10)/10, th='style="text-align:right;padding:4px 8px"', td='style="text-align:right;padding:4px 8px"';
+  const back=focusRg?`<button type="button" data-rsback="1" style="margin-left:8px">← 전체 지역 보기</button>`:"";
+  const hh=`<div style="font-weight:700;margin:0 0 4px">지역별 요약${back} <span class="msg" style="font-weight:400">· 지금 필터를 통과한 단지 기준 · 지소지수 높은 순 · 지역을 누르면 그 지역 단지만 아래 표에 보이고, 다시 누르면 전체로 돌아갑니다${focusRg?"":" · 아래 표는 단소지수 높은 순 상위 "+Math.min(shownAll.length,500).toLocaleString()+"행만 표시"}</span></div>`+
+  (arr.length?`<div style="max-height:260px;overflow:auto;border:1px solid var(--line,#d9dee8);border-radius:8px"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="position:sticky;top:0;background:var(--card,#fff)"><th ${th}>순위</th><th style="text-align:left;padding:4px 8px">지역</th><th ${th}>지소지수</th><th ${th} title="통과한 단지들의 구 평당가(같은 평형대 시군구 중위 평당가, 만원/공급평) 중위값">구 평당가(만원)</th><th ${th}>단지 수</th><th ${th}>행 수</th><th ${th}>단소 합계 평균</th><th ${th}>거래량 점수 평균</th></tr></thead><tbody>`+
+  arr.map((a,i)=>`<tr${a.rg===focusRg?' style="background:rgba(31,79,216,.14)"':' style="border-top:1px solid var(--line,#e6e9f0)"'}><td ${td}>${i+1}</td><td style="padding:4px 8px;text-align:left"><a href="#" data-rs="${esc(a.rg)}" style="text-decoration:underline${a.rg===focusRg?";font-weight:700":""}">${esc(a.rg)}</a></td><td ${td}><b>${a.t==null?"-":a.t}</b></td><td ${td}>${a.bm==null?"-":Math.round(a.bm).toLocaleString()}</td><td ${td}>${a.su}</td><td ${td}>${a.n}</td><td ${td}>${f(a.am)}</td><td ${td}>${f(a.av)}</td></tr>`).join("")+`</tbody></table></div>`:'<div class="msg">조건에 맞는 단지가 없습니다.</div>');
+  if(el.dataset.h!==hh){el.dataset.h=hh;el.innerHTML=hh}   // 같은 내용이면 다시 그리지 않음(입력칸에서 포커스가 빠지며 다시 그려져 누른 링크가 사라지는 문제 방지)
 }
-$("rsum").addEventListener("click",e=>{const a=e.target.closest("[data-rs]");if(!a)return;e.preventDefault();allMode=false;rsel.clear();rsel.add(a.dataset.rs);dsel=new Set();drawRegions();drawDongs();render()});
+$("rsum").addEventListener("click",e=>{
+  if(e.target.closest("[data-rsback]")){focusRg=null;dsel=new Set();drawDongs();render();return}
+  const a=e.target.closest("[data-rs]");if(!a)return;e.preventDefault();
+  focusRg=(focusRg===a.dataset.rs)?null:a.dataset.rs;dsel=new Set();drawDongs();render();
+  if(focusRg){const t=document.getElementById("t");if(t&&t.scrollIntoView)t.scrollIntoView({block:"start",behavior:"smooth"})}
+});
 function render(){
   const q=$("q").value.trim();
   const dirs=BK.map(b=>{const on=$(b.id+"on").checked;return [b,on?dv(b.id+"min"):null,on?dv(b.id+"max"):null]});
   shown=D.filter(o=>{
     if(!rsel.has(o.rg))return false;
     if(q&&!(o.nm.includes(q)||String(o.dg).includes(q)))return false;
-    if(dsel.size&&!dsel.has(o.dg))return false;
+    if(dsel.size&&(!allMode||o.rg===focusRg)&&!dsel.has(o.dg))return false;   // 전체 지역에서 지역을 고른 경우, 동 선택은 그 지역에만 적용(요약표는 그대로 유지)
     if(cksel.size&&!cksel.has(o.ck==null?"n":String(o.ck)))return false;
     if(ssel.size&&![...ssel].some(i=>o.sum>=SUMB[i][1]&&o.sum<=SUMB[i][2]))return false;
     for(let k=0;k<5;k++)if(gsel[k].size&&!gsel[k].has(o.s[k]))return false;
@@ -369,8 +377,10 @@ function render(){
   const c=COLS.find(c=>c[0]===sk)||COLS[0];
   shown.sort((a,b)=>{const x=c[2](a),y=c[2](b);if(x==null&&y==null)return a.nm.localeCompare(b.nm,"ko");if(x==null)return 1;if(y==null)return -1;
     const r=typeof x==="string"?x.localeCompare(y,"ko"):x-y;return r*sd||(b.sum-a.sum)||a.nm.localeCompare(b.nm,"ko")});
-  const CAP=allMode?500:Infinity;
-  $("t").tBodies[0].innerHTML=shown.slice(0,CAP).map((o,i_)=>`<tr data-i="${i_}">`+COLS.map(c=>`<td${c[4]?' class="nm" data-nm="1"':""}${c[5]?` title="${esc(c[5](o))}"`:""}>${c[3](o)}</td>`).join("")+"</tr>").join("");
+  shownAll=shown;if(allMode&&focusRg)shown=shownAll.filter(o=>o.rg===focusRg);
+  const CAP=(allMode&&!focusRg)?500:Infinity;
+  const bodyH=shown.slice(0,CAP).map((o,i_)=>`<tr data-i="${i_}">`+COLS.map(c=>`<td${c[4]?' class="nm" data-nm="1"':""}${c[5]?` title="${esc(c[5](o))}"`:""}>${c[3](o)}</td>`).join("")+"</tr>").join("");
+  {const tb=$("t").tBodies[0];if(tb.dataset.h!==bodyH){tb.dataset.h=bodyH;tb.innerHTML=bodyH}}
   document.querySelectorAll("#t th").forEach(th=>th.classList.toggle("on",th.dataset.k===sk));
   $("empty").hidden=shown.length>0;
   renderSum();
