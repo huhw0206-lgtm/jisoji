@@ -217,7 +217,7 @@ function applyBase(o){
 let D=[]; const files={}; let allMode=false,focusRg=null,shownAll=[],sumSk="t",sumSd=-1;
 const EX_KEY="dan_excl_v1";
 let exSet=new Set();try{const a=JSON.parse(localStorage.getItem(EX_KEY)||"[]");if(Array.isArray(a))a.forEach(x=>exSet.add(String(x)))}catch(_){}
-const exSave=()=>{try{localStorage.setItem(EX_KEY,JSON.stringify([...exSet]))}catch(_){}};
+const exSave=()=>{try{localStorage.setItem(EX_KEY,JSON.stringify([...exSet]))}catch(_){}try{window.__cloudPush&&window.__cloudPush("excl")}catch(_){}};
 /* 규제지역(투기과열지구·조정대상지역): 10·15 대책(2025-10-16 시행) 기준 서울 전역 + 경기 12곳, 2026-06 기준 해제·추가 없음(공식 자료로 재확인 필요) */
 const REGU=r=>r.startsWith("서울 ")||["경기 과천시","경기 광명시","경기 성남시 분당구","경기 성남시 수정구","경기 성남시 중원구","경기 수원시 영통구","경기 수원시 장안구","경기 수원시 팔달구","경기 안양시 동안구","경기 용인시 수지구","경기 의왕시","경기 하남시"].includes(r);
 function loadRows(label,rows){
@@ -326,7 +326,7 @@ const TS=o=>`세대수 ${o.s[0]} + 연식 ${o.s[1]} + 평당가 ${o.s[2]} + 거�
 const wKey=o=>o.rg+"|"+o.dg+"|"+o.nm+"|"+o.py+"|"+o.hh;
 let WL=[];try{WL=JSON.parse(localStorage.getItem("dan_watch_v1")||"[]");if(!Array.isArray(WL))WL=[]}catch(_){WL=[]}
 const wSet=()=>new Set(WL.map(x=>x.k));
-const wSave=()=>{try{localStorage.setItem("dan_watch_v1",JSON.stringify(WL))}catch(_){}try{if(window.__watchShow&&location.hash==="#watch")window.__watchShow()}catch(_){}};
+const wSave=()=>{try{localStorage.setItem("dan_watch_v1",JSON.stringify(WL))}catch(_){}try{window.__cloudPush&&window.__cloudPush("watch")}catch(_){}try{if(window.__watchShow&&location.hash==="#watch")window.__watchShow()}catch(_){}};
 const isW=o=>WL.some(x=>x.k===wKey(o));
 function wToggle(o){const k=wKey(o),i=WL.findIndex(x=>x.k===k);if(i>=0)WL.splice(i,1);else WL.push({k,nm:o.nm,rg:o.rg,dg:o.dg,py:o.py,at:Date.now()});wSave()}
 const COLS=[
@@ -421,7 +421,7 @@ $("rsum").addEventListener("click",e=>{
 /* ---- 입력한 조건 저장/불러오기 (이 기기·브라우저에만 저장) ---- */
 const SV_KEY="dan_saved_v1";
 function svRead(){try{const v=JSON.parse(localStorage.getItem(SV_KEY)||"{}");return v&&typeof v==="object"?v:{}}catch(_){return {}}}
-function svWrite(v){try{localStorage.setItem(SV_KEY,JSON.stringify(v));return true}catch(_){return false}}
+function svWrite(v){try{localStorage.setItem(SV_KEY,JSON.stringify(v));try{window.__cloudPush&&window.__cloudPush("saved")}catch(_){}return true}catch(_){return false}}
 function curState(){
   const st={r:allMode?"*":([...rsel][0]||""),f:focusRg,d:[...dsel],q:$("q").value,sk,sd,ss:[sumSk,sumSd],b:{},g:gsel.map(x=>[...x]),s:[...ssel],ck:[...cksel],on:{},num:{}};
   BK.forEach(b=>{st.b[b.id]=[...bsel[b.id]];st.on[b.id]=$(b.id+"on").checked;st.num[b.id]=[$(b.id+"min").value,$(b.id+"max").value]});
@@ -671,10 +671,61 @@ window.__watchShow=watchShow;
 (function(){const b=document.getElementById("watchBody");if(!b)return;
   b.addEventListener("click",e=>{const d=e.target.closest("button[data-wd]");if(d){const i=WL.findIndex(x=>x.k===d.dataset.wd);if(i>=0){WL.splice(i,1);wSave();watchShow();render()}return}
     const a=e.target.closest("a[data-nv2]");if(a){try{navigator.clipboard.writeText(a.dataset.nv2)}catch(_){}}});
-  let wct=null;b.addEventListener("input",e=>{const t=e.target.closest("textarea[data-wc]");if(!t)return;const it=WL.find(x=>x.k===t.dataset.wc);if(!it)return;it.c=t.value;clearTimeout(wct);wct=setTimeout(()=>{try{localStorage.setItem("dan_watch_v1",JSON.stringify(WL))}catch(_){}},300)});
-  b.addEventListener("focusout",e=>{if(e.target.closest&&e.target.closest("textarea[data-wc]")){clearTimeout(wct);try{localStorage.setItem("dan_watch_v1",JSON.stringify(WL))}catch(_){}}});
+  let wct=null;b.addEventListener("input",e=>{const t=e.target.closest("textarea[data-wc]");if(!t)return;const it=WL.find(x=>x.k===t.dataset.wc);if(!it)return;it.c=t.value;clearTimeout(wct);wct=setTimeout(()=>{try{localStorage.setItem("dan_watch_v1",JSON.stringify(WL))}catch(_){}try{window.__cloudPush("watch")}catch(_){}},300)});
+  b.addEventListener("focusout",e=>{if(e.target.closest&&e.target.closest("textarea[data-wc]")){clearTimeout(wct);try{localStorage.setItem("dan_watch_v1",JSON.stringify(WL))}catch(_){}try{window.__cloudPush("watch")}catch(_){}}});
   const c=document.getElementById("watchClr");if(c)c.onclick=()=>{if(!WL.length)return;if(c.dataset.arm!=="1"){c.dataset.arm="1";c.textContent="정말 모두 비우기";setTimeout(()=>{c.dataset.arm="0";c.textContent="모두 비우기"},3000);return}c.dataset.arm="0";c.textContent="모두 비우기";WL=[];wSave();watchShow();render()};
   window.addEventListener("storage",e=>{if(e.key==="dan_watch_v1"){try{WL=JSON.parse(e.newValue||"[]")}catch(_){WL=[]}if(!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches("textarea[data-wc]")))watchShow();render()}});
   if(location.hash==="#watch")watchShow()})();
+/* ---- 클라우드 동기화(Firebase, 구글 로그인): 별표·코멘트(watch), 저장 조건(saved), 제외 지역(excl)을 폰·PC가 같이 쓰도록 jisoji/{uid} 문서 하나에 저장. 마지막에 바꾼 쪽이 이김 ---- */
+(function(){
+  const CFG={apiKey:"AIzaSyDSreDlru9imWKDWK_bIUHEVnm0Pb1smYc",authDomain:"my-schedule-36b06.firebaseapp.com",projectId:"my-schedule-36b06",storageBucket:"my-schedule-36b06.firebasestorage.app",messagingSenderId:"336041584079",appId:"1:336041584079:web:8d7d46294e393269f3deba"};
+  const V="10.12.2",KEYS={watch:"dan_watch_v1",saved:"dan_saved_v1",excl:"dan_excl_v1"};
+  let FB=null,user=null,docRef=null,unsub=null,applying=false,pushT=null;
+  const ui=()=>document.getElementById("cloudBox");
+  const lsGet=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
+  const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+  const uget=n=>+lsGet("dan_cloud_u_"+n)||0,uset=(n,t)=>lsSet("dan_cloud_u_"+n,String(t));
+  function paint(msg){const b=ui();if(!b)return;
+    b.innerHTML=user?`<span style="font-size:12.5px">☁ 동기화 중 · ${esc(user.email||"")}${msg?" · "+esc(msg):""}</span> <button type="button" id="cloudOut">로그아웃</button>`
+      :`<button type="button" id="cloudIn">☁ 구글 로그인으로 폰·PC 동기화</button><span style="font-size:12px;color:var(--mute)">${esc(msg||"로그인하면 별표·코멘트·저장 조건·제외 지역이 기기끼리 같아집니다")}</span>`;
+    const i=document.getElementById("cloudIn"),o=document.getElementById("cloudOut");if(i)i.onclick=login;if(o)o.onclick=logout}
+  async function load(){if(FB)return FB;
+    const B="https://www.gstatic.com/firebasejs/"+V+"/";
+    const [app,auth,fs]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
+    const a=app.initializeApp(CFG,"jisoji");FB={app:a,auth:auth,fs:fs,au:auth.getAuth(a),db:fs.getFirestore(a)};return FB}
+  function applyRemote(d){applying=true;try{
+    const rd=(d&&d.d)||{},ru=(d&&d.u)||{};let ch={};
+    for(const n of Object.keys(KEYS)){if(rd[n]==null)continue;
+      if((+ru[n]||0)>uget(n)){lsSet(KEYS[n],rd[n]);uset(n,+ru[n]);ch[n]=1}}
+    if(ch.watch){try{WL=JSON.parse(lsGet(KEYS.watch)||"[]")}catch(_){WL=[]}try{watchShow()}catch(_){}}
+    if(ch.excl){exSet=new Set();try{JSON.parse(lsGet(KEYS.excl)||"[]").forEach(x=>exSet.add(String(x)))}catch(_){}}
+    if(ch.saved){try{svDraw&&svDraw()}catch(_){}}
+    if(ch.watch||ch.excl||ch.saved){try{render()}catch(_){}}
+  }finally{applying=false}}
+  /* 처음 로그인: 이 기기의 별표는 서버 것과 합치고(중복 제거), 나머지는 더 최근에 바꾼 쪽을 따름 */
+  function firstMerge(rem){
+    const rd=(rem&&rem.d)||{};
+    if(rd.watch!=null){try{const r=JSON.parse(rd.watch),l=JSON.parse(lsGet(KEYS.watch)||"[]"),m=new Map();r.forEach(x=>m.set(x.k,x));l.forEach(x=>{const y=m.get(x.k);if(!y)m.set(x.k,x);else if(!y.c&&x.c)y.c=x.c});
+      lsSet(KEYS.watch,JSON.stringify([...m.values()]));uset("watch",Date.now());rem.u=rem.u||{};rem.u.watch=0;rd.watch=null}catch(_){}}
+    return rem}
+  async function pushAll(names){if(!user||!docRef||applying)return;const {setDoc}=FB.fs;
+    const d={},u={};for(const n of names){const v=lsGet(KEYS[n]);if(v==null)continue;d[n]=v;u[n]=uget(n)||Date.now()}
+    try{await setDoc(docRef,{d,u,t:Date.now()},{merge:true});paint("")}catch(e){paint("저장 실패: 규칙·네트워크 확인")}}
+  const pend=new Set();
+  window.__cloudPush=n=>{if(applying||!KEYS[n])return;uset(n,Date.now());if(!user)return;pend.add(n);clearTimeout(pushT);pushT=setTimeout(()=>{const a=[...pend];pend.clear();pushAll(a)},600)};
+  async function start(u){user=u;paint("연결 중…");const {doc,getDoc,onSnapshot}=FB.fs;docRef=doc(FB.db,"jisoji",u.uid);
+    try{let snap=await getDoc(docRef);let rem=snap.exists()?snap.data():null;
+      if(rem){const had=lsGet(KEYS.watch);const w=rem&&rem.d&&rem.d.watch;if(had&&w!=null&&had!==w){try{const r=JSON.parse(w),l=JSON.parse(had),m=new Map();r.forEach(x=>m.set(x.k,x));l.forEach(x=>{const y=m.get(x.k);if(!y)m.set(x.k,x);else if(!y.c&&x.c)y.c=x.c});
+          if(!lsGet("dan_cloud_joined")){lsSet(KEYS.watch,JSON.stringify([...m.values()]));uset("watch",Date.now())}}catch(_){}}
+        applyRemote(rem)}
+      lsSet("dan_cloud_joined","1");
+      await pushAll(Object.keys(KEYS).filter(n=>uget(n)>((rem&&rem.u&&+rem.u[n])||0)));   // 이 기기가 더 최근인 항목만 올림
+      if(unsub)unsub();unsub=onSnapshot(docRef,s2=>{if(s2.exists()&&!s2.metadata.hasPendingWrites)applyRemote(s2.data())});
+      paint("")}catch(e){paint("불러오기 실패: "+(e&&e.code||e&&e.message||"")+" (Firestore 규칙에 jisoji 추가 필요)")}}
+  async function login(){try{paint("로그인 창 여는 중…");await load();const {GoogleAuthProvider,signInWithPopup}=FB.auth;await signInWithPopup(FB.au,new GoogleAuthProvider())}catch(e){paint("로그인 실패: "+(e&&e.code||""))}}
+  async function logout(){try{if(unsub){unsub();unsub=null}await FB.auth.signOut(FB.au)}catch(_){}user=null;docRef=null;paint("")}
+  paint("");
+  if(lsGet("dan_cloud_on")==="1"||true){load().then(()=>{FB.auth.onAuthStateChanged(FB.au,u=>{if(u){lsSet("dan_cloud_on","1");start(u)}else{user=null;paint("")}})}).catch(()=>paint("동기화 모듈을 불러오지 못했습니다(네트워크)"))}
+})();
 drawRegions();drawDongs();render();
 </script>
