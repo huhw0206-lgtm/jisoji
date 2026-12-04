@@ -152,6 +152,14 @@ def build(folder, region):
     rr["mr"]=rr.monthlyRent.str.replace(",","").astype(float); rr["dep"]=rr.deposit.str.replace(",","").astype(float)
     rr["ar"]=rr.excluUseAr.astype(float); rr["ym"]=rr.dealYear+rr.dealMonth.str.zfill(2); rr["kc"]=rr.aptSeq.map(mp)
     rr=rr[(rr.mr==0)&rr.kc.notna()].drop_duplicates()
+    HR=None   # 전세 과거 월별 집계(rents_old.csv: aptSeq,ar,ym,n,s) → 그래프용 (점수 계산에는 쓰지 않음)
+    _rp=os.path.join(folder,"rents_old.csv")
+    if os.path.exists(_rp):
+        try:
+            HR=pd.read_csv(_rp,dtype={"aptSeq":str,"ym":str}); HR["ar"]=HR.ar.astype(float); HR["n"]=HR.n.astype(int); HR["s"]=HR.s.astype(float); HR["kc"]=HR.aptSeq.map(mp)
+            HR=HR[HR.kc.notna()]
+        except Exception as e_: print("rents_old 읽기 실패",e_,file=sys.stderr); HR=None
+    HIST={}   # 행 키 → 월별 매매·전세 평균 (모니터링 단지 비교 그래프용)
     band=lambda a:0 if a<=60 else 1 if a<=85 else 2 if a<=135 else 3
     t["dgn"]=t.umdNm.map(_dfix)
     t["bd"]=t.ar.map(band); t["pyeong"]=t.ar/3.3058; rr["bd"]=rr.ar.map(band)
@@ -274,7 +282,29 @@ def build(folder, region):
                 row+=[round(P) if P else None, round(J) if J else None, pn, jn, bl,
                       {10:'10평형대',20:'20평형대',30:'30평형대',40:'40평형대 이상'}[pb(pyx)], len(_a), len(_o)]+cond
                 rows.append(row)
+                try:
+                    if ar0 is not None:
+                        _tg=gb[gb.ar.map(_key)==ar0]; _rg=(gr if bd is None else gr[gr.bd==bd]); _rg=_rg[_rg.ar.map(_key)==ar0]
+                        pm=_tg.groupby("ym").amt.agg(["mean","count"]); jm_=_rg.groupby("ym").dep.agg(["sum","count"])
+                        js={m_:[float(r_["sum"]),int(r_["count"])] for m_,r_ in jm_.iterrows()}
+                        if HR is not None:
+                            _h=HR[(HR.kc==x.kaptCode)&(HR.ar.map(_key)==ar0)]
+                            for r_ in _h.itertuples():
+                                if r_.ym in js: continue          # 최근 자료와 겹치는 달은 최근 자료를 우선
+                                a_=js.setdefault(r_.ym,[0.0,0]); a_[0]+=r_.s; a_[1]+=r_.n
+                        ms=sorted(set(pm.index)|set(js))
+                        if ms:
+                            m0=ms[0]; n_=(int(CUR[:4])-int(m0[:4]))*12+int(CUR[4:])-int(m0[4:])+1
+                            P_=[None]*n_; J_=[None]*n_; NP=[0]*n_; NJ=[0]*n_
+                            for m_ in ms:
+                                i_=(int(m_[:4])-int(m0[:4]))*12+int(m_[4:])-int(m0[4:])
+                                if i_<0 or i_>=n_: continue
+                                if m_ in pm.index: P_[i_]=round(float(pm.loc[m_,"mean"])); NP[i_]=int(pm.loc[m_,"count"])
+                                if m_ in js and js[m_][1]: J_[i_]=round(js[m_][0]/js[m_][1]); NJ[i_]=js[m_][1]
+                            HIST[f"{region}|{x.dg}|{_clean_nm(x.kaptName)}|{pyx}|{hv}"]={"m0":m0,"p":P_,"j":J_}
+                except Exception as e_: print("hist 실패",x.kaptName,e_,file=sys.stderr)
     build.share=round(t.kc.notna().mean(),3)
+    build.hist=HIST
     build.mp=mp; build.mb=missing_bass; build.cx=cx; build.b=b; build.t=t
     return rows, len(mp), t.aptSeq.nunique()
 

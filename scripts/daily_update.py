@@ -22,6 +22,7 @@ KST = datetime.utcnow() + timedelta(hours=9)
 FORCE = os.environ.get("FORCE_BASS") == "1" or KST.day == 1
 KEEP_MONTHS = 26            # 24개월 + 여유 (이보다 오래된 거래는 정리)
 HIST_MONTHS = 24            # 과거 이어받기(backfill) 목표 개월 수
+RENT_DEEP = 72             # 전세 과거 월별 집계(rents_old.csv)를 거슬러 받을 목표 개월 수
 SILV_MONTHS = 12            # 분양권 전매 수집 개월 수
 URL_SILV = "https://apis.data.go.kr/1613000/RTMSDataSvcSilvTrade/getRTMSDataSvcSilvTrade"
 T0 = time.time()
@@ -45,6 +46,7 @@ def refresh_recent(name, code):
     d = ca.region_dir(name); cy.HERE = d; cy.SIGUNGU = code
     months = cy.months_back(2)
     cutoff = cy.months_back(KEEP_MONTHS)[-1]
+    _archive_aged(d, cutoff)
     for fname, url in (("trades.csv", cy.URL_TRADE), ("rents.csv", cy.URL_RENT)):
         new = []
         for ym in months:
@@ -53,6 +55,69 @@ def refresh_recent(name, code):
             new += rows; time.sleep(cy.SLEEP)
         old = [r for r in cy.read_csv(fname) if r.get("_조회월") not in months and r.get("_조회월", "999999") >= cutoff]
         cy.save_csv(fname, old + new)
+
+
+OLD_COLS = ["aptSeq","aptNm","umdNm","jibun","excluUseAr","dealAmount","dealYear","dealMonth","dealDay","dealingGbn","cdealType","_조회월"]
+
+
+def _agg_rents(rows):
+    """전세(월세 0) 거래를 (단지, 전용면적, 월)별 건수·보증금 합계로 줄임 → rents_old.csv 용 (용량 절약)"""
+    acc = {}
+    for r in rows:
+        try:
+            if float(str(r.get("monthlyRent") or 0).replace(",", "") or 0) != 0: continue
+            dep = float(str(r.get("deposit") or "").replace(",", "")); ar = round(float(r.get("excluUseAr")), 2)
+            ym = str(r.get("dealYear")) + str(r.get("dealMonth")).zfill(2)
+        except Exception: continue
+        k = (r.get("aptSeq", ""), ar, ym); a = acc.setdefault(k, [0, 0.0]); a[0] += 1; a[1] += dep
+    return [{"aptSeq": k[0], "ar": k[1], "ym": k[2], "n": v[0], "s": round(v[1])} for k, v in acc.items()]
+
+
+def _rents_old_merge(d, agg, months):
+    """rents_old.csv 에서 해당 달(months)을 새 집계로 교체"""
+    import csv
+    path = os.path.join(d, "rents_old.csv"); cur = []
+    if os.path.exists(path): cur = [r for r in csv.DictReader(open(path, encoding="utf-8-sig")) if r["ym"] not in months]
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, ["aptSeq","ar","ym","n","s"]); w.writeheader(); w.writerows(cur + agg)
+
+
+def _archive_aged(d, cutoff):
+    """보관 기간(KEEP_MONTHS)을 넘겨 지워질 거래를 버리지 않고 과거 자료로 옮김: 매매→old.csv(원본 열), 전세→rents_old.csv(월별 집계)"""
+    import csv
+    for fname in ("trades.csv", "rents.csv"):
+        p = os.path.join(d, fname)
+        if not os.path.exists(p): continue
+        aged = [r for r in cy.read_csv(fname) if r.get("_조회월", "999999") < cutoff]
+        if not aged: continue
+        if fname == "rents.csv":
+            ms = {r.get("dealYear", "") + str(r.get("dealMonth", "")).zfill(2) for r in aged}
+            _rents_old_merge(d, _agg_rents(aged), ms)
+        else:
+            op = os.path.join(d, "old.csv"); have = set(); rows = []
+            if os.path.exists(op):
+                rows = list(csv.DictReader(open(op, encoding="utf-8-sig"))); have = {r["_조회월"] for r in rows}
+            add = [{k: r.get(k, "") for k in OLD_COLS} for r in aged if r.get("_조회월") not in have]
+            if add:
+                with open(op, "w", encoding="utf-8-sig", newline="") as f:
+                    w = csv.DictWriter(f, OLD_COLS); w.writeheader(); w.writerows(rows + add)
+
+
+def rent_deep(name, code):
+    """전세 과거 월별 집계를 RENT_DEEP 개월까지 거슬러 이어받기 (진행 위치는 rhist.txt, 예산·시간이 끝나면 내일 이어서)"""
+    d = ca.region_dir(name); cy.HERE = d; cy.SIGUNGU = code
+    goal = cy.months_back(RENT_DEEP)[-1]; hp = os.path.join(d, "rhist.txt")
+    if os.path.exists(hp): earliest = open(hp).read().strip()
+    else:
+        have = [r.get("_조회월") for r in cy.read_csv("rents.csv") if r.get("_조회월")]
+        if not have: return False
+        earliest = min(have)
+    if earliest <= goal: return False
+    todo = [m for m in sorted(cy.months_back(RENT_DEEP)) if goal <= m < earliest]
+    for ym in reversed(todo):
+        rows = cy.paged(cy.URL_RENT, {"LAWD_CD": code, "DEAL_YMD": ym})
+        _rents_old_merge(d, _agg_rents(rows), {ym}); open(hp, "w").write(ym); time.sleep(cy.SLEEP)
+    return True
 
 
 def _hist_file(d): return os.path.join(d, "hist.txt")
@@ -158,6 +223,13 @@ def main():
         try:
             if os.path.getsize(os.path.join(ca.region_dir(name), "trades.csv")) < 20: continue
             if backfill(name, ca.REGIONS[name]): print(f"  {name}: 과거 이어받기 (누적 호출 {calls})")
+        except SystemExit as e:
+            if stop_on(e, name): print(f"사용한 호출 {calls}건"); return
+    # 전세 과거 이어받기: 25개월 이전 → RENT_DEEP개월 (월별 집계만 저장)
+    for name in done:
+        try:
+            if os.path.getsize(os.path.join(ca.region_dir(name), "rents.csv")) < 20: continue
+            if rent_deep(name, ca.REGIONS[name]): print(f"  {name}: 전세 과거 이어받기 (누적 호출 {calls})")
         except SystemExit as e:
             if stop_on(e, name): print(f"사용한 호출 {calls}건"); return
     print(f"\n오늘 사용한 호출 {calls}건 / 완료 지역 {sum(ca.is_done(k) for k in ca.REGIONS)}곳")

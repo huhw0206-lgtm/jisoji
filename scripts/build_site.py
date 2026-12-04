@@ -11,6 +11,8 @@ if os.environ.get("REUSE_DAN") == "true" and os.path.exists(os.path.join(ROOT, "
     print("단소지수 행 재사용 (자료 변경 없음)"); subprocess.check_call([sys.executable, os.path.join(HERE, "merge_dan.py")]); sys.exit(0)
 need = ["apt_list.csv", "apt_bass.csv", "trades.csv", "rents.csv"]
 rows, ok, bad = [], [], []
+import shutil, re as _re
+HD = os.path.join(ROOT, "build", "hist"); shutil.rmtree(HD, ignore_errors=True); os.makedirs(HD, exist_ok=True)
 for name in sorted(os.listdir(SRC)):
     d = os.path.join(SRC, name)
     if not os.path.isdir(d) or not os.path.exists(os.path.join(d, "done.txt")): continue
@@ -19,7 +21,9 @@ for name in sorted(os.listdir(SRC)):
         bad.append(f"{name}: 수집 자료가 비어 있습니다(시군구 코드 확인 필요)"); continue
     try:
         r, m, n = br.build(d, name)
-        rows += r; ok.append(f"{name} {len(r)}행 (거래 연결 {br.build.share*100:.1f}%)")
+        rows += r
+        json.dump(br.build.hist, open(os.path.join(HD, _re.sub(r"[^0-9A-Za-z가-힣]+", "_", name) + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        ok.append(f"{name} {len(r)}행 (거래 연결 {br.build.share*100:.1f}%)")
     except Exception as e:
         bad.append(f"{name}: {e}"); traceback.print_exc()
 os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)

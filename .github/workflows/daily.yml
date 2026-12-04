@@ -71,7 +71,9 @@ jobs:
         id: dancache
         uses: actions/cache@v4
         with:
-          path: build/dan_all.json
+          path: |
+            build/dan_all.json
+            build/hist
           key: dan-${{ hashFiles('data/수집결과/**', 'scripts/build_region.py', 'scripts/collect_all.py') }}
       - name: 사이트 만들기
         if: steps.sitecache.outputs.cache-hit != 'true'
