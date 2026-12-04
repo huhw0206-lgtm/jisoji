@@ -654,8 +654,9 @@ function watchShow(){
   const th='padding:6px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-weight:600;color:var(--mute);font-size:12px',td='padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)';
   const sm=t=>`<small style="display:block;color:var(--mute);font-size:11px">${t}</small>`;
   const rows=WL.map(x=>{const o=map.get(x.k);
-    if(!o)return `<tr><td style="${td};text-align:center"><button type="button" data-wd="${esc(x.k)}" title="빼기" style="border:0;background:none;cursor:pointer;font-size:20px;color:#f5a300">★</button></td><td style="${td};text-align:left" colspan="8">${esc(x.nm)}${sm(esc(x.rg)+" "+esc(x.dg)+" · "+x.py+"평")}<span style="color:var(--mute);font-size:12px">현재 데이터에 없음 (평형 변동·삭제 가능)</span></td><td style="${td};text-align:left;white-space:normal"><textarea data-wc="${esc(x.k)}" rows="2" placeholder="코멘트" style="width:100%;min-width:170px;box-sizing:border-box;font:inherit;font-size:13px;resize:vertical">${esc(x.c||"")}</textarea></td></tr>`;
-    return `<tr><td style="${td};text-align:center"><button type="button" data-wd="${esc(x.k)}" title="모니터링에서 빼기" style="border:0;background:none;cursor:pointer;font-size:20px;color:#f5a300">★</button></td>
+    if(!o)return `<tr><td style="${td}"></td><td style="${td};text-align:center"><button type="button" data-wd="${esc(x.k)}" title="빼기" style="border:0;background:none;cursor:pointer;font-size:20px;color:#f5a300">★</button></td><td style="${td};text-align:left" colspan="8">${esc(x.nm)}${sm(esc(x.rg)+" "+esc(x.dg)+" · "+x.py+"평")}<span style="color:var(--mute);font-size:12px">현재 데이터에 없음 (평형 변동·삭제 가능)</span></td><td style="${td};text-align:left;white-space:normal"><textarea data-wc="${esc(x.k)}" rows="2" placeholder="코멘트" style="width:100%;min-width:170px;box-sizing:border-box;font:inherit;font-size:13px;resize:vertical">${esc(x.c||"")}</textarea></td></tr>`;
+    const sl=WC.sel.includes(x.k);
+    return `<tr><td style="${td};text-align:center"><button type="button" data-wsel="${esc(x.k)}" aria-pressed="${sl}" title="${sl?"비교 차트에서 빼기":"비교 차트에 넣기"}" style="white-space:nowrap;cursor:pointer;${sl?"background:var(--accent,#1f4fd8);color:var(--on-accent,#fff);border-color:var(--accent,#1f4fd8)":""}">${sl?"✓ 선택":"＋ 비교"}</button></td><td style="${td};text-align:center"><button type="button" data-wd="${esc(x.k)}" title="모니터링에서 빼기" style="border:0;background:none;cursor:pointer;font-size:20px;color:#f5a300">★</button></td>
     <td style="${td};text-align:left;white-space:normal;min-width:130px"><b>${esc(o.nm)}</b>${sm(esc(o.rg)+" "+esc(o.dg))}</td>
     <td style="${td}">${o.py}평${sm(o.hh+"세대")}</td>
     <td style="${td}">${esc(o.ym)}${sm(o.age+"년차")}</td>
@@ -666,25 +667,27 @@ function watchShow(){
     <td style="${td}">${o.v6}건${sm("거래율 "+o.tr+"%")}</td>
     <td style="${td};text-align:left;white-space:normal"><textarea data-wc="${esc(x.k)}" rows="2" placeholder="코멘트" style="width:100%;min-width:170px;box-sizing:border-box;font:inherit;font-size:13px;resize:vertical">${esc(x.c||"")}</textarea></td>
     <td style="${td}"><a href="${nvUrl(o)}" data-nv2="${esc(o.nm)}" target="_blank" rel="noopener" style="text-decoration:none"><span style="display:inline-block;width:22px;height:22px;line-height:22px;border-radius:4px;background:#03c75a;color:#fff;font-weight:900;font-size:14px;text-align:center">N</span></a></td></tr>`}).join("");
-  box.innerHTML=`<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:13px"><thead><tr><th style="${th};text-align:center">★</th><th style="${th};text-align:left">단지 (지역)</th><th style="${th}">평형</th><th style="${th}">입주</th><th style="${th}">단소지수</th><th style="${th}">매전갭</th><th style="${th}">투자금</th><th style="${th}">매매·전세</th><th style="${th}">6개월 거래</th><th style="${th};text-align:left">코멘트</th><th style="${th}">네이버</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  box.innerHTML=`<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:13px"><thead><tr><th style="${th};text-align:center">비교</th><th style="${th};text-align:center">★</th><th style="${th};text-align:left">단지 (지역)</th><th style="${th}">평형</th><th style="${th}">입주</th><th style="${th}">단소지수</th><th style="${th}">매전갭</th><th style="${th}">투자금</th><th style="${th}">매매·전세</th><th style="${th}">6개월 거래</th><th style="${th};text-align:left">코멘트</th><th style="${th}">네이버</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 /* ---- 모니터링 단지 비교 차트: 담은 단지들의 매매·전세 월별 평균 (hist/<지역>.json, 매매 6년·전세는 받은 만큼) ---- */
 const HC={};   // 지역별 hist 캐시
 const hSafe=rg=>rg.replace(/[^0-9A-Za-z가-힣]+/g,"_");
 const PAL=["#2563eb","#dc2626","#16a34a","#d97706","#7c3aed","#0891b2","#db2777","#4d7c0f","#475569","#b45309"];
-let WC={mode:"both",norm:"raw",win:60,avg:3,off:new Set()};
-try{const v=JSON.parse(localStorage.getItem("dan_wc_v1")||"null");if(v&&typeof v==="object"){WC.mode=v.mode||WC.mode;WC.norm=v.norm||WC.norm;WC.win=v.win==null?WC.win:v.win;WC.avg=v.avg==null?WC.avg:v.avg;WC.off=new Set(v.off||[])}}catch(_){}
-const wcSave=()=>{try{localStorage.setItem("dan_wc_v1",JSON.stringify({mode:WC.mode,norm:WC.norm,win:WC.win,avg:WC.avg,off:[...WC.off]}))}catch(_){}};
+let WC={mode:"both",norm:"raw",win:60,avg:3,sel:[]};
+try{const v=JSON.parse(localStorage.getItem("dan_wc_v1")||"null");if(v&&typeof v==="object"){WC.mode=v.mode||WC.mode;WC.norm=v.norm||WC.norm;WC.win=v.win==null?WC.win:v.win;WC.avg=v.avg==null?WC.avg:v.avg;WC.sel=Array.isArray(v.sel)?v.sel:[]}}catch(_){}
+const wcSave=()=>{try{localStorage.setItem("dan_wc_v1",JSON.stringify({mode:WC.mode,norm:WC.norm,win:WC.win,avg:WC.avg,sel:WC.sel}))}catch(_){}};
 async function hLoad(rg){if(HC[rg]!==undefined)return HC[rg];
   try{const r=await fetch("hist/"+hSafe(rg)+".json",{cache:"no-cache"});HC[rg]=r.ok?await r.json():null}catch(_){HC[rg]=null}return HC[rg]}
 const mIdx=m=>+m.slice(0,4)*12+ +m.slice(4,6)-1,idxM=i=>{const y=Math.floor(i/12),m=i%12+1;return y+"-"+String(m).padStart(2,"0")};
 async function watchChart(){
   const box=document.getElementById("watchChart");if(!box)return;
+  WC.sel=WC.sel.filter(k=>WL.some(x=>x.k===k));const SL=WC.sel.map(k=>WL.find(x=>x.k===k));
   if(!WL.length){box.innerHTML="";return}
-  const regs=[...new Set(WL.map(x=>x.rg))];await Promise.all(regs.map(hLoad));
+  if(!SL.length){box.innerHTML='<div style="margin:6px 0 14px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--mute)">아래 표에서 단지 왼쪽 <b>＋ 비교</b>를 눌러 고른 단지만 여기에 매매·전세 차트로 겹쳐 보입니다.</div>';return}
+  const regs=[...new Set(SL.map(x=>x.rg))];await Promise.all(regs.map(hLoad));
   /* 단지별 월 인덱스 → {p,j}(만원/공급평) */
-  const S=WL.map((x,n)=>{const h=(HC[x.rg]||{})[x.k];if(!h)return {x,n,none:true};
+  const S=SL.map((x,n)=>{const h=(HC[x.rg]||{})[x.k];if(!h)return {x,n,none:true};
     const m0=mIdx(h.m0),py=x.py||1,P=new Map(),J=new Map();
     h.p.forEach((v,i)=>{if(v!=null)P.set(m0+i,v/py)});h.j.forEach((v,i)=>{if(v!=null)J.set(m0+i,v/py)});
     return {x,n,P,J,color:PAL[n%PAL.length]}});
@@ -693,15 +696,15 @@ async function watchChart(){
     ks.forEach(k=>{let s=0,c=0;for(let d=0;d<WC.avg;d++){const v=M.get(k-d);if(v!=null){s+=v;c++}}o.set(k,s/c)});return o};
   ok.forEach(z=>{z.Ps=sm(z.P);z.Js=sm(z.J);z.G=new Map();z.Ps.forEach((v,k)=>{if(z.Js.has(k))z.G.set(k,v-z.Js.get(k))})});
   let all=[];ok.forEach(z=>{[z.P,z.J].forEach(M=>M.forEach((v,k)=>all.push(k)))});
-  const hdr=`<div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:14px 0 6px"><b style="font-size:15px">비교 차트</b>
+  const hdr=`<div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:14px 0 6px"><b style="font-size:15px">비교 차트 <span style="font-weight:400;font-size:12.5px;color:var(--mute)">${SL.length}곳 선택</span></b> <button type="button" data-wc-clr="1" style="font-size:12px">선택 해제</button>
    <span data-grp="mode">${[["both","매매+전세"],["p","매매"],["j","전세"],["g","매전갭"]].map(([k,l])=>`<button type="button" data-wc-mode="${k}" aria-pressed="${WC.mode===k}" style="${WC.mode===k?"font-weight:800;border-color:var(--accent,#1f4fd8)":""}">${l}</button>`).join(" ")}</span>
    <span>${[["raw","평당가(만원)"],["idx","시작=100"]].map(([k,l])=>`<button type="button" data-wc-norm="${k}" aria-pressed="${WC.norm===k}" style="${WC.norm===k?"font-weight:800;border-color:var(--accent,#1f4fd8)":""}">${l}</button>`).join(" ")}</span>
    <span>${[[36,"3년"],[60,"5년"],[0,"전체"]].map(([k,l])=>`<button type="button" data-wc-win="${k}" aria-pressed="${WC.win===k}" style="${WC.win===k?"font-weight:800;border-color:var(--accent,#1f4fd8)":""}">${l}</button>`).join(" ")}</span>
    <label style="font-size:12.5px"><input type="checkbox" data-wc-avg="1" ${WC.avg>1?"checked":""}> 3개월 평균</label></div>`;
-  const leg=`<div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0 6px;font-size:12.5px">${S.map(z=>z.none?`<span style="color:var(--mute)">${esc(z.x.nm)} (자료 없음)</span>`:`<button type="button" data-wc-tg="${esc(z.x.k)}" style="border:0;background:none;cursor:pointer;padding:0;font:inherit;color:inherit;opacity:${WC.off.has(z.x.k)?.35:1}"><b style="display:inline-block;width:14px;height:3px;background:${z.color};vertical-align:3px"></b> ${esc(z.x.nm)} <span style="color:var(--mute)">${z.x.py}평</span></button>`).join("")}</div>`;
+  const leg=`<div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0 6px;font-size:12.5px">${S.map(z=>z.none?`<span style="color:var(--mute)">${esc(z.x.nm)} (자료 없음)</span>`:`<button type="button" data-wc-tg="${esc(z.x.k)}" title="차트에서 빼기" style="border:0;background:none;cursor:pointer;padding:0;font:inherit;color:inherit"><b style="display:inline-block;width:14px;height:3px;background:${z.color};vertical-align:3px"></b> ${esc(z.x.nm)} <span style="color:var(--mute)">${z.x.py}평</span> ✕</button>`).join("")}</div>`;
   if(!all.length){box.innerHTML=hdr+leg+'<div style="color:var(--mute);padding:14px 0">차트 자료가 아직 없습니다. 매일 자동 갱신 때 만들어집니다(처음 켠 날은 다음 갱신 뒤).</div>';return}
   const endI=Math.max(...all),startAll=Math.min(...all),a=WC.win?Math.max(startAll,endI-WC.win+1):startAll,n=endI-a+1;
-  const on=ok.filter(z=>!WC.off.has(z.x.k));
+  const on=ok;
   /* 값 계산 */
   const ser=[];on.forEach(z=>{const mk=(M,dash,kind)=>{const pts=[];for(let i=a;i<=endI;i++){const v=M.get(i);if(v!=null)pts.push([i,v])}if(!pts.length)return;
       let base=1;if(WC.norm==="idx"){base=pts[0][1]||1}pts.forEach(q=>q[1]=WC.norm==="idx"?q[1]/base*100:q[1]);ser.push({z,pts,dash,kind})};
@@ -727,13 +730,13 @@ async function watchChart(){
   show(endI);
 }
 (function(){const b=document.getElementById("watchChart");if(!b)return;
-  b.addEventListener("click",e=>{const m=e.target.closest("[data-wc-mode]"),nn=e.target.closest("[data-wc-norm]"),w=e.target.closest("[data-wc-win]"),t=e.target.closest("[data-wc-tg]");
-    if(m)WC.mode=m.dataset.wcMode;else if(nn)WC.norm=nn.dataset.wcNorm;else if(w)WC.win=+w.dataset.wcWin;else if(t){const k=t.dataset.wcTg;if(WC.off.has(k))WC.off.delete(k);else WC.off.add(k)}else return;wcSave();watchChart()});
+  b.addEventListener("click",e=>{const cl=e.target.closest("[data-wc-clr]");if(cl){WC.sel=[];wcSave();try{watchShow()}catch(_){}watchChart();return}const m=e.target.closest("[data-wc-mode]"),nn=e.target.closest("[data-wc-norm]"),w=e.target.closest("[data-wc-win]"),t=e.target.closest("[data-wc-tg]");
+    if(m)WC.mode=m.dataset.wcMode;else if(nn)WC.norm=nn.dataset.wcNorm;else if(w)WC.win=+w.dataset.wcWin;else if(t){WC.sel=WC.sel.filter(k=>k!==t.dataset.wcTg);try{watchShow()}catch(_){}}else return;wcSave();watchChart()});
   b.addEventListener("change",e=>{const c=e.target.closest("[data-wc-avg]");if(!c)return;WC.avg=c.checked?3:1;wcSave();watchChart()});
   let rz=null;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(location.hash==="#watch")watchChart()},200)})})();
 window.__watchShow=()=>{watchShow();watchChart()};
 (function(){const b=document.getElementById("watchBody");if(!b)return;
-  b.addEventListener("click",e=>{const d=e.target.closest("button[data-wd]");if(d){const i=WL.findIndex(x=>x.k===d.dataset.wd);if(i>=0){WL.splice(i,1);wSave();window.__watchShow();render()}return}
+  b.addEventListener("click",e=>{const sb=e.target.closest("button[data-wsel]");if(sb){const k=sb.dataset.wsel,i=WC.sel.indexOf(k);if(i>=0)WC.sel.splice(i,1);else WC.sel.push(k);wcSave();watchShow();watchChart();return}const d=e.target.closest("button[data-wd]");if(d){const i=WL.findIndex(x=>x.k===d.dataset.wd);if(i>=0){WL.splice(i,1);wSave();window.__watchShow();render()}return}
     const a=e.target.closest("a[data-nv2]");if(a){try{navigator.clipboard.writeText(a.dataset.nv2)}catch(_){}}});
   let wct=null;b.addEventListener("input",e=>{const t=e.target.closest("textarea[data-wc]");if(!t)return;const it=WL.find(x=>x.k===t.dataset.wc);if(!it)return;it.c=t.value;clearTimeout(wct);wct=setTimeout(()=>{try{localStorage.setItem("dan_watch_v1",JSON.stringify(WL))}catch(_){}try{window.__cloudPush("watch")}catch(_){}},300)});
   b.addEventListener("focusout",e=>{if(e.target.closest&&e.target.closest("textarea[data-wc]")){clearTimeout(wct);try{localStorage.setItem("dan_watch_v1",JSON.stringify(WL))}catch(_){}try{window.__cloudPush("watch")}catch(_){}}});
