@@ -173,14 +173,14 @@ def kosis_find(key,label,searches,tbl_re,need,deny=(),orgs=("101",)):
                     if v is not None: groups.setdefault(nm,{})[r["PRD_DE"]]=v
         if groups:
             # 같은 조건에 맞는 항목이 여럿이면(원지수·계절조정, 불변·경상 등) 계절조정·불변지수를 우선하고, 그다음 개월 수가 많은 것
-            sc=lambda kv:(("계절조정" in kv[0])+("불변" in kv[0])+("지수" in kv[0]),len(kv[1]))
+            sc=lambda kv:(2*("계절조정" in kv[0])+("불변" in kv[0])+("지수" in kv[0]),len(kv[1]))
             best=sorted(groups.items(),key=sc,reverse=True)
             say(label,"선택 후보:",[(k[:60],len(v)) for k,v in best[:5]])
             nm0,got=best[0]; say(label,"사용 표:",org,tbl,nm0[:80],"개월수",len(got)); return got
         say(label,tbl,"조건에 맞는 항목 없음. 이름 예:",sorted(names)[:12])
     say(label,": 찾지 못했습니다"); return {}
 
-def kosis_food(key): return kosis_find(key,"음식점업 생산지수",["서비스업동향지수","서비스업생산지수","서비스업동향"],r"서비스업|음식",("음식점",),("전년",))
+def kosis_food(key): return kosis_find(key,"음식점업 생산지수",["서비스업동향지수","서비스업생산지수","서비스업동향"],r"서비스업|음식",("음식점",),("전년","숙박"))
 
 def main():
     old={}
