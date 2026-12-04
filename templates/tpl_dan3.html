@@ -118,6 +118,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
       <button id="svLoad" type="button">불러오기</button>
       <button id="svDel" type="button">삭제</button>
       <span class="msg" id="svMsg"></span>
+      <div data-cloud="1" style="flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px"></div>
       <details id="svx" style="flex:1 1 100%"><summary style="cursor:pointer">다른 기기로 옮기기 (폰 ↔ 컴퓨터)</summary>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start;margin-top:6px">
           <textarea id="svBox" rows="3" placeholder="내보내기를 누르면 여기에 코드가 나옵니다. 다른 기기에서는 이 칸에 코드를 붙여넣고 가져오기를 누르세요." style="flex:1 1 260px;min-width:0;font-size:12px"></textarea>
@@ -679,18 +680,18 @@ window.__watchShow=watchShow;
 /* ---- 클라우드 동기화(Firebase, 구글 로그인): 별표·코멘트(watch), 저장 조건(saved), 제외 지역(excl)을 폰·PC가 같이 쓰도록 jisoji/{uid} 문서 하나에 저장. 마지막에 바꾼 쪽이 이김 ---- */
 (function(){
   const CFG={apiKey:"AIzaSyDSreDlru9imWKDWK_bIUHEVnm0Pb1smYc",authDomain:"my-schedule-36b06.firebaseapp.com",projectId:"my-schedule-36b06",storageBucket:"my-schedule-36b06.firebasestorage.app",messagingSenderId:"336041584079",appId:"1:336041584079:web:8d7d46294e393269f3deba"};
-  const V="10.12.2",KEYS={watch:"dan_watch_v1",saved:"dan_saved_v1",excl:"dan_excl_v1"};
+  const FBV="10.12.2",KEYS={watch:"dan_watch_v1",saved:"dan_saved_v1",excl:"dan_excl_v1"};
   let FB=null,user=null,docRef=null,unsub=null,applying=false,pushT=null;
-  const ui=()=>document.getElementById("cloudBox");
+
   const lsGet=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
   const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
   const uget=n=>+lsGet("dan_cloud_u_"+n)||0,uset=(n,t)=>lsSet("dan_cloud_u_"+n,String(t));
-  function paint(msg){const b=ui();if(!b)return;
-    b.innerHTML=user?`<span style="font-size:12.5px">☁ 동기화 중 · ${esc(user.email||"")}${msg?" · "+esc(msg):""}</span> <button type="button" id="cloudOut">로그아웃</button>`
-      :`<button type="button" id="cloudIn">☁ 구글 로그인으로 폰·PC 동기화</button><span style="font-size:12px;color:var(--mute)">${esc(msg||"로그인하면 별표·코멘트·저장 조건·제외 지역이 기기끼리 같아집니다")}</span>`;
-    const i=document.getElementById("cloudIn"),o=document.getElementById("cloudOut");if(i)i.onclick=login;if(o)o.onclick=logout}
+  function paint(msg){const html=user?`<span style="font-size:12.5px">☁ 동기화 중 · ${esc(user.email||"")}${msg?" · "+esc(msg):""}</span> <button type="button" data-cloudout="1">로그아웃</button>`
+      :`<button type="button" data-cloudin="1">☁ 구글 로그인으로 폰·PC 동기화</button><span style="font-size:12px;color:var(--mute)">${esc(msg||"로그인하면 별표·코멘트·저장 조건·제외 지역이 기기끼리 같아집니다")}</span>`;
+    document.querySelectorAll("[data-cloud]").forEach(b=>{b.innerHTML=html})}
+  document.addEventListener("click",e=>{if(e.target.closest("[data-cloudin]"))login();else if(e.target.closest("[data-cloudout]"))logout()});
   async function load(){if(FB)return FB;
-    const B="https://www.gstatic.com/firebasejs/"+V+"/";
+    const B="https://www.gstatic.com/firebasejs/"+FBV+"/";
     const [app,auth,fs]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
     const a=app.initializeApp(CFG,"jisoji");FB={app:a,auth:auth,fs:fs,au:auth.getAuth(a),db:fs.getFirestore(a)};return FB}
   function applyRemote(d){applying=true;try{
