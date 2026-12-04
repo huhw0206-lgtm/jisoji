@@ -145,7 +145,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
         <button type="button" id="trClose" aria-label="닫기" style="font-size:20px;line-height:1;padding:2px 10px;flex:none">✕</button>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px" id="trWin"></div>
-      <div id="trTip" style="min-height:38px;font-size:13px;margin:0 0 4px"></div>
+      <div id="trTip" style="min-height:64px;font-size:13px;margin:0 0 6px;line-height:1.55"></div>
       <div id="trSvg"></div>
       <div id="trLeg" style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:6px;color:var(--mute,#637085)"></div>
     </div>
@@ -466,48 +466,117 @@ let svT=null;
 const svBlank=st=>!st.q&&!st.f&&!(st.s||[]).length&&!(st.ck||[]).length&&!(st.g||[]).some(x=>x.length)&&!Object.values(st.b).some(x=>x.length)&&!BK.some(b=>st.on[b.id]&&(st.num[b.id][0]!==""||st.num[b.id][1]!==""));
 function svAuto(){clearTimeout(svT);svT=setTimeout(()=>{try{const st=curState();if(svBlank(st))return;const v=svRead();v.__last={t:Date.now(),st};svWrite(v)}catch(_){}},800)}   // 필터가 하나도 없는 빈 상태는 '마지막 조건'으로 덮어쓰지 않음
 svDraw();
-/* ---- 지역 지소지수 흐름 팝업 (직접 그리는 SVG: 막대=합계, 선=공급·수요·거래량·매수심리) ---- */
-let trRg=null,trWin=36;
-function trData(rg){
-  if(typeof ALL==="undefined"||!ALL.r||!ALL.r[rg])return null;
-  const R=ALL.r[rg],m=ALL.m||[],rows=[];
-  for(let i=0;i<m.length;i++){if(R.t&&R.t[i]!=null&&R.d&&R.d[i]>0)rows.push({m:m[i],t:R.t[i],s:R.s[i],d:R.d[i],v:R.v[i],k:R.k[i],p:R.p?R.p[i]:null,pp:(R.p&&i>0)?R.p[i-1]:null})}   // 수요지수가 채워진 달만(미완성 달 제외)
-  return rows}
-function openTrend(rg){trRg=rg;$("trPop").style.display="flex";drawTrend();setTimeout(()=>{try{$("trClose").focus()}catch(_){}},0)}
-function closeTrend(){$("trPop").style.display="none";trRg=null}
+/* ---- 지역 흐름 팝업: 위=매매평단가(월별 변동 숫자·3개월 추이 화살표·상승/하락장 배경·매수/매도 표시), 아래=지수 4개 선 + 합계 막대. 드래그하면 구간 매매·전세 변동 ---- */
+let trRg=null,trWin=36,trSelA=null,trSelB=null,trDrag=false,trCtx=null;
+const trFmt=v=>v==null?"-":Number(Math.round(v)).toLocaleString("ko-KR");
+const trSg=v=>v>0?"+"+trFmt(v):v<0?"−"+trFmt(-v):"0";
+const trPct=(a,b)=>(a&&b!=null)?((b/a-1)*100>0?"+":(b/a-1)*100<0?"−":"")+Math.abs((b/a-1)*100).toFixed(1)+"%":"";
+const trCls=d=>d>0?"var(--up,#d92d20)":d<0?"var(--down,#1d5fd6)":"var(--eq,#8a94a6)";
+function openTrend(rg){trRg=rg;trSelA=trSelB=null;$("trPop").style.display="flex";drawTrend();setTimeout(()=>{try{$("trClose").focus()}catch(_){}},0)}
+function closeTrend(){$("trPop").style.display="none";trRg=null;trSelA=trSelB=null}
 $("trClose").onclick=closeTrend;
 $("trPop").addEventListener("click",e=>{if(e.target===$("trPop"))closeTrend()});
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("trPop").style.display!=="none"){closeTrend();e.stopPropagation()}},true);   /* window에 걸어야 그래프 안의 버튼을 누른 뒤에도 Esc가 먹음 */
-$("trWin").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;trWin=+b.dataset.w;drawTrend()});
+$("trWin").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;trWin=+b.dataset.w;trSelA=trSelB=null;drawTrend()});
+let trRz=null;window.addEventListener("resize",()=>{clearTimeout(trRz);trRz=setTimeout(()=>{if(trRg&&$("trPop").style.display!=="none")drawTrend()},150)});
 function drawTrend(){
   const rg=trRg;if(!rg)return;
-  const all=trData(rg);
-  $("trTitle").textContent=rg+" 지소지수 흐름";
-  if(!all||!all.length){$("trSub").textContent="이 지역의 지소지수 자료가 없습니다.";$("trSvg").innerHTML="";$("trTip").textContent="";$("trLeg").innerHTML="";$("trWin").innerHTML="";return}
-  const rows=trWin>0?all.slice(-trWin):all,n=rows.length,last=all[all.length-1];
-  $("trSub").textContent=`최근 ${last.m} 지소지수 ${last.t}점 (공급 ${last.s} · 수요 ${last.d} · 거래량 ${last.v} · 매수심리 ${last.k})`+(last.p?` · 평단가 ${Math.round(last.p).toLocaleString()}만원`:"");
+  const R=(typeof ALL!=="undefined"&&ALL.r)?ALL.r[rg]:null;
+  $("trTitle").textContent=rg+" 흐름";
+  const mm=(ALL&&ALL.m)||[],N=mm.length,price=(R&&R.p)||[];
+  const okI=i=>R&&R.t&&R.t[i]!=null&&R.d&&R.d[i]>0;   // 수요지수가 채워진 달만 지소지수로 인정(미완성 달 제외)
+  let end=-1;for(let i=N-1;i>=0;i--){if(price[i]!=null||okI(i)){end=i;break}}
+  let first=0;while(first<=end&&!(price[first]!=null||okI(first)))first++;
+  if(!R||end<0){$("trSub").textContent="이 지역의 자료가 없습니다.";$("trSvg").innerHTML="";$("trTip").textContent="";$("trLeg").innerHTML="";$("trWin").innerHTML="";return}
+  const a=trWin>0?Math.max(first,end-trWin+1):first,n=end-a+1;
+  let lastOk=-1;for(let i=end;i>=0;i--){if(okI(i)){lastOk=i;break}}
+  const lp=(()=>{for(let i=end;i>=0;i--)if(price[i]!=null)return i;return -1})();
+  $("trSub").textContent=(lastOk>=0?`지소지수 ${mm[lastOk]} ${R.t[lastOk]}점 (공급 ${R.s[lastOk]} · 수요 ${R.d[lastOk]} · 거래량 ${R.v[lastOk]} · 매수심리 ${R.k[lastOk]})`:"지소지수 자료 없음")+(lp>=0?` · 평단가 ${mm[lp]} ${trFmt(price[lp])}만원`:"");
   $("trWin").innerHTML=[[24,"2년"],[36,"3년"],[60,"5년"],[120,"10년"],[0,"전체"]].map(([w,l])=>`<button type="button" data-w="${w}" ${trWin===w?'aria-pressed="true" style="font-weight:800;border-color:var(--accent,#1f4fd8)"':'aria-pressed="false"'}>${l}</button>`).join("");
-  const W=560,H=300,L=30,Rr=24,T=12,B=26,pw=W-L-Rr,ph=H-T-B,bw=pw/n;
-  const yS=v=>T+ph*(1-v/20),yL=v=>T+ph*(1-v/5),xc=i=>L+bw*(i+.5);
-  const bc=r=>{if(r.p==null||r.pp==null)return "var(--eq,#8a94a6)";return r.p>r.pp?"var(--up,#d92d20)":r.p<r.pp?"var(--down,#1d5fd6)":"var(--eq,#8a94a6)"};
-  let g="";
-  for(const v of [0,5,10,15,20]){g+=`<line x1="${L}" x2="${W-Rr}" y1="${yS(v)}" y2="${yS(v)}" stroke="var(--line,#e0e5ee)" stroke-width="1"/><text x="${L-5}" y="${yS(v)+4}" text-anchor="end" font-size="12" fill="var(--mute,#637085)">${v}</text>`}
-  for(const v of [1,2,3,4,5]){g+=`<text x="${W-Rr+5}" y="${yL(v)+4}" font-size="12" fill="var(--mute,#637085)">${v}</text>`}
-  rows.forEach((r,i)=>{g+=`<rect x="${(L+bw*i+bw*.14).toFixed(1)}" y="${yS(r.t).toFixed(1)}" width="${Math.max(1,bw*.72).toFixed(1)}" height="${(T+ph-yS(r.t)).toFixed(1)}" fill="${bc(r)}" opacity=".78"/>`});
-  const step=Math.max(1,Math.ceil(n/7));
-  rows.forEach((r,i)=>{if(i%step===0||i===n-1&&n-1-(Math.floor((n-1)/step)*step)>=step/2)g+=`<text x="${xc(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute,#637085)">${r.m.slice(2,4)}.${r.m.slice(5,7)}</text>`});
+  const dP=i=>(i>0&&price[i]!=null&&price[i-1]!=null)?price[i]-price[i-1]:null;
+  const tr3=i=>(i+3<N&&price[i]!=null&&price[i+1]!=null&&price[i+2]!=null&&price[i+3]!=null)?(price[i+1]+price[i+2]+price[i+3])/3-price[i]:null;
+  const W=Math.max(300,Math.floor($("trSvg").clientWidth||600)),L=52,Rr=34,pw=W-L-Rr,bw=pw/n,xc=i=>L+bw*(i-a+.5);
+  const F=`font-family="inherit" style="font-variant-numeric:tabular-nums"`;
+  const mut="var(--mute,#637085)",lineC="var(--line,#e0e5ee)";
+  let SG=null;try{SG=sigList(R)}catch(_){}
+  /* 라벨(숫자) 배치: 칸이 넉넉하면 가로, 좁으면 세로, 그래도 좁으면 간격을 두고 */
+  const labelsSvg=(lo,hi,list)=>{let wMax=0;for(let i=lo;i<=hi;i++){const o=list(i);if(o)wMax=Math.max(wMax,o.text.length*6.4)}
+    const horiz=bw>=wMax+3,vert=!horiz&&bw>=11,k=horiz||vert?1:Math.max(1,Math.ceil(11/bw));let g="";
+    for(let i=hi;i>=lo;i--){if((hi-i)%k)continue;const o=list(i);if(!o)continue;
+      g+=horiz?`<text x="${o.x.toFixed(1)}" y="${(o.y-5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${o.color}" ${F}>${o.text}</text>`
+        :`<text transform="translate(${o.x.toFixed(1)},${(o.y-5).toFixed(1)}) rotate(-90)" text-anchor="start" dominant-baseline="middle" font-size="10.5" font-weight="600" fill="${o.color}" ${F}>${o.text}</text>`}
+    return g};
+  const arrowSvg=(x,y,up,col)=>{const h=6,t=y+(up?-h:h),d=up?4.5:-4.5;return `<path d="M${x.toFixed(1)} ${y+(up?h:-h)}V${y+(up?-h+2:h-2)}" stroke="${col}" stroke-width="1.8" fill="none"/><path d="M${x.toFixed(1)} ${t}L${(x-4).toFixed(1)} ${t+d}L${(x+4).toFixed(1)} ${t+d}Z" fill="${col}"/>`};
+  const phase=(top,bot)=>(R.ph||[]).map(([t,s,e])=>{const x1=Math.max(L,xc(s)-bw/2),x2=Math.min(W-Rr,xc(e)+bw/2);return x2>x1?`<rect x="${x1.toFixed(1)}" y="${top}" width="${(x2-x1).toFixed(1)}" height="${bot-top}" fill="${t==="U"?"var(--up,#d92d20)":"var(--down,#1d5fd6)"}" opacity=".10"/>`:""}).join("");
+  const sigLines=(top,bot,withLabel)=>{let g="";const rows=[];
+    const mk=(list,col,txt0,kd,sx)=>(list||[]).forEach(([i,ok],q)=>{if(i<a||i>end)return;const px=xc(i);
+      g+=`<line x1="${px.toFixed(1)}" x2="${px.toFixed(1)}" y1="${top}" y2="${bot}" stroke="${col}" stroke-width="1.6"${ok?"":' stroke-dasharray="4 3"'}/>`;
+      if(withLabel&&n<=72){const txt=txt0+(kd&&/^T/.test(kd[q]||"")?" "+kd[q]:"")+(sx&&sx[q]?sx[q].suf:"");const w=txt.length*7.2+10;let lx=Math.min(Math.max(px-w/2,L),W-Rr-w),rw=0;
+        while(rows.some(o=>o.r===rw&&lx<o.x2+2&&lx+w>o.x1-2))rw++;rows.push({r:rw,x1:lx,x2:lx+w});
+        g+=`<rect x="${lx.toFixed(1)}" y="${top+rw*17}" width="${w.toFixed(1)}" height="15" fill="${col}"/><text x="${(lx+5).toFixed(1)}" y="${top+rw*17+11}" font-size="10.5" font-weight="700" fill="#fff" ${F}>${esc(txt)}</text>`}});
+    mk(R.bm,"var(--buy,#0e9f6e)","매수",null,SG&&SG.buy);mk(R.sm,"var(--sell,#e8590c)","매도",R.smk,SG&&SG.sell);mk(R.cm,"var(--chase,#7c3aed)","추격");return g};
+  /* ----- 위: 매매평단가 ----- */
+  const H1=270,t1=40,b1=H1-14;let mn=1e18,mx=-1e18;for(let i=a;i<=end;i++){const v=price[i];if(v!=null){mn=Math.min(mn,v);mx=Math.max(mx,v)}}
+  if(mn>mx){mn=0;mx=1}const rr=(mx-mn)||1,lo=mn-rr*.2,hi=mx+rr*.22,yP=v=>t1+(b1-t1)*(1-(v-lo)/(hi-lo));
+  let g1=phase(t1,b1);
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g1+=`<line x1="${L}" x2="${W-Rr}" y1="${yP(v).toFixed(1)}" y2="${yP(v).toFixed(1)}" stroke="${lineC}"/><text x="${L-6}" y="${(yP(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="${mut}" ${F}>${trFmt(v)}</text>`}
+  g1+=sigLines(t1,b1,true);
+  let pts="",seg=[];for(let i=a;i<=end;i++){if(price[i]==null){if(seg.length)pts+=`<polyline points="${seg.join(" ")}" fill="none" stroke="var(--c-p,#1a2130)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;seg=[]}else seg.push(`${xc(i).toFixed(1)},${yP(price[i]).toFixed(1)}`)}
+  if(seg.length)pts+=`<polyline points="${seg.join(" ")}" fill="none" stroke="var(--c-p,#1a2130)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  g1+=pts;if(bw>=7){for(let i=a;i<=end;i++)if(price[i]!=null)g1+=`<circle cx="${xc(i).toFixed(1)}" cy="${yP(price[i]).toFixed(1)}" r="${bw>=14?2.6:1.8}" fill="var(--c-p,#1a2130)"/>`}
+  g1+=labelsSvg(a,end,i=>{const d=dP(i);if(d==null)return null;return{text:d>0?trFmt(d):d<0?"−"+trFmt(-d):"0",x:xc(i),y:yP(price[i]),color:trCls(d)}});
+  {const k=Math.max(1,Math.ceil(11/bw));for(let i=end;i>=a;i--){if((end-i)%k)continue;const sv=tr3(i);if(sv==null||price[i]==null)continue;const px=xc(i),cy=yP(price[i])+13;
+    g1+=sv===0?`<text x="${px.toFixed(1)}" y="${cy+4}" text-anchor="middle" font-size="12" fill="var(--eq,#8a94a6)" ${F}>–</text>`:arrowSvg(px,cy,sv>0,sv>0?"var(--up,#d92d20)":"var(--down,#1d5fd6)")}}
+  g1+=`<rect id="trSelT" x="0" y="${t1}" width="0" height="${b1-t1}" fill="var(--sel,rgba(31,79,216,.14))" pointer-events="none"/><line id="trGuideT" x1="0" x2="0" y1="${t1}" y2="${b1}" stroke="var(--fg,#1a2130)" stroke-dasharray="3 3" opacity="0" pointer-events="none"/><rect class="trHit" x="${L}" y="0" width="${pw}" height="${H1}" fill="transparent"/>`;
+  /* ----- 아래: 지수 선 + 합계 막대 ----- */
+  const H2=250,t2=18,b2=H2-26,yS=v=>t2+(b2-t2)*(1-v/20),yL=v=>t2+(b2-t2)*(1-v/5);
+  let g2=phase(t2,b2);
+  for(const v of [0,5,10,15,20])g2+=`<line x1="${L}" x2="${W-Rr}" y1="${yS(v)}" y2="${yS(v)}" stroke="${lineC}"/><text x="${L-6}" y="${yS(v)+4}" text-anchor="end" font-size="11" fill="${mut}" ${F}>${v}</text>`;
+  for(const v of [1,2,3,4,5])g2+=`<text x="${W-Rr+6}" y="${yL(v)+4}" font-size="11" fill="${mut}" ${F}>${v}</text>`;
+  g2+=sigLines(t2,b2,false);
+  for(let i=a;i<=end;i++){if(!okI(i))continue;const d=dP(i),col=d>0?"var(--up,#d92d20)":d<0?"var(--down,#1d5fd6)":"var(--eq,#8a94a6)";
+    g2+=`<rect x="${(xc(i)-bw*.36).toFixed(1)}" y="${yS(R.t[i]).toFixed(1)}" width="${Math.max(1,bw*.72).toFixed(1)}" height="${(b2-yS(R.t[i])).toFixed(1)}" fill="${col}" opacity=".78"/>`}
   const SER=[["s","공급","--c-s","#2f4bd8"],["d","수요","--c-d","#e89a10"],["v","거래량","--c-v","#2f8a5b"],["k","매수심리","--c-k","#9a5ce0"]];
-  SER.forEach(([k,,cv,fb])=>{const pts=rows.map((r,i)=>r[k]==null?null:`${xc(i).toFixed(1)},${yL(r[k]).toFixed(1)}`).filter(Boolean).join(" ");g+=`<polyline points="${pts}" fill="none" stroke="var(${cv},${fb})" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`});
-  g+=`<line id="trGuide" x1="0" x2="0" y1="${T}" y2="${T+ph}" stroke="var(--fg,#1a2130)" stroke-width="1" stroke-dasharray="3 3" opacity="0" />`;
-  $("trSvg").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:100%;touch-action:pan-y" role="img" aria-label="${esc(rg)} 지소지수 흐름 그래프">${g}<rect id="trHit" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/></svg>`;
-  $("trLeg").innerHTML=`<span><b style="display:inline-block;width:10px;height:10px;background:var(--up,#d92d20);opacity:.78;vertical-align:-1px"></b> 합계(평단가 상승 달)</span><span><b style="display:inline-block;width:10px;height:10px;background:var(--down,#1d5fd6);opacity:.78;vertical-align:-1px"></b> 합계(하락 달)</span><span><b style="display:inline-block;width:10px;height:10px;background:var(--eq,#8a94a6);opacity:.78;vertical-align:-1px"></b> 합계(보합)</span>`+SER.map(([,l,cv,fb])=>`<span><b style="display:inline-block;width:14px;height:3px;background:var(${cv},${fb});vertical-align:3px"></b> ${l}(1~5점)</span>`).join("");
-  const tip=i=>{const r=rows[i];if(!r)return"";const ch=(r.p!=null&&r.pp!=null&&r.pp)?((r.p/r.pp-1)*100):null;
-    return `<b>${r.m}</b> · 합계 <b>${r.t}</b>점 · 공급 ${r.s} · 수요 ${r.d} · 거래량 ${r.v} · 매수심리 ${r.k}`+(r.p?`<br><span class="msg">평단가 ${Math.round(r.p).toLocaleString()}만원${ch==null?"":` (전월 대비 ${ch>0?"+":""}${ch.toFixed(1)}%)`}</span>`:"")};
-  $("trTip").innerHTML=tip(n-1);
-  const svg=$("trSvg").querySelector("svg"),hit=$("trHit"),gd=$("trGuide");
-  const mv=ev=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;let i=Math.floor((x-L)/bw);i=Math.max(0,Math.min(n-1,i));gd.setAttribute("x1",xc(i));gd.setAttribute("x2",xc(i));gd.setAttribute("opacity",".5");$("trTip").innerHTML=tip(i)};
-  hit.addEventListener("pointermove",mv);hit.addEventListener("pointerdown",mv);hit.addEventListener("pointerleave",()=>{gd.setAttribute("opacity","0");$("trTip").innerHTML=tip(n-1)});
+  SER.forEach(([k,,cv,fb])=>{const ps=[];for(let i=a;i<=end;i++)if(okI(i)&&R[k][i]!=null)ps.push(`${xc(i).toFixed(1)},${yL(R[k][i]).toFixed(1)}`);g2+=`<polyline points="${ps.join(" ")}" fill="none" stroke="var(${cv},${fb})" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`});
+  g2+=labelsSvg(a,end,i=>okI(i)?{text:String(Math.round(R.t[i])),x:xc(i),y:yS(R.t[i]),color:"var(--fg,#1a2130)"}:null);
+  const step=Math.max(1,Math.ceil(n/Math.max(4,Math.floor(pw/46))));
+  for(let i=a;i<=end;i+=1){if((i-a)%step===0||i===end&&(end-a)%step>=step/2)g2+=`<text x="${xc(i).toFixed(1)}" y="${H2-8}" text-anchor="middle" font-size="11" fill="${mut}" ${F}>${mm[i].slice(2,4)}.${mm[i].slice(5,7)}</text>`}
+  g2+=`<rect id="trSelB" x="0" y="${t2}" width="0" height="${b2-t2}" fill="var(--sel,rgba(31,79,216,.14))" pointer-events="none"/><line id="trGuideB" x1="0" x2="0" y1="${t2}" y2="${b2}" stroke="var(--fg,#1a2130)" stroke-dasharray="3 3" opacity="0" pointer-events="none"/><rect class="trHit" x="${L}" y="0" width="${pw}" height="${H2}" fill="transparent"/>`;
+  $("trSvg").innerHTML=`<div style="font-weight:700;font-size:13px;margin:2px 0">매매평단가 <span class="msg" style="font-weight:400">· 점 위 숫자=전월 대비 변동(만원) · 점 아래 화살표=다음 3개월 평균과 비교</span></div><svg id="trSvgT" viewBox="0 0 ${W} ${H1}" width="${W}" height="${H1}" style="display:block;max-width:100%;touch-action:pan-y" role="img" aria-label="${esc(rg)} 매매평단가 흐름 그래프">${g1}</svg><div style="font-weight:700;font-size:13px;margin:8px 0 2px">지소지수 <span class="msg" style="font-weight:400">· 막대=합계(색=그 달 평단가 변동) · 선=네 지수(1~5점)</span></div><svg id="trSvgB" viewBox="0 0 ${W} ${H2}" width="${W}" height="${H2}" style="display:block;max-width:100%;touch-action:pan-y" role="img" aria-label="${esc(rg)} 지소지수 흐름 그래프">${g2}</svg>`;
+  const chip=(c,t)=>`<span><b style="display:inline-block;width:10px;height:10px;background:${c};opacity:.78;vertical-align:-1px"></b> ${t}</span>`;
+  $("trLeg").innerHTML=chip("var(--up,#d92d20)","상승(막대=평단가 오른 달·배경=상승장 7개월↑)")+chip("var(--down,#1d5fd6)","하락(하락장 7개월↑)")+chip("var(--eq,#8a94a6)","보합")+
+    `<span><b style="display:inline-block;padding:0 4px;background:var(--buy,#0e9f6e);color:#fff;font-size:10px">매수</b> <b style="display:inline-block;padding:0 4px;background:var(--sell,#e8590c);color:#fff;font-size:10px">매도</b> <b style="display:inline-block;padding:0 4px;background:var(--chase,#7c3aed);color:#fff;font-size:10px">추격</b> 신호월(점선=확정 대기)</span>`+
+    SER.map(([,l,cv,fb])=>`<span><b style="display:inline-block;width:14px;height:3px;background:var(${cv},${fb});vertical-align:3px"></b> ${l}</span>`).join("");
+  trCtx={a,end,L,bw,W,t1,b1,t2,b2,xc,R,mm,price,okI,dP,tr3,n};
+  trTipShow();trSelPaint();
+  ["trSvgT","trSvgB"].forEach(id=>{const sv=$(id),hit=sv.querySelector(".trHit");
+    const at=ev=>{const r=sv.getBoundingClientRect(),x=(ev.clientX-r.left)*(W/(r.width||W));return Math.max(a,Math.min(end,a+Math.floor((x-L)/bw)))};
+    hit.addEventListener("pointerdown",ev=>{if(ev.button>0)return;trDrag=true;try{hit.setPointerCapture(ev.pointerId)}catch(_){}trSelA=trSelB=at(ev);trGuide(trSelB);trSelPaint();trTipShow()});
+    hit.addEventListener("pointermove",ev=>{const i=at(ev);trGuide(i);if(trDrag){trSelB=i;trSelPaint();trTipShow()}else if(trSelA==null||trSelA===trSelB)trTipShow(i)});
+    const up=()=>{if(!trDrag)return;trDrag=false;if(trSelA===trSelB){trSelA=trSelB=null;trSelPaint()}trTipShow()};
+    hit.addEventListener("pointerup",up);hit.addEventListener("pointercancel",up);
+    hit.addEventListener("pointerleave",()=>{if(!trDrag){trGuide(null);trTipShow()}})});
 }
+function trGuide(i){if(!trCtx)return;["trGuideT","trGuideB"].forEach(id=>{const g=$(id);if(!g)return;if(i==null){g.setAttribute("opacity","0");return}const x=trCtx.xc(i).toFixed(1);g.setAttribute("x1",x);g.setAttribute("x2",x);g.setAttribute("opacity",".5")})}
+function trSelPaint(){if(!trCtx)return;const c=trCtx,has=trSelA!=null&&trSelB!=null&&trSelA!==trSelB,lo=has?Math.min(trSelA,trSelB):0,hi=has?Math.max(trSelA,trSelB):0;
+  ["trSelT","trSelB"].forEach(id=>{const r=$(id);if(!r)return;if(!has){r.setAttribute("width","0");return}const x1=Math.max(c.L,c.xc(lo)-c.bw/2),x2=Math.min(c.W-34,c.xc(hi)+c.bw/2);r.setAttribute("x",x1.toFixed(1));r.setAttribute("width",Math.max(0,x2-x1).toFixed(1))})}
+function trTipShow(h){
+  const c=trCtx;if(!c)return;const {R,mm,price}=c,box=$("trTip");
+  if(trSelA!=null&&trSelB!=null&&trSelA!==trSelB){   // 드래그로 고른 구간: 매매·전세 변동
+    const lo=Math.min(trSelA,trSelB),hi=Math.max(trSelA,trSelB),rt=R.rt||[];
+    const first=f=>{for(let i=lo;i<=hi;i++)if(f(i))return i;return null},lastI=f=>{for(let i=hi;i>=lo;i--)if(f(i))return i;return null};
+    const hp=i=>price[i]!=null,hr=i=>price[i]!=null&&rt[i]!=null,ps=first(hp),pe=lastI(hp),rs=first(hr),re=lastI(hr);
+    const row=(lab,from,to,d,dt,pc,sub)=>`<div><b>${lab}</b> ${from} → ${to} <b style="color:${trCls(d)}">${dt}${pc?` (${pc})`:""}</b>${sub?` <span class="msg">${sub}</span>`:""}</div>`;
+    let t=`<div style="display:flex;gap:8px;justify-content:space-between;align-items:center"><b>${mm[lo]} ~ ${mm[hi]} (${hi-lo+1}개월)</b><button type="button" data-trclr="1" style="padding:0 8px">선택 해제 ✕</button></div>`;
+    t+=(ps!=null&&pe!=null&&ps<pe)?row("매매",trFmt(price[ps]),trFmt(price[pe]),price[pe]-price[ps],trSg(price[pe]-price[ps])+"만원/평",trPct(price[ps],price[pe]),ps!==lo||pe!==hi?`${mm[ps]}~${mm[pe]}`:""):`<div>매매: 구간에 평단가가 2개월 이상 없음</div>`;
+    if(rs!=null&&re!=null&&rs<re){const rent=i=>price[i]*rt[i]/100,x=Math.round(rent(rs)),y=Math.round(rent(re));
+      t+=row("전세",trFmt(x),trFmt(y),y-x,trSg(y-x)+"만원/평",trPct(rent(rs),rent(re)),`${mm[rs]}~${mm[re]}`)+row("전세가율",rt[rs]+"%",rt[re]+"%",rt[re]-rt[rs],(rt[re]-rt[rs]>0?"+":rt[re]-rt[rs]<0?"−":"")+Math.abs(rt[re]-rt[rs])+"%p","","")+`<div class="msg">전세 = 평단가×전세가율, 변동률은 시작 값 대비</div>`}
+    else t+=`<div class="msg">구간에 전세가율이 입력된 달이 2개월 미만입니다.</div>`;
+    box.innerHTML=t;return}
+  const i=(h==null)?c.end:h,d=c.dP(i),sv=c.tr3(i),ok=c.okI(i);
+  box.innerHTML=`<b>${mm[i]}</b>`+(price[i]!=null?` · 평단가 <b>${trFmt(price[i])}</b>만원`+(d==null?"":` <b style="color:${trCls(d)}">(${trSg(d)})</b>`)+(sv==null?"":` · 다음 3개월 평균 <b style="color:${trCls(sv)}">${sv>0?"↑ 높음":sv<0?"↓ 낮음":"– 같음"}</b>`):" · 평단가 없음")+
+    (ok?`<br>합계 <b>${R.t[i]}</b>점 · 공급 ${R.s[i]} · 수요 ${R.d[i]} · 거래량 ${R.v[i]} · 매수심리 ${R.k[i]}`:`<br><span class="msg">지소지수 없음(수요지수 미입력)</span>`)+`<br><span class="msg">그래프를 가로로 드래그하면 그 구간의 매매·전세 변동이 나옵니다</span>`}
+$("trTip").addEventListener("click",e=>{if(e.target.closest("[data-trclr]")){trSelA=trSelB=null;trSelPaint();trTipShow()}});
 function render(){
   const q=$("q").value.trim();
   const dirs=BK.map(b=>{const on=$(b.id+"on").checked;return [b,on?dv(b.id+"min"):null,on?dv(b.id+"max"):null]});
