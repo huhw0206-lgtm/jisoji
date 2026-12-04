@@ -1,0 +1,49 @@
+<style>
+#viewSet{font-family:var(--f-body);font-size:14px;line-height:1.5}
+#viewSet h1{font-size:20px;margin:0 0 12px}
+#viewSet h2{font-size:15px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+#viewSet .st-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+#viewSet .st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#viewSet .st-th{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);cursor:pointer;font:inherit;font-weight:700;text-align:left}
+#viewSet .st-th[aria-pressed="true"]{border-color:var(--accent)}
+#viewSet .st-dots{display:flex;gap:4px;flex:none}
+#viewSet .st-dots i{width:20px;height:20px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.08)}
+#viewSet .st-sub{color:var(--mute);font-size:12.5px}
+</style>
+<section id="viewSet" hidden>
+  <h1>설정</h1>
+  <h2>테마 색상 변경</h2>
+  <div class="st-grid" id="stThemes"></div>
+  <p class="st-sub">고른 색은 이 기기에 저장되고, 아래에서 로그인하면 폰·PC에 같이 적용됩니다.</p>
+  <h2>기기 동기화</h2>
+  <div class="st-card"><div data-cloud="1" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px"></div></div>
+  <p class="st-sub">동기화되는 것: 모니터링 단지(별표·코멘트), 저장한 단소지수 조건, 제외한 지역, 테마 색상. 로그인하지 않으면 이 브라우저에만 저장됩니다.</p>
+</section>
+<script>
+(function(){
+  const KEY="jisoji_theme_v1";
+  const T=[["def","기본 블루","#1f4fd8","#f3f5f8"],["beige","기본 베이지","#5d7a5c","#f4f3ee"],["peach","피치 퍼즈","#f2735b","#fff0e8"],["magenta","비바 마젠타","#be2a4f","#fbf0f3"],["blue","클래식 블루","#0f4c81","#edf3f9"],["serenity","세레니티","#92a8d1","#eef2f9"],["rose","로즈 쿼츠","#e8a5a5","#fdf2f2"],["illum","일루미네이팅","#d9bf1e","#fdf9e6"],["grey","얼티밋 그레이","#939597","#f3f3f4"],["green","그리너리","#88b04b","#f2f7ea"],["violet","울트라 바이올렛","#5f4b8b","#f2eff8"]];
+  const R=document.documentElement;
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  const mix=(a,b,t)=>{const x=hex(a),y=hex(b);return "#"+x.map((v,i)=>Math.round(v*(1-t)+y[i]*t).toString(16).padStart(2,"0")).join("")};
+  const lum=h=>{const [r,g,b]=hex(h).map(v=>v/255);return .2126*r+.7152*g+.0722*b};
+  const rgba=(h,a)=>{const [r,g,b]=hex(h);return `rgba(${r},${g},${b},${a})`};
+  const VARS=["--accent","--accent-soft","--on-accent","--bg","--sel","--sel-line"];
+  const get=()=>{try{return localStorage.getItem(KEY)||"def"}catch(_){return "def"}};
+  const isDark=()=>R.dataset.theme==="dark"||(R.dataset.theme!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+  function apply(){
+    const id=get(),t=T.find(z=>z[0]===id)||T[0];VARS.forEach(v=>R.style.removeProperty(v));
+    if(t[0]!=="def"){const c=t[2];
+      if(isDark()){const a=lum(c)<.4?mix(c,"#ffffff",.35):c;R.style.setProperty("--accent",a);R.style.setProperty("--accent-soft",mix(c,"#171e29",.72));R.style.setProperty("--on-accent","#0f141c");R.style.setProperty("--sel",rgba(a,.2));R.style.setProperty("--sel-line",rgba(a,.8))}
+      else{R.style.setProperty("--accent",c);R.style.setProperty("--accent-soft",mix(c,"#ffffff",.84));R.style.setProperty("--on-accent",lum(c)>.5?"#1a2130":"#ffffff");R.style.setProperty("--bg",t[3]);R.style.setProperty("--sel",rgba(c,.14));R.style.setProperty("--sel-line",rgba(c,.7))}}
+    const g=document.getElementById("stThemes");if(g)g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.id===id)));
+    try{const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t[2]}catch(_){}
+  }
+  window.__applyTheme=apply;
+  const g=document.getElementById("stThemes");
+  if(g){g.innerHTML=T.map(t=>`<button type="button" class="st-th" data-id="${t[0]}" aria-pressed="false" style="background:${t[3]}"><span>${t[1]}</span><span class="st-dots"><i style="background:${mix(t[2],"#ffffff",.85)}"></i><i style="background:${t[2]}"></i></span></button>`).join("");
+    g.addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b)return;try{localStorage.setItem(KEY,b.dataset.id)}catch(_){}apply();try{window.__cloudPush&&window.__cloudPush("theme")}catch(_){}})}
+  try{new MutationObserver(apply).observe(R,{attributes:true,attributeFilter:["data-theme"]});if(window.matchMedia)matchMedia("(prefers-color-scheme: dark)").addEventListener("change",apply)}catch(_){}
+  apply();
+})();
+</script>

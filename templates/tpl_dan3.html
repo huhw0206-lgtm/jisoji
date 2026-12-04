@@ -743,16 +743,20 @@ window.__watchShow=()=>{watchShow();watchChart()};
 /* ---- 클라우드 동기화(Firebase, 구글 로그인): 별표·코멘트(watch), 저장 조건(saved), 제외 지역(excl)을 폰·PC가 같이 쓰도록 jisoji/{uid} 문서 하나에 저장. 마지막에 바꾼 쪽이 이김 ---- */
 (function(){
   const CFG={apiKey:"AIzaSyDSreDlru9imWKDWK_bIUHEVnm0Pb1smYc",authDomain:"my-schedule-36b06.firebaseapp.com",projectId:"my-schedule-36b06",storageBucket:"my-schedule-36b06.firebasestorage.app",messagingSenderId:"336041584079",appId:"1:336041584079:web:8d7d46294e393269f3deba"};
-  const FBV="10.12.2",KEYS={watch:"dan_watch_v1",saved:"dan_saved_v1",excl:"dan_excl_v1"};
+  const FBV="10.12.2",KEYS={watch:"dan_watch_v1",saved:"dan_saved_v1",excl:"dan_excl_v1",theme:"jisoji_theme_v1"};
   let FB=null,user=null,docRef=null,unsub=null,applying=false,pushT=null;
 
   const lsGet=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
   const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
   const uget=n=>+lsGet("dan_cloud_u_"+n)||0,uset=(n,t)=>lsSet("dan_cloud_u_"+n,String(t));
   const DOC=window["document"];   /* merge가 document.querySelector*를 단소지수 영역 안으로 한정시키므로, 바깥(모니터링 탭)까지 칠하려면 이렇게 우회 */
+  let DR={e:"",p:"",busy:false};   // 입력 중인 이메일·비밀번호(다시 그려도 안 지워지게)
+  const iS='style="min-width:150px;flex:1 1 160px;max-width:260px"';
   function paint(msg){const html=user?`<span style="font-size:12.5px">☁ 동기화 중 · ${esc(user.email||"")}${msg?" · "+esc(msg):""}</span> <button type="button" data-cloudout="1">로그아웃</button>`
-      :`<button type="button" data-cloudin="1">☁ 구글 로그인으로 폰·PC 동기화</button><span style="font-size:12px;color:var(--mute)">${esc(msg||"로그인하면 별표·코멘트·저장 조건·제외 지역이 기기끼리 같아집니다")}</span>`;
-    DOC.querySelectorAll("[data-cloud]").forEach(b=>{b.innerHTML=html;const i=b.querySelector("[data-cloudin]"),u=b.querySelector("[data-cloudout]");if(i)i.onclick=login;if(u)u.onclick=logout})}
+      :`<span style="font-size:12.5px;flex:1 1 100%">☁ 내 일정 앱과 같은 이메일·비밀번호로 로그인하면 폰·PC가 동기화됩니다</span><input type="email" data-cin="e" autocomplete="username" placeholder="이메일" value="${esc(DR.e)}" ${iS}><input type="password" data-cin="p" autocomplete="current-password" placeholder="비밀번호" value="${esc(DR.p)}" ${iS}><button type="button" data-cloudin="1">로그인</button><button type="button" data-cloudup="1" title="처음 쓰는 이메일이면 가입">가입</button><button type="button" data-cloudrs="1" title="입력한 이메일로 비밀번호 재설정 메일 보내기" style="font-size:12px">비밀번호 찾기</button><span style="font-size:12px;color:var(--mute);flex:1 1 100%">${esc(msg||"")}</span>`;
+    DOC.querySelectorAll("[data-cloud]").forEach(b=>{b.innerHTML=html;
+      b.querySelectorAll("[data-cin]").forEach(i=>{i.oninput=()=>{DR[i.dataset.cin]=i.value};i.onkeydown=e=>{if(e.key==="Enter")login()}});
+      const q=k=>b.querySelector(k),i1=q("[data-cloudin]"),i2=q("[data-cloudup]"),i3=q("[data-cloudrs]"),u=q("[data-cloudout]");if(i1)i1.onclick=login;if(i2)i2.onclick=signup;if(i3)i3.onclick=resetPw;if(u)u.onclick=logout})}
   async function load(){if(FB)return FB;
     const B="https://www.gstatic.com/firebasejs/"+FBV+"/";
     const [app,auth,fs]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
@@ -764,6 +768,7 @@ window.__watchShow=()=>{watchShow();watchChart()};
     if(ch.watch){try{WL=JSON.parse(lsGet(KEYS.watch)||"[]")}catch(_){WL=[]}try{window.__watchShow()}catch(_){}}
     if(ch.excl){exSet=new Set();try{JSON.parse(lsGet(KEYS.excl)||"[]").forEach(x=>exSet.add(String(x)))}catch(_){}}
     if(ch.saved){try{svDraw&&svDraw()}catch(_){}}
+    if(ch.theme){try{window.__applyTheme&&window.__applyTheme()}catch(_){}}
     if(ch.watch||ch.excl||ch.saved){try{render()}catch(_){}}
   }finally{applying=false}}
   /* 처음 로그인: 이 기기의 별표는 서버 것과 합치고(중복 제거), 나머지는 더 최근에 바꾼 쪽을 따름 */
@@ -786,9 +791,13 @@ window.__watchShow=()=>{watchShow();watchChart()};
       await pushAll(Object.keys(KEYS).filter(n=>uget(n)>((rem&&rem.u&&+rem.u[n])||0)));   // 이 기기가 더 최근인 항목만 올림
       if(unsub)unsub();unsub=onSnapshot(docRef,s2=>{if(s2.exists()&&!s2.metadata.hasPendingWrites)applyRemote(s2.data())});
       paint("")}catch(e){paint("불러오기 실패: "+(e&&e.code||e&&e.message||"")+" (Firestore 규칙에 jisoji 추가 필요)")}}
-  async function login(){try{paint("로그인 창 여는 중…");if(!FB)await load();const {GoogleAuthProvider,signInWithPopup,signInWithRedirect}=FB.auth,pr=new GoogleAuthProvider();
-      try{await signInWithPopup(FB.au,pr)}catch(e){if(e&&(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment")){await signInWithRedirect(FB.au,pr)}else throw e}}
-    catch(e){const c=e&&e.code||"";paint("로그인 실패: "+(c==="auth/unauthorized-domain"?"승인된 도메인에 huhw0206-lgtm.github.io 추가 필요":c==="auth/popup-closed-by-user"?"창이 닫힘":c||String(e&&e.message||e)))}}
+  const errMsg=e=>{const c=e&&e.code||"";return c==="auth/invalid-credential"||c==="auth/wrong-password"||c==="auth/user-not-found"?"이메일 또는 비밀번호가 맞지 않습니다 (처음이면 '가입')":c==="auth/invalid-email"?"이메일 형식을 확인하세요":c==="auth/email-already-in-use"?"이미 가입된 이메일입니다. '로그인'을 누르세요":c==="auth/weak-password"?"비밀번호는 6자 이상":c==="auth/too-many-requests"?"시도가 너무 많습니다. 잠시 뒤 다시":c==="auth/network-request-failed"?"네트워크 오류":c==="auth/operation-not-allowed"?"콘솔에서 이메일/비밀번호 로그인을 켜야 합니다":(c||String(e&&e.message||e))};
+  async function login(){if(!DR.e||!DR.p){paint("이메일과 비밀번호를 입력하세요");return}
+    try{paint("로그인 중…");if(!FB)await load();await FB.auth.signInWithEmailAndPassword(FB.au,DR.e.trim(),DR.p);DR.p=""}catch(e){paint("로그인 실패: "+errMsg(e))}}
+  async function signup(){if(!DR.e||!DR.p){paint("이메일과 비밀번호를 입력하세요");return}
+    try{paint("가입 중…");if(!FB)await load();await FB.auth.createUserWithEmailAndPassword(FB.au,DR.e.trim(),DR.p);DR.p=""}catch(e){paint("가입 실패: "+errMsg(e))}}
+  async function resetPw(){if(!DR.e){paint("이메일을 먼저 입력하세요");return}
+    try{if(!FB)await load();await FB.auth.sendPasswordResetEmail(FB.au,DR.e.trim());paint("재설정 메일을 보냈습니다(스팸함도 확인)")}catch(e){paint("실패: "+errMsg(e))}}
   async function logout(){try{if(unsub){unsub();unsub=null}await FB.auth.signOut(FB.au)}catch(_){}user=null;docRef=null;paint("")}
   paint("");
   if(lsGet("dan_cloud_on")==="1"||true){load().then(()=>{FB.auth.onAuthStateChanged(FB.au,u=>{if(u){lsSet("dan_cloud_on","1");start(u)}else{user=null;paint("")}})}).catch(()=>paint("동기화 모듈을 불러오지 못했습니다(네트워크)"))}

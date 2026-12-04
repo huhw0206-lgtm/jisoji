@@ -114,6 +114,18 @@ S=rep(S,'news=location.hash==="#news";','news=location.hash==="#news",watch=loca
 S=rep(S,'Q("#viewAna").hidden=flow||cmp||dan||biz||news;','Q("#viewAna").hidden=flow||cmp||dan||biz||news||watch;')
 S=rep(S,'Q("#viewNews").hidden=!news;','Q("#viewNews").hidden=!news;Q("#viewWatch").hidden=!watch;if(watch&&window.__watchShow)window.__watchShow();')
 S=rep(S,'flow||cmp||dan||biz||news?"false":"page");','flow||cmp||dan||biz||news||watch?"false":"page");Q("#tabWatch").setAttribute("aria-current",watch?"page":"false");')
+# ---- 설정 탭 (테마 색상·동기화 로그인)
+SET=open(J("templates","settings_view.html"),encoding="utf-8").read()
+_ss=re.search(r"<style>(.*?)</style>",SET,re.S).group(1)
+_sh=SET.split("</style>",1)[1]; _sv,_sj=_sh.split("<script>",1); _sj=_sj.rsplit("</script>",1)[0]
+S=rep(S,"</style>","/* ===== 설정 탭 ===== */\n"+_ss+"</style>")
+S=rep(S,'<a href="#watch" id="tabWatch">모니터링 단지</a></nav>','<a href="#watch" id="tabWatch">모니터링 단지</a><a href="#settings" id="tabSet">설정</a></nav>')
+S=rep(S,"</main>",_sv.strip()+"\n</main>")
+S=rep(S,'watch=location.hash==="#watch";','watch=location.hash==="#watch",setv=location.hash==="#settings";')
+S=rep(S,'Q("#viewAna").hidden=flow||cmp||dan||biz||news||watch;','Q("#viewAna").hidden=flow||cmp||dan||biz||news||watch||setv;')
+S=rep(S,'Q("#viewWatch").hidden=!watch;','Q("#viewWatch").hidden=!watch;Q("#viewSet").hidden=!setv;')
+S=rep(S,'flow||cmp||dan||biz||news||watch?"false":"page");','flow||cmp||dan||biz||news||watch||setv?"false":"page");Q("#tabSet").setAttribute("aria-current",setv?"page":"false");')
+S=S.rstrip()+"\n<script>\n"+_sj+"\n</script>\n"
 assert S.rstrip().endswith("</script>")
 S=S.rstrip()+"\n"+js
 os.makedirs(J("build"),exist_ok=True)
