@@ -29,6 +29,18 @@ def build(folder, region):
     t=t[t.cdealType.fillna("")!="O"].drop_duplicates()
     t["amt"]=t.dealAmount.str.replace(",","").astype(float); t["ar"]=t.excluUseAr.astype(float)
     t["ym"]=t.dealYear+t.dealMonth.str.zfill(2)
+    # 이상 거래 표시(ol): 같은 단지·같은 평형의 앞뒤 3개월 거래(자기 포함 3건 이상) 중앙값에서 25% 넘게 벗어난 거래. 시세·평당가·실거래가율·차트 계산에서만 제외(거래량에는 포함).
+    t["ol"]=False
+    try:
+        _mi=(t.dealYear.astype(int)*12+t.dealMonth.astype(int)).values; _am=t.amt.values; _ol=np.zeros(len(t),bool)
+        for _ix in t.groupby([t.aptSeq,t.ar.round(0)]).indices.values():
+            if len(_ix)<4: continue
+            _m=_mi[_ix]; _a=_am[_ix]
+            for _j in range(len(_ix)):
+                _o=(np.abs(_m-_m[_j])<=3)
+                if _o.sum()>=3 and abs(_a[_j]/np.median(_a[_o])-1)>0.25: _ol[_ix[_j]]=True
+        t["ol"]=_ol
+    except Exception as _e: print("이상거래 표시 건너뜀:",_e)
     tcan["ar"]=tcan.excluUseAr.astype(float); tcan["ym"]=tcan.dealYear+tcan.dealMonth.str.zfill(2)
     if os.environ.get("INCLUDE_SILV","1")=="1" and os.path.exists(os.path.join(folder,"silv.csv")):   # 분양권 전매를 거래량 등에 합산(실험)
         try:
@@ -246,6 +258,7 @@ def build(folder, region):
             def latest(df,c_):
                 if c_[0] is None or not len(df): return None,0
                 q=df[(df.ar.map(_key)==c_[0])&(df.ym>=M12S)&(df.ym<=CUR)]
+                if "ol" in q.columns and (~q.ol).any(): q=q[~q.ol]       # 이상 거래는 시세에서 제외(정상 거래가 하나도 없으면 그대로)
                 n=len(q)
                 if not n: return None,0
                 q=q.assign(dd=q.dealDay.astype(int))
@@ -259,6 +272,7 @@ def build(folder, region):
                 recent=[]
                 if ar0 is not None and len(gb):
                     q_=gb[(gb.ar.map(_key)==ar0)&(gb.ym>=M12S)&(gb.ym<=CUR)]
+                    if len(q_) and (~q_.ol).any(): q_=q_[~q_.ol]
                     if len(q_): q_=q_.assign(dd=q_.dealDay.astype(int)).sort_values(["ym","dd"]); recent=list(q_.amt.tail(3))   # 이 평형 최근 거래 최대 3건
                 if recent and BASE:
                     used=len(recent); mp_=float(np.median(recent)); ppd=round(mp_/pyx); pr_r=round((mp_/(ar0/3.3058))/BASE*100)
@@ -270,6 +284,7 @@ def build(folder, region):
                 else: _gp=gb[(gb.ar*1.3/3.3058).round()==pyx]
                 # N: 직전월까지 중 거래가 있는 가장 최근 달의 평균, O: 6개월 전 달(없으면 그 이전 가장 가까운 달)의 평균
                 if os.environ.get("EXCL_DIRECT","0")=="1": _gp=_gp[_gp.dealingGbn.fillna("")!="직거래"]   # 실험: 직거래 제외
+                if "ol" in _gp.columns and (~_gp.ol).any(): _gp=_gp[~_gp.ol]
                 _ym_n=sorted(m_ for m_ in set(_gp.ym) if m_<=mm(CUR,-1) and m_>=M13S)
                 _ym_o=sorted(m_ for m_ in set(_gp.ym) if m_<=mm(CUR,-6) and m_>=MOLD)
                 _a=_gp[_gp.ym==_ym_n[-1]].amt if _ym_n else _gp.iloc[0:0].amt
@@ -302,7 +317,9 @@ def build(folder, region):
                 rows.append(row)
                 try:
                     if ar0 is not None:
-                        _tg=gb[gb.ar.map(_key)==ar0]; _rg=(gr if bd is None else gr[gr.bd==bd]); _rg=_rg[_rg.ar.map(_key)==ar0]
+                        _tg=gb[gb.ar.map(_key)==ar0]
+                        if "ol" in _tg.columns and (~_tg.ol).any(): _tg=_tg[~_tg.ol]
+                        _rg=(gr if bd is None else gr[gr.bd==bd]); _rg=_rg[_rg.ar.map(_key)==ar0]
                         pm=_tg.groupby("ym").amt.agg(["mean","count"]); jm_=_rg.groupby("ym").dep.agg(["sum","count"])
                         js={m_:[float(r_["sum"]),int(r_["count"])] for m_,r_ in jm_.iterrows()}
                         if HR is not None:
