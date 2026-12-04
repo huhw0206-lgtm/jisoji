@@ -1,3 +1,6 @@
+KOSIS DT_1C8015 200001 호출 실패(1/4): The read operation timed out
+KOSIS DT_1C8015 201401 호출 실패(1/4): The read operation timed out
+KOSIS DT_1C8015 202001 호출 실패(1/4): <urlopen error timed out>
 KOSIS 사용 표: DT_1C8015 개월수 322
 기준금리 개월수 323
 Lf 기준값 탐색: 표 60 개
