@@ -138,6 +138,18 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
     <button id="copy">표 복사</button>
   </div>
 
+  <div id="trPop" role="dialog" aria-modal="true" aria-labelledby="trTitle" style="display:none;position:fixed;inset:0;z-index:80;background:rgba(10,15,25,.55);align-items:center;justify-content:center;padding:12px">
+    <div style="background:var(--card,#fff);color:var(--fg,#1a2130);border:1px solid var(--line,#e0e5ee);border-radius:14px;width:min(780px,100%);max-height:94vh;overflow:auto;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35)">
+      <div style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between">
+        <div style="min-width:0"><div id="trTitle" style="font-weight:800;font-size:17px"></div><div id="trSub" class="msg" style="margin-top:2px"></div></div>
+        <button type="button" id="trClose" aria-label="닫기" style="font-size:20px;line-height:1;padding:2px 10px;flex:none">✕</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px" id="trWin"></div>
+      <div id="trTip" style="min-height:38px;font-size:13px;margin:0 0 4px"></div>
+      <div id="trSvg"></div>
+      <div id="trLeg" style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:6px;color:var(--mute,#637085)"></div>
+    </div>
+  </div>
   <div id="rsum" hidden style="margin:0 0 10px"></div>
   <div class="tbl"><table id="t"><thead></thead><tbody></tbody></table><div class="empty" id="empty" hidden>조건에 맞는 단지가 없습니다. 조건을 넓혀 보세요.</div></div>
 
@@ -374,11 +386,13 @@ function renderSum(){
   `<div style="margin:0 0 6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><button type="button" data-exreg="1" title="서울 전역 + 경기 12곳(과천·광명·성남 3구·수원 3구·안양 동안·용인 수지·의왕·하남). 2026-06 기준">규제지역 한 번에 제외</button>`+
   (exSet.size?`<button type="button" data-exall="1">모두 되돌리기</button><span class="msg">제외한 지역(누르면 되돌림):</span><div style="display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;max-height:72px;overflow:auto">`+[...exSet].sort().map(r=>`<button type="button" data-exback="${esc(r)}" title="다시 포함" style="border:1px solid var(--line,#d9dee8);border-radius:999px;background:transparent;padding:1px 8px;font-size:12px;cursor:pointer">${esc(r)} ✕</button>`).join("")+`</div>`:"")+`</div>`+
   (arr.length?`<div style="max-height:260px;overflow:auto;border:1px solid var(--line,#d9dee8);border-radius:8px"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="position:sticky;top:0;background:var(--card,#fff)"><th style="padding:4px 6px" title="✕를 누르면 그 지역을 빼고 봅니다"></th>${hd("rk","순위","right","눌러서 기본 정렬(지소지수 높은 순)")}${hd("rg","지역","left")}${hd("t","지소지수","right")}${hd("bm","구 평당가(만원)","right","통과한 단지들의 구 평당가(같은 평형대 시군구 중위 평당가, 만원/공급평) 중위값 · 눌러서 정렬")}${hd("su","단지 수","right")}${hd("n","행 수","right")}${hd("am","단소 합계 평균","right")}${hd("av","거래량 점수 평균","right")}</tr></thead><tbody>`+
-  arr.map((a,i)=>`<tr${a.rg===focusRg?' style="background:rgba(31,79,216,.14)"':' style="border-top:1px solid var(--line,#e6e9f0)"'}><td style="padding:2px 6px;text-align:center"><button type="button" data-ex="${esc(a.rg)}" title="${esc(a.rg)} 제외" aria-label="${esc(a.rg)} 제외" style="border:0;background:transparent;cursor:pointer;font-size:15px;line-height:1;padding:2px 6px;color:var(--mut,#8a93a6)">✕</button></td><td ${td}>${i+1}</td><td style="padding:4px 8px;text-align:left"><a href="#" data-rs="${esc(a.rg)}" style="text-decoration:underline${a.rg===focusRg?";font-weight:700":""}">${esc(a.rg)}</a></td><td ${td}><b>${a.t==null?"-":a.t}</b></td><td ${td}>${a.bm==null?"-":Math.round(a.bm).toLocaleString()}</td><td ${td}>${a.su}</td><td ${td}>${a.n}</td><td ${td}>${f(a.am)}</td><td ${td}>${f(a.av)}</td></tr>`).join("")+`</tbody></table></div>`:'<div class="msg">조건에 맞는 단지가 없습니다.</div>');
+  arr.map((a,i)=>`<tr${a.rg===focusRg?' style="background:rgba(31,79,216,.14)"':' style="border-top:1px solid var(--line,#e6e9f0)"'}><td style="padding:2px 6px;text-align:center"><button type="button" data-ex="${esc(a.rg)}" title="${esc(a.rg)} 제외" aria-label="${esc(a.rg)} 제외" style="border:0;background:transparent;cursor:pointer;font-size:15px;line-height:1;padding:2px 6px;color:var(--mut,#8a93a6)">✕</button></td><td ${td}>${i+1}</td><td style="padding:4px 8px;text-align:left"><a href="#" data-rs="${esc(a.rg)}" style="text-decoration:underline${a.rg===focusRg?";font-weight:700":""}">${esc(a.rg)}</a> <button type="button" data-tr="${esc(a.rg)}" title="${esc(a.rg)} 지소지수 흐름 그래프" aria-label="${esc(a.rg)} 지소지수 흐름 그래프" style="border:0;background:transparent;cursor:pointer;padding:0 3px;vertical-align:middle;color:var(--accent,#1f4fd8)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="8" width="2.6" height="6.5" rx=".6" fill="currentColor" opacity=".55"/><rect x="6.7" y="4.5" width="2.6" height="10" rx=".6" fill="currentColor" opacity=".75"/><rect x="11.9" y="1.5" width="2.6" height="13" rx=".6" fill="currentColor"/></svg></button></td><td ${td}><b>${a.t==null?"-":a.t}</b></td><td ${td}>${a.bm==null?"-":Math.round(a.bm).toLocaleString()}</td><td ${td}>${a.su}</td><td ${td}>${a.n}</td><td ${td}>${f(a.am)}</td><td ${td}>${f(a.av)}</td></tr>`).join("")+`</tbody></table></div>`:'<div class="msg">조건에 맞는 단지가 없습니다.</div>');
   if(el.dataset.h!==hh){el.dataset.h=hh;el.innerHTML=hh}   // 같은 내용이면 다시 그리지 않음(입력칸에서 포커스가 빠지며 다시 그려져 누른 링크가 사라지는 문제 방지)
 }
 $("rsum").addEventListener("click",e=>{
   if(e.target.closest("[data-rsback]")){focusRg=null;dsel=new Set();drawDongs();render();return}
+  const tb=e.target.closest("[data-tr]");
+  if(tb){e.preventDefault();openTrend(tb.dataset.tr);return}
   const xb=e.target.closest("[data-ex]");
   if(xb){exSet.add(xb.dataset.ex);if(focusRg===xb.dataset.ex){focusRg=null;dsel=new Set();drawDongs()}exSave();render();return}
   const xr=e.target.closest("[data-exreg]");
@@ -452,6 +466,48 @@ let svT=null;
 const svBlank=st=>!st.q&&!st.f&&!(st.s||[]).length&&!(st.ck||[]).length&&!(st.g||[]).some(x=>x.length)&&!Object.values(st.b).some(x=>x.length)&&!BK.some(b=>st.on[b.id]&&(st.num[b.id][0]!==""||st.num[b.id][1]!==""));
 function svAuto(){clearTimeout(svT);svT=setTimeout(()=>{try{const st=curState();if(svBlank(st))return;const v=svRead();v.__last={t:Date.now(),st};svWrite(v)}catch(_){}},800)}   // 필터가 하나도 없는 빈 상태는 '마지막 조건'으로 덮어쓰지 않음
 svDraw();
+/* ---- 지역 지소지수 흐름 팝업 (직접 그리는 SVG: 막대=합계, 선=공급·수요·거래량·매수심리) ---- */
+let trRg=null,trWin=36;
+function trData(rg){
+  if(typeof ALL==="undefined"||!ALL.r||!ALL.r[rg])return null;
+  const R=ALL.r[rg],m=ALL.m||[],rows=[];
+  for(let i=0;i<m.length;i++){if(R.t&&R.t[i]!=null&&R.d&&R.d[i]>0)rows.push({m:m[i],t:R.t[i],s:R.s[i],d:R.d[i],v:R.v[i],k:R.k[i],p:R.p?R.p[i]:null,pp:(R.p&&i>0)?R.p[i-1]:null})}   // 수요지수가 채워진 달만(미완성 달 제외)
+  return rows}
+function openTrend(rg){trRg=rg;$("trPop").style.display="flex";drawTrend();setTimeout(()=>{try{$("trClose").focus()}catch(_){}},0)}
+function closeTrend(){$("trPop").style.display="none";trRg=null}
+$("trClose").onclick=closeTrend;
+$("trPop").addEventListener("click",e=>{if(e.target===$("trPop"))closeTrend()});
+window.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("trPop").style.display!=="none"){closeTrend();e.stopPropagation()}},true);   /* window에 걸어야 그래프 안의 버튼을 누른 뒤에도 Esc가 먹음 */
+$("trWin").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;trWin=+b.dataset.w;drawTrend()});
+function drawTrend(){
+  const rg=trRg;if(!rg)return;
+  const all=trData(rg);
+  $("trTitle").textContent=rg+" 지소지수 흐름";
+  if(!all||!all.length){$("trSub").textContent="이 지역의 지소지수 자료가 없습니다.";$("trSvg").innerHTML="";$("trTip").textContent="";$("trLeg").innerHTML="";$("trWin").innerHTML="";return}
+  const rows=trWin>0?all.slice(-trWin):all,n=rows.length,last=all[all.length-1];
+  $("trSub").textContent=`최근 ${last.m} 지소지수 ${last.t}점 (공급 ${last.s} · 수요 ${last.d} · 거래량 ${last.v} · 매수심리 ${last.k})`+(last.p?` · 평단가 ${Math.round(last.p).toLocaleString()}만원`:"");
+  $("trWin").innerHTML=[[24,"2년"],[36,"3년"],[60,"5년"],[120,"10년"],[0,"전체"]].map(([w,l])=>`<button type="button" data-w="${w}" ${trWin===w?'aria-pressed="true" style="font-weight:800;border-color:var(--accent,#1f4fd8)"':'aria-pressed="false"'}>${l}</button>`).join("");
+  const W=560,H=300,L=30,Rr=24,T=12,B=26,pw=W-L-Rr,ph=H-T-B,bw=pw/n;
+  const yS=v=>T+ph*(1-v/20),yL=v=>T+ph*(1-v/5),xc=i=>L+bw*(i+.5);
+  const bc=r=>{if(r.p==null||r.pp==null)return "var(--eq,#8a94a6)";return r.p>r.pp?"var(--up,#d92d20)":r.p<r.pp?"var(--down,#1d5fd6)":"var(--eq,#8a94a6)"};
+  let g="";
+  for(const v of [0,5,10,15,20]){g+=`<line x1="${L}" x2="${W-Rr}" y1="${yS(v)}" y2="${yS(v)}" stroke="var(--line,#e0e5ee)" stroke-width="1"/><text x="${L-5}" y="${yS(v)+4}" text-anchor="end" font-size="12" fill="var(--mute,#637085)">${v}</text>`}
+  for(const v of [1,2,3,4,5]){g+=`<text x="${W-Rr+5}" y="${yL(v)+4}" font-size="12" fill="var(--mute,#637085)">${v}</text>`}
+  rows.forEach((r,i)=>{g+=`<rect x="${(L+bw*i+bw*.14).toFixed(1)}" y="${yS(r.t).toFixed(1)}" width="${Math.max(1,bw*.72).toFixed(1)}" height="${(T+ph-yS(r.t)).toFixed(1)}" fill="${bc(r)}" opacity=".78"/>`});
+  const step=Math.max(1,Math.ceil(n/7));
+  rows.forEach((r,i)=>{if(i%step===0||i===n-1&&n-1-(Math.floor((n-1)/step)*step)>=step/2)g+=`<text x="${xc(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute,#637085)">${r.m.slice(2,4)}.${r.m.slice(5,7)}</text>`});
+  const SER=[["s","공급","--c-s","#2f4bd8"],["d","수요","--c-d","#e89a10"],["v","거래량","--c-v","#2f8a5b"],["k","매수심리","--c-k","#9a5ce0"]];
+  SER.forEach(([k,,cv,fb])=>{const pts=rows.map((r,i)=>r[k]==null?null:`${xc(i).toFixed(1)},${yL(r[k]).toFixed(1)}`).filter(Boolean).join(" ");g+=`<polyline points="${pts}" fill="none" stroke="var(${cv},${fb})" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`});
+  g+=`<line id="trGuide" x1="0" x2="0" y1="${T}" y2="${T+ph}" stroke="var(--fg,#1a2130)" stroke-width="1" stroke-dasharray="3 3" opacity="0" />`;
+  $("trSvg").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:100%;touch-action:pan-y" role="img" aria-label="${esc(rg)} 지소지수 흐름 그래프">${g}<rect id="trHit" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/></svg>`;
+  $("trLeg").innerHTML=`<span><b style="display:inline-block;width:10px;height:10px;background:var(--up,#d92d20);opacity:.78;vertical-align:-1px"></b> 합계(평단가 상승 달)</span><span><b style="display:inline-block;width:10px;height:10px;background:var(--down,#1d5fd6);opacity:.78;vertical-align:-1px"></b> 합계(하락 달)</span><span><b style="display:inline-block;width:10px;height:10px;background:var(--eq,#8a94a6);opacity:.78;vertical-align:-1px"></b> 합계(보합)</span>`+SER.map(([,l,cv,fb])=>`<span><b style="display:inline-block;width:14px;height:3px;background:var(${cv},${fb});vertical-align:3px"></b> ${l}(1~5점)</span>`).join("");
+  const tip=i=>{const r=rows[i];if(!r)return"";const ch=(r.p!=null&&r.pp!=null&&r.pp)?((r.p/r.pp-1)*100):null;
+    return `<b>${r.m}</b> · 합계 <b>${r.t}</b>점 · 공급 ${r.s} · 수요 ${r.d} · 거래량 ${r.v} · 매수심리 ${r.k}`+(r.p?`<br><span class="msg">평단가 ${Math.round(r.p).toLocaleString()}만원${ch==null?"":` (전월 대비 ${ch>0?"+":""}${ch.toFixed(1)}%)`}</span>`:"")};
+  $("trTip").innerHTML=tip(n-1);
+  const svg=$("trSvg").querySelector("svg"),hit=$("trHit"),gd=$("trGuide");
+  const mv=ev=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;let i=Math.floor((x-L)/bw);i=Math.max(0,Math.min(n-1,i));gd.setAttribute("x1",xc(i));gd.setAttribute("x2",xc(i));gd.setAttribute("opacity",".5");$("trTip").innerHTML=tip(i)};
+  hit.addEventListener("pointermove",mv);hit.addEventListener("pointerdown",mv);hit.addEventListener("pointerleave",()=>{gd.setAttribute("opacity","0");$("trTip").innerHTML=tip(n-1)});
+}
 function render(){
   const q=$("q").value.trim();
   const dirs=BK.map(b=>{const on=$(b.id+"on").checked;return [b,on?dv(b.id+"min"):null,on?dv(b.id+"max"):null]});
