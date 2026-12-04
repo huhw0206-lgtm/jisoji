@@ -314,7 +314,9 @@ const T=[
 ];
 let NMCNT=null,NMLEN=-1;const nmCnt=k=>{if(NMCNT===null||NMLEN!==D.length){const seen=new Map();D.forEach(o=>{if(!seen.has(o.nm))seen.set(o.nm,new Set());seen.get(o.nm).add(o.rg)});NMCNT=new Map();seen.forEach((v,k2)=>NMCNT.set(k2,v.size));NMLEN=D.length}return NMCNT.get(k)||1};
 const nvQ=o=>{let n=String(o.nm||"").replace(/[\(（][^\)）]*[\)）]/g," ").replace(/\s*아파트\s*$/,"").replace(/\s+/g," ").trim()||String(o.nm||"");
-  if(nmCnt(o.nm)>1){const g=String(o.rg||"").split(" ").slice(-1)[0];n=g+" "+n}   // 같은 이름이 다른 지역에도 있으면 시·군·구 이름을 앞에 붙임
+  /* 이름만 검색하면 네이버가 비슷한 이름의 다른 지역(예: 중동금강마을주공→산본동 금강마을)이나 주소만 보여주는 경우가 있어, 항상 '시군구 + 동'을 앞에 붙여 지역을 고정한다 */
+  const rgp=String(o.rg||"").split(" ").slice(1).join(" "),dg=String(o.dg||"");
+  n=[rgp,(dg&&!n.startsWith(dg))?dg:"",n].filter(Boolean).join(" ");
   return n};
 const IS_MOB=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||"");
 /* 폰에서는 new.land.naver.com이 fin.land.naver.com/home 으로 넘어가 검색어가 사라지므로, 모바일은 네이버 통합검색(검색어가 유지됨)으로 연다. PC는 부동산 검색으로 바로 연다 */
