@@ -107,6 +107,13 @@ S=rep(S,'Q("#viewAna").hidden=flow||cmp||dan||biz;','Q("#viewAna").hidden=flow||
 S=rep(S,'Q("#viewBiz").hidden=!biz;','Q("#viewBiz").hidden=!biz;Q("#viewNews").hidden=!news;')
 S=rep(S,'flow||cmp||dan||biz?"false":"page");','flow||cmp||dan||biz||news?"false":"page");Q("#tabNews").setAttribute("aria-current",news?"page":"false");')
 S=S.rstrip()+"\n<script>\n"+_nj.replace("__NEWSDATA__",_nd)+"\n</script>\n"
+# ---- 모니터링 단지 탭 (내용은 단소지수 스크립트가 채움)
+S=rep(S,'<a href="#news" id="tabNews">뉴스</a></nav>','<a href="#news" id="tabNews">뉴스</a><a href="#watch" id="tabWatch">모니터링 단지</a></nav>')
+S=rep(S,"</main>",'<section id="viewWatch" hidden><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:10px"><h1 style="font-size:20px;margin:0">모니터링 단지 <span id="watchCnt" style="font-size:14px;color:var(--mute);font-weight:400"></span></h1><button type="button" id="watchClr" style="margin-left:auto">모두 비우기</button></div><div id="watchBody"></div><p style="color:var(--mute);font-size:12px;margin:10px 0 0">· 단소지수 탭에서 단지 왼쪽 ☆를 누르면 담기고, 여기서 ★를 누르면 빠집니다. 이 브라우저에만 저장됩니다(폰·PC 따로). 수치는 매번 최신 데이터로 다시 불러옵니다.</p></section>\n</main>')
+S=rep(S,'news=location.hash==="#news";','news=location.hash==="#news",watch=location.hash==="#watch";')
+S=rep(S,'Q("#viewAna").hidden=flow||cmp||dan||biz||news;','Q("#viewAna").hidden=flow||cmp||dan||biz||news||watch;')
+S=rep(S,'Q("#viewNews").hidden=!news;','Q("#viewNews").hidden=!news;Q("#viewWatch").hidden=!watch;if(watch&&window.__watchShow)window.__watchShow();')
+S=rep(S,'flow||cmp||dan||biz||news?"false":"page");','flow||cmp||dan||biz||news||watch?"false":"page");Q("#tabWatch").setAttribute("aria-current",watch?"page":"false");')
 assert S.rstrip().endswith("</script>")
 S=S.rstrip()+"\n"+js
 os.makedirs(J("build"),exist_ok=True)
