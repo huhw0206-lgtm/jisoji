@@ -5,6 +5,10 @@ on:
     - cron: "0 19 * * *"
   workflow_dispatch:
     inputs:
+      only_biz:
+        description: "경기지표만 다시 받고 사이트 갱신 (1)"
+        required: false
+        default: ""
       force_master:
         description: "단지 목록·기본정보도 다시 받기 (1 또는 비워두기)"
         required: false
@@ -39,7 +43,7 @@ jobs:
           python-version: "3.12"
       - run: pip install pandas numpy
       - name: 데이터 수집
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && github.event.inputs.only_biz != '1'
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           FORCE_BASS: ${{ github.event.inputs.force_master }}
