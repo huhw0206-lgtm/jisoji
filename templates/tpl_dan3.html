@@ -686,10 +686,10 @@ window.__watchShow=watchShow;
   const lsGet=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
   const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
   const uget=n=>+lsGet("dan_cloud_u_"+n)||0,uset=(n,t)=>lsSet("dan_cloud_u_"+n,String(t));
+  const DOC=window["document"];   /* merge가 document.querySelector*를 단소지수 영역 안으로 한정시키므로, 바깥(모니터링 탭)까지 칠하려면 이렇게 우회 */
   function paint(msg){const html=user?`<span style="font-size:12.5px">☁ 동기화 중 · ${esc(user.email||"")}${msg?" · "+esc(msg):""}</span> <button type="button" data-cloudout="1">로그아웃</button>`
       :`<button type="button" data-cloudin="1">☁ 구글 로그인으로 폰·PC 동기화</button><span style="font-size:12px;color:var(--mute)">${esc(msg||"로그인하면 별표·코멘트·저장 조건·제외 지역이 기기끼리 같아집니다")}</span>`;
-    document.querySelectorAll("[data-cloud]").forEach(b=>{b.innerHTML=html})}
-  document.addEventListener("click",e=>{if(e.target.closest("[data-cloudin]"))login();else if(e.target.closest("[data-cloudout]"))logout()});
+    DOC.querySelectorAll("[data-cloud]").forEach(b=>{b.innerHTML=html;const i=b.querySelector("[data-cloudin]"),u=b.querySelector("[data-cloudout]");if(i)i.onclick=login;if(u)u.onclick=logout})}
   async function load(){if(FB)return FB;
     const B="https://www.gstatic.com/firebasejs/"+FBV+"/";
     const [app,auth,fs]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
@@ -723,7 +723,9 @@ window.__watchShow=watchShow;
       await pushAll(Object.keys(KEYS).filter(n=>uget(n)>((rem&&rem.u&&+rem.u[n])||0)));   // 이 기기가 더 최근인 항목만 올림
       if(unsub)unsub();unsub=onSnapshot(docRef,s2=>{if(s2.exists()&&!s2.metadata.hasPendingWrites)applyRemote(s2.data())});
       paint("")}catch(e){paint("불러오기 실패: "+(e&&e.code||e&&e.message||"")+" (Firestore 규칙에 jisoji 추가 필요)")}}
-  async function login(){try{paint("로그인 창 여는 중…");await load();const {GoogleAuthProvider,signInWithPopup}=FB.auth;await signInWithPopup(FB.au,new GoogleAuthProvider())}catch(e){paint("로그인 실패: "+(e&&e.code||""))}}
+  async function login(){try{paint("로그인 창 여는 중…");if(!FB)await load();const {GoogleAuthProvider,signInWithPopup,signInWithRedirect}=FB.auth,pr=new GoogleAuthProvider();
+      try{await signInWithPopup(FB.au,pr)}catch(e){if(e&&(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment")){await signInWithRedirect(FB.au,pr)}else throw e}}
+    catch(e){const c=e&&e.code||"";paint("로그인 실패: "+(c==="auth/unauthorized-domain"?"승인된 도메인에 huhw0206-lgtm.github.io 추가 필요":c==="auth/popup-closed-by-user"?"창이 닫힘":c||String(e&&e.message||e)))}}
   async function logout(){try{if(unsub){unsub();unsub=null}await FB.auth.signOut(FB.au)}catch(_){}user=null;docRef=null;paint("")}
   paint("");
   if(lsGet("dan_cloud_on")==="1"||true){load().then(()=>{FB.auth.onAuthStateChanged(FB.au,u=>{if(u){lsSet("dan_cloud_on","1");start(u)}else{user=null;paint("")}})}).catch(()=>paint("동기화 모듈을 불러오지 못했습니다(네트워크)"))}
