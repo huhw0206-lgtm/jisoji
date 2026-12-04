@@ -147,6 +147,24 @@ def build(folder, region):
         if len(sc)>1 and sc[0][0]-sc[1][0]<0.05 and sc[0][0]<0.95: continue
         if sc[0][2]: mp[c.aptSeq]=sc[0][1]
         else: missing_bass[c.aptSeq]=sc[0][1]
+    # K-apt에는 한 단지(예: e편한세상 오션테라스 1,038세대)로 등록됐지만 실거래에는 1·2·3·4단지(차)가 따로 신고된 경우: 단지(차)별로 행을 나눔
+    _sfx=lambda nm:(lambda m_:(m_.group(1)+m_.group(2)) if m_ else None)(re.search(r"(\d+)\s*(단지|차)\s*$",str(nm).strip()))
+    _nmap=dict(zip(cx.aptSeq,cx.nm)); _grp={}
+    for sq_,kc_ in mp.items(): _grp.setdefault(kc_,[]).append(sq_)
+    _newb=[]; _drop=set()
+    for kc_,sqs_ in _grp.items():
+        if len(sqs_)<2: continue
+        sf_={sq_:_sfx(_nmap.get(sq_,"")) for sq_ in sqs_}
+        if any(v_ is None for v_ in sf_.values()) or len(set(sf_.values()))<2: continue
+        bo_=b[b.kaptCode==kc_]
+        if not len(bo_) or _sfx(bo_.iloc[0].kaptName): continue          # K-apt 이름에 이미 단지·차가 붙어 있으면 건드리지 않음
+        for sub_ in sorted(set(sf_.values())):
+            r2_=bo_.iloc[0].copy(); r2_["kaptCode"]=kc_+"#"+sub_; r2_["kaptName"]=str(r2_["kaptName"]).strip()+" "+sub_; _newb.append(r2_)
+        for sq_,v_ in sf_.items(): mp[sq_]=kc_+"#"+v_
+        _drop.add(kc_)
+    if _newb:
+        b=pd.concat([b[~b.kaptCode.isin(_drop)],pd.DataFrame(_newb)],ignore_index=True)
+        print("단지(차) 분리:",len(_drop),"곳 →",len(_newb),"행",file=sys.stderr)
     t["kc"]=t.aptSeq.map(mp)
     tcan["kc"]=tcan.aptSeq.map(mp)
     rr["mr"]=rr.monthlyRent.str.replace(",","").astype(float); rr["dep"]=rr.deposit.str.replace(",","").astype(float)
@@ -183,7 +201,7 @@ def build(folder, region):
         u=x.kaptUsedate; ym=f"{u[:4]}-{u[4:6]}"; age=(CY*12+CM-(int(u[:4])*12+int(u[4:6])))//12
         hh=[int(float(x[k] or 0)) for k in ["kaptMparea60","kaptMparea85","kaptMparea135","kaptMparea136"]]
         g=t[t.kc==x.kaptCode]; gr=rr[rr.kc==x.kaptCode]
-        kt=KA.get(x.kaptCode)
+        kt=KA.get(str(x.kaptCode).split("#")[0])
         def _tk(a_):
             if not kt: return None
             k_=min(kt,key=lambda z:abs(z[0]-a_))
