@@ -29,7 +29,7 @@ def build(folder, region):
     t=t[t.cdealType.fillna("")!="O"].drop_duplicates()
     t["amt"]=t.dealAmount.str.replace(",","").astype(float); t["ar"]=t.excluUseAr.astype(float)
     t["ym"]=t.dealYear+t.dealMonth.str.zfill(2)
-    # 이상 거래 표시(ol): 같은 단지·같은 평형의 앞뒤 3개월 거래(자기 포함 3건 이상) 중앙값에서 25% 넘게 벗어난 거래. 시세·평당가·실거래가율·차트 계산에서만 제외(거래량에는 포함).
+    # 이상 거래 표시(ol): 같은 단지·같은 평형의 앞뒤 3개월 거래(자기 포함 3건 이상) 중앙값에서 가격대별 기준(1억 미만 40%·5억 미만 28%·5억 이상 25%) 넘게 벗어난 거래. 시세·평당가·실거래가율·차트 계산에서만 제외(거래량에는 포함).
     t["ol"]=False
     try:
         _mi=(t.dealYear.astype(int)*12+t.dealMonth.astype(int)).values; _am=t.amt.values; _ol=np.zeros(len(t),bool)
@@ -38,7 +38,9 @@ def build(folder, region):
             _m=_mi[_ix]; _a=_am[_ix]
             for _j in range(len(_ix)):
                 _o=(np.abs(_m-_m[_j])<=3)
-                if _o.sum()>=3 and abs(_a[_j]/np.median(_a[_o])-1)>0.25: _ol[_ix[_j]]=True
+                if _o.sum()>=3:
+                    _md=np.median(_a[_o]); _th=0.40 if _md<10000 else 0.28 if _md<50000 else 0.25     # 가격대별 정상 변동폭이 달라 기준을 나눔(1억 미만은 원래 흔들림이 큼)
+                    if abs(_a[_j]/_md-1)>_th: _ol[_ix[_j]]=True
         t["ol"]=_ol
     except Exception as _e: print("이상거래 표시 건너뜀:",_e)
     tcan["ar"]=tcan.excluUseAr.astype(float); tcan["ym"]=tcan.dealYear+tcan.dealMonth.str.zfill(2)
