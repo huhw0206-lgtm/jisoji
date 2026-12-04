@@ -747,7 +747,7 @@ window.__watchShow=()=>{watchShow();watchChart()};
 (function(){
   const CFG={apiKey:"AIzaSyDSreDlru9imWKDWK_bIUHEVnm0Pb1smYc",authDomain:"my-schedule-36b06.firebaseapp.com",projectId:"my-schedule-36b06",storageBucket:"my-schedule-36b06.firebasestorage.app",messagingSenderId:"336041584079",appId:"1:336041584079:web:8d7d46294e393269f3deba"};
   const FBV="10.12.2",KEYS={watch:"dan_watch_v1",saved:"dan_saved_v1",excl:"dan_excl_v1",theme:"jisoji_theme_v1"};
-  let FB=null,user=null,docRef=null,unsub=null,applying=false,pushT=null;
+  let LASTOK=0,FB=null,user=null,docRef=null,unsub=null,applying=false,pushT=null;
 
   const lsGet=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
   const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
@@ -755,7 +755,7 @@ window.__watchShow=()=>{watchShow();watchChart()};
   const DOC=window["document"];   /* merge가 document.querySelector*를 단소지수 영역 안으로 한정시키므로, 바깥(모니터링 탭)까지 칠하려면 이렇게 우회 */
   let DR={e:"",p:"",busy:false};   // 입력 중인 이메일·비밀번호(다시 그려도 안 지워지게)
   const iS='style="min-width:150px;flex:1 1 160px;max-width:260px"';
-  function paint(msg){const html=user?`<span style="font-size:12.5px">☁ 동기화 중 · ${esc(user.email||"")}${msg?" · "+esc(msg):""}</span> <button type="button" data-cloudout="1">로그아웃</button>`
+  function paint(msg){const html=user?`<span style="font-size:12.5px">${LASTOK?"<b style=\"color:#1f9d55\">●</b> 동기화됨 · "+new Date(LASTOK).toTimeString().slice(0,5):"☁ 연결 중…"} · ${esc(user.email||"")}${msg?" · "+esc(msg):""}</span> <button type="button" data-cloudout="1">로그아웃</button>`
       :`<span style="font-size:12.5px;flex:1 1 100%">☁ 내 일정 앱과 같은 이메일·비밀번호로 로그인하면 폰·PC가 동기화됩니다</span><input type="email" data-cin="e" autocomplete="username" placeholder="이메일" value="${esc(DR.e)}" ${iS}><input type="password" data-cin="p" autocomplete="current-password" placeholder="비밀번호" value="${esc(DR.p)}" ${iS}><button type="button" data-cloudin="1">로그인</button><button type="button" data-cloudup="1" title="처음 쓰는 이메일이면 가입">가입</button><button type="button" data-cloudrs="1" title="입력한 이메일로 비밀번호 재설정 메일 보내기" style="font-size:12px">비밀번호 찾기</button><span style="font-size:12px;color:var(--mute);flex:1 1 100%">${esc(msg||"")}</span>`;
     DOC.querySelectorAll("[data-cloud]").forEach(b=>{b.innerHTML=html;
       b.querySelectorAll("[data-cin]").forEach(i=>{i.oninput=()=>{DR[i.dataset.cin]=i.value};i.onkeydown=e=>{if(e.key==="Enter")login()}});
@@ -763,7 +763,7 @@ window.__watchShow=()=>{watchShow();watchChart()};
   async function load(){if(FB)return FB;
     const B="https://www.gstatic.com/firebasejs/"+FBV+"/";
     const [app,auth,fs]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
-    const a=app.initializeApp(CFG,"jisoji");FB={app:a,auth:auth,fs:fs,au:auth.getAuth(a),db:fs.getFirestore(a)};return FB}
+    const a=app.initializeApp(CFG,"jisoji");let db_;try{db_=fs.initializeFirestore(a,{experimentalAutoDetectLongPolling:true})}catch(_){db_=fs.getFirestore(a)}FB={app:a,auth:auth,fs:fs,au:auth.getAuth(a),db:db_};return FB}
   function applyRemote(d){applying=true;try{
     const rd=(d&&d.d)||{},ru=(d&&d.u)||{};let ch={};
     for(const n of Object.keys(KEYS)){if(rd[n]==null)continue;
@@ -782,18 +782,18 @@ window.__watchShow=()=>{watchShow();watchChart()};
     return rem}
   async function pushAll(names){if(!user||!docRef||applying)return;const {setDoc}=FB.fs;
     const d={},u={};for(const n of names){const v=lsGet(KEYS[n]);if(v==null)continue;d[n]=v;u[n]=uget(n)||Date.now()}
-    try{await setDoc(docRef,{d,u,t:Date.now()},{merge:true});paint("")}catch(e){paint("저장 실패: 규칙·네트워크 확인")}}
+    try{await setDoc(docRef,{d,u,t:Date.now()},{merge:true});LASTOK=Date.now();paint("")}catch(e){paint("저장 실패: "+(e&&e.code||"규칙·네트워크 확인"))}}
   const pend=new Set();
   window.__cloudPush=n=>{if(applying||!KEYS[n])return;uset(n,Date.now());if(!user)return;pend.add(n);clearTimeout(pushT);pushT=setTimeout(()=>{const a=[...pend];pend.clear();pushAll(a)},600)};
-  async function start(u){user=u;paint("연결 중…");const {doc,getDoc,onSnapshot}=FB.fs;docRef=doc(FB.db,"jisoji",u.uid);
+  async function start(u){user=u;LASTOK=0;paint("");setTimeout(()=>{if(user&&!LASTOK)paint("연결이 오래 걸립니다. 네트워크 또는 Firestore 규칙(jisoji) 확인")},10000);const {doc,getDoc,onSnapshot}=FB.fs;docRef=doc(FB.db,"jisoji",u.uid);
     try{let snap=await getDoc(docRef);let rem=snap.exists()?snap.data():null;
       if(rem){const had=lsGet(KEYS.watch);const w=rem&&rem.d&&rem.d.watch;if(had&&w!=null&&had!==w){try{const r=JSON.parse(w),l=JSON.parse(had),m=new Map();r.forEach(x=>m.set(x.k,x));l.forEach(x=>{const y=m.get(x.k);if(!y)m.set(x.k,x);else if(!y.c&&x.c)y.c=x.c});
           if(!lsGet("dan_cloud_joined")){lsSet(KEYS.watch,JSON.stringify([...m.values()]));uset("watch",Date.now())}}catch(_){}}
         applyRemote(rem)}
       lsSet("dan_cloud_joined","1");
       await pushAll(Object.keys(KEYS).filter(n=>uget(n)>((rem&&rem.u&&+rem.u[n])||0)));   // 이 기기가 더 최근인 항목만 올림
-      if(unsub)unsub();unsub=onSnapshot(docRef,s2=>{if(s2.exists()&&!s2.metadata.hasPendingWrites)applyRemote(s2.data())});
-      paint("")}catch(e){paint("불러오기 실패: "+(e&&e.code||e&&e.message||"")+" (Firestore 규칙에 jisoji 추가 필요)")}}
+      if(unsub)unsub();unsub=onSnapshot(docRef,s2=>{if(s2.exists()&&!s2.metadata.hasPendingWrites){applyRemote(s2.data());LASTOK=Date.now();paint("")}});
+      LASTOK=Date.now();paint("")}catch(e){paint("불러오기 실패: "+(e&&e.code||e&&e.message||"")+" (Firestore 규칙에 jisoji 추가 필요)")}}
   const errMsg=e=>{const c=e&&e.code||"";return c==="auth/invalid-credential"||c==="auth/wrong-password"||c==="auth/user-not-found"?"이메일 또는 비밀번호가 맞지 않습니다 (처음이면 '가입')":c==="auth/invalid-email"?"이메일 형식을 확인하세요":c==="auth/email-already-in-use"?"이미 가입된 이메일입니다. '로그인'을 누르세요":c==="auth/weak-password"?"비밀번호는 6자 이상":c==="auth/too-many-requests"?"시도가 너무 많습니다. 잠시 뒤 다시":c==="auth/network-request-failed"?"네트워크 오류":c==="auth/operation-not-allowed"?"콘솔에서 이메일/비밀번호 로그인을 켜야 합니다":(c||String(e&&e.message||e))};
   async function login(){if(!DR.e||!DR.p){paint("이메일과 비밀번호를 입력하세요");return}
     try{paint("로그인 중…");if(!FB)await load();await FB.auth.signInWithEmailAndPassword(FB.au,DR.e.trim(),DR.p);DR.p=""}catch(e){paint("로그인 실패: "+errMsg(e))}}
