@@ -646,20 +646,37 @@ $("t").tBodies[0].addEventListener("click",e=>{
 $("rgBtn").onclick=e=>{e.stopPropagation();const o=$("rgPop").hidden;$("rgPop").hidden=!o;$("rgBtn").setAttribute("aria-expanded",String(o))};
 document.addEventListener("click",e=>{if(!e.composedPath().includes($("rgWrap"))){$("rgPop").hidden=true;$("rgBtn").setAttribute("aria-expanded","false")}});
 /* ---- 모니터링 단지 탭: 별표한 단지를 최신 데이터로 다시 찾아 보여줌 ---- */
+/* 필터 지표: 21~22년 고점 대비·하락장 낙폭·12개월 상승률 (hist 월별 평균의 3개월 평균 기준, 평형 단위 비교라 평당가 환산 불필요) */
+function wMetr(x){try{
+  const h=(HC[x.rg]||{})[x.k];if(!h||!h.p)return null;
+  const m0=mIdx(h.m0),M=new Map();h.p.forEach((v,i)=>{if(v!=null)M.set(m0+i,v)});
+  const ks=[...M.keys()].sort((a,b)=>a-b);if(ks.length<6)return null;
+  const S=new Map();ks.forEach(k=>{let s=0,c=0;for(let d=0;d<3;d++){const v=M.get(k-d);if(v!=null){s+=v;c++}}if(c>=2)S.set(k,s/c)});
+  const sk=[...S.keys()].sort((a,b)=>a-b);if(sk.length<4)return null;
+  const last=sk[sk.length-1],cur=S.get(last);
+  const lim=mIdx("202212");let pk=null,pkI=null;sk.forEach(k=>{if(k<=lim&&(pk==null||S.get(k)>pk)){pk=S.get(k);pkI=k}});
+  let dd=null,ddI=null,run=null;sk.forEach(k=>{const v=S.get(k);if(run==null||v>run)run=v;const d=v/run-1;if(dd==null||d<dd){dd=d;ddI=k}});
+  let prev=null;for(const o of [12,11,13,10,14,9,15]){if(S.has(last-o)){prev=S.get(last-o);break}}
+  return {peak:pk==null?null:(cur/pk-1)*100,pkI,dd:dd*100,ddI,yoy:prev==null?null:(cur/prev-1)*100,last}}catch(_){return null}}
+const fp=v=>v==null?"-":(v>0?"+":"")+Math.round(v)+"%",ymS=i=>i==null?"":idxM(i).slice(2);
 function watchShow(){
   const box=document.getElementById("watchBody");if(!box)return;
+  try{const need=[...new Set(WL.map(x=>x.rg))].filter(r=>HC[r]===undefined);
+    if(need.length&&!watchShow._ld){watchShow._ld=1;Promise.all(need.map(hLoad)).then(()=>{watchShow._ld=0;watchShow()})}}catch(_){}
   const map=new Map(D.map(o=>[wKey(o),o]));
   const cnt=document.getElementById("watchCnt");if(cnt)cnt.textContent=WL.length?`${WL.length}곳`:"";
   if(!WL.length){box.innerHTML='<div style="padding:28px 8px;color:var(--mute);text-align:center">아직 담은 단지가 없습니다.<br>단소지수 탭에서 단지 왼쪽 ☆를 누르면 여기에 모입니다.</div>';return}
   const th='padding:6px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-weight:600;color:var(--mute);font-size:12px',td='padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)';
   const sm=t=>`<small style="display:block;color:var(--mute);font-size:11px">${t}</small>`;
   const rows=WL.map(x=>{const o=map.get(x.k);
-    if(!o)return `<tr><td style="${td}"></td><td style="${td};text-align:center"><button type="button" data-wd="${esc(x.k)}" title="빼기" style="border:0;background:none;cursor:pointer;font-size:20px;color:#f5a300">★</button></td><td style="${td};text-align:left" colspan="9">${esc(x.nm)}${sm(esc(x.rg)+" "+esc(x.dg)+" · "+x.py+"평")}<span style="color:var(--mute);font-size:12px">현재 데이터에 없음 (평형 변동·삭제 가능)</span></td><td style="${td};text-align:left;white-space:normal"><textarea data-wc="${esc(x.k)}" rows="2" placeholder="코멘트" style="width:100%;min-width:170px;box-sizing:border-box;font:inherit;font-size:13px;resize:vertical">${esc(x.c||"")}</textarea></td></tr>`;
+    if(!o)return `<tr><td style="${td}"></td><td style="${td};text-align:center"><button type="button" data-wd="${esc(x.k)}" title="빼기" style="border:0;background:none;cursor:pointer;font-size:20px;color:#f5a300">★</button></td><td style="${td};text-align:left" colspan="12">${esc(x.nm)}${sm(esc(x.rg)+" "+esc(x.dg)+" · "+x.py+"평")}<span style="color:var(--mute);font-size:12px">현재 데이터에 없음 (평형 변동·삭제 가능)</span></td><td style="${td};text-align:left;white-space:normal"><textarea data-wc="${esc(x.k)}" rows="2" placeholder="코멘트" style="width:100%;min-width:170px;box-sizing:border-box;font:inherit;font-size:13px;resize:vertical">${esc(x.c||"")}</textarea></td></tr>`;
     const sl=WC.sel.includes(x.k);
     return `<tr><td style="${td};text-align:center"><button type="button" data-wsel="${esc(x.k)}" aria-pressed="${sl}" title="${sl?"비교 차트에서 빼기":"비교 차트에 넣기"}" style="white-space:nowrap;cursor:pointer;${sl?"background:var(--accent,#1f4fd8);color:var(--on-accent,#fff);border-color:var(--accent,#1f4fd8)":""}">${sl?"✓ 선택":"＋ 비교"}</button></td><td style="${td};text-align:center"><button type="button" data-wd="${esc(x.k)}" title="모니터링에서 빼기" style="border:0;background:none;cursor:pointer;font-size:20px;color:#f5a300">★</button></td>
     <td style="${td};text-align:left;white-space:normal;min-width:130px"><b>${esc(o.nm)}</b>${sm(esc(o.rg)+" "+esc(o.dg))}</td>
     <td style="${td}">${o.py}평${sm(o.hh+"세대")}</td>
     <td style="${td}"><b>${o.ppp==null?"-":o.ppp.toLocaleString()}</b>${sm(o.pr==null?"":"평당가율 "+o.pr+"%")}</td>
+    ${(()=>{const q=wMetr(x);if(!q)return `<td style="${td}" colspan="3"><span style="color:var(--mute);font-size:12px">${(HC[x.rg]===undefined)?"불러오는 중…":"가격 이력 부족"}</span></td>`;
+      return `<td style="${td}"><b>${fp(q.peak)}</b>${sm("고점 "+ymS(q.pkI))}</td><td style="${td}"><b>${fp(q.dd)}</b>${sm("바닥 "+ymS(q.ddI))}</td><td style="${td}"><b>${fp(q.yoy)}</b></td>`})()}
     <td style="${td}">${esc(o.ym)}${sm(o.age+"년차")}</td>
     <td style="${td}"><span class="chip g${o.sum<=9?1:o.sum<=13?2:o.sum<=17?3:o.sum<=21?4:5}" style="font-weight:800">${o.sum}</span>${sm(o.s.join("·"))}</td>
     <td style="${td}"><b>${won(o.gap)}</b></td>
@@ -668,7 +685,7 @@ function watchShow(){
     <td style="${td}">${o.v6}건${sm("거래율 "+o.tr+"%")}</td>
     <td style="${td};text-align:left;white-space:normal"><textarea data-wc="${esc(x.k)}" rows="2" placeholder="코멘트" style="width:100%;min-width:170px;box-sizing:border-box;font:inherit;font-size:13px;resize:vertical">${esc(x.c||"")}</textarea></td>
     <td style="${td}"><a href="${nvUrl(o)}" data-nv2="${esc(o.nm)}" target="_blank" rel="noopener" style="text-decoration:none"><span style="display:inline-block;width:22px;height:22px;line-height:22px;border-radius:4px;background:#03c75a;color:#fff;font-weight:900;font-size:14px;text-align:center">N</span></a></td></tr>`}).join("");
-  box.innerHTML=`<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:13px"><thead><tr><th style="${th};text-align:center">비교</th><th style="${th};text-align:center">★</th><th style="${th};text-align:left">단지 (지역)</th><th style="${th}">평형</th><th style="${th}">평당가</th><th style="${th}">입주</th><th style="${th}">단소지수</th><th style="${th}">매전갭</th><th style="${th}">투자금</th><th style="${th}">매매·전세</th><th style="${th}">6개월 거래</th><th style="${th};text-align:left">코멘트</th><th style="${th}">네이버</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  box.innerHTML=`<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:13px"><thead><tr><th style="${th};text-align:center">비교</th><th style="${th};text-align:center">★</th><th style="${th};text-align:left">단지 (지역)</th><th style="${th}">평형</th><th style="${th}">평당가</th><th style="${th}" title="최근 3개월 평균 ÷ 21~22년 최고 3개월 평균 − 1">21~22 고점 대비</th><th style="${th}" title="고점 이후 최대 하락폭(3개월 평균 기준)">하락장 낙폭</th><th style="${th}" title="최근 3개월 평균 ÷ 12개월 전 3개월 평균 − 1">12개월 상승</th><th style="${th}">입주</th><th style="${th}">단소지수</th><th style="${th}">매전갭</th><th style="${th}">투자금</th><th style="${th}">매매·전세</th><th style="${th}">6개월 거래</th><th style="${th};text-align:left">코멘트</th><th style="${th}">네이버</th></tr></thead><tbody>${rows}</tbody></table></div><div style="font-size:11.5px;color:var(--mute);margin-top:6px">· 고점 대비·낙폭·12개월 상승은 같은 평형 매매 거래의 월별 평균(3개월 평균)으로 계산합니다. 거래가 적은 단지는 값이 튈 수 있고, 2021년 이전 자료는 없습니다. 판단 근거가 아니라 "지금 가격이 위험한 자리인가"를 거르는 참고용입니다.</div>`;
 }
 
 /* ---- 모니터링 단지 비교 차트: 담은 단지들의 매매·전세 월별 평균 (hist/<지역>.json, 매매 6년·전세는 받은 만큼) ---- */
