@@ -52,7 +52,7 @@
     <div>· 판정은 한 달 값이 아니라 흐름으로 보세요. 3개월 이상 같은 방향이 이어질 때 의미 있는 신호로 봅니다.</div>
     <div>· 내수경기(동행지수 순환변동치)는 100 위면 추세보다 좋은 상태, 아래면 나쁜 상태이며 매월 말 산업활동동향에서 전월 수치가 나옵니다. 최근 몇 달 값은 이후 수정될 수 있습니다.</div>
     <div>· 기준금리는 전월보다 오르면 인상(빨강), 내리면 인하(파랑), 같으면 보합(회색)입니다. 유동성은 Lf 전년동월대비 증가율이 전월보다 커지면 증가, 작아지면 감소입니다.</div>
-    <div>· 출처: 통계청(KOSIS) 경기종합지수·서비스업동향·소매판매·경제활동인구조사, 한국은행(ECOS) 기준금리·Lf·소비자심리지수·연체율. 매일 자동으로 확인해 갱신합니다.</div>
+    <div>· 출처: 통계청(KOSIS) 경기종합지수·서비스업동향(음식점업), 한국은행(ECOS) 기준금리·Lf. 매일 자동으로 확인해 갱신합니다.</div>
   </div>
 </div>
 <script>
@@ -66,11 +66,7 @@ const defs=[
  {k:"coin",name:"내수경기(동행지수)",ref:100,fmt:v=>v.toFixed(1),dec:1,unit:"",mode:"diff",lab:["상향","보합","하향"]},
  {k:"rate",name:"기준금리",fmt:v=>(+v.toFixed(2))+"%",dec:2,unit:"%p",mode:"diff",step:true,flip:true,lab:["인상","보합","인하"]},
  {k:"lf",name:"유동성(Lf, 전년동월대비)",ref:0,fmt:v=>(v>0?"+":"")+(+v.toFixed(2))+"%",dec:2,unit:"%p",mode:"diff",lab:["증가","보합","감소"]},
- {k:"csi",name:"소비자심리지수",ref:100,fmt:v=>v.toFixed(1),dec:1,unit:"",mode:"diff",lab:["개선","보합","악화"]},
- {k:"food",name:"음식점업 생산지수(자영업 매출)",ref:100,fmt:v=>v.toFixed(1),dec:1,unit:"",mode:"diff",lab:["상승","보합","하락"]},
- {k:"retail",name:"소매판매액지수",ref:100,fmt:v=>v.toFixed(1),dec:1,unit:"",mode:"diff",lab:["상승","보합","하락"]},
- {k:"selfemp",name:"고용원 없는 자영업자 수(천명)",fmt:v=>Math.round(v).toLocaleString(),dec:0,unit:"천명",mode:"diff",flip:false,lab:["증가","보합","감소"]},
- {k:"delinq",name:"개인사업자 대출 연체율",fmt:v=>(+v.toFixed(2))+"%",dec:2,unit:"%p",mode:"diff",flip:true,lab:["상승","보합","하락"]}
+ {k:"food",name:"음식점업 생산지수(자영업 매출)",ref:100,fmt:v=>v.toFixed(1),dec:1,unit:"",mode:"diff",lab:["상승","보합","하락"]}
 ];
 function judge(d,ms){          // 월별 판정 배열 (0 오름/1 같음/2 내림, 금리는 직전 방향 유지)
   const out={};let last=null;
