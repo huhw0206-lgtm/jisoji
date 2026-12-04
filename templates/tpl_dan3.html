@@ -472,7 +472,7 @@ const trFmt=v=>v==null?"-":Number(Math.round(v)).toLocaleString("ko-KR");
 const trSg=v=>v>0?"+"+trFmt(v):v<0?"−"+trFmt(-v):"0";
 const trPct=(a,b)=>(a&&b!=null)?((b/a-1)*100>0?"+":(b/a-1)*100<0?"−":"")+Math.abs((b/a-1)*100).toFixed(1)+"%":"";
 const trCls=d=>d>0?"var(--up,#d92d20)":d<0?"var(--down,#1d5fd6)":"var(--eq,#8a94a6)";
-function openTrend(rg){trRg=rg;trSelA=trSelB=null;$("trPop").style.display="flex";drawTrend();setTimeout(()=>{try{$("trClose").focus()}catch(_){}},0)}
+function openTrend(rg){if(typeof pickRegion==="function"&&ALL.r&&ALL.r[rg]){location.hash="#flow";setTimeout(()=>{try{pickRegion(rg);window.scrollTo(0,0)}catch(_){}},80);return}trRg=rg;trSelA=trSelB=null;$("trPop").style.display="flex";drawTrend();setTimeout(()=>{try{$("trClose").focus()}catch(_){}},0)}
 function closeTrend(){$("trPop").style.display="none";trRg=null;trSelA=trSelB=null}
 $("trClose").onclick=closeTrend;
 $("trPop").addEventListener("click",e=>{if(e.target===$("trPop"))closeTrend()});
