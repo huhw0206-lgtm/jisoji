@@ -708,7 +708,7 @@ async function watchChart(){
   /* 단지별 월 인덱스 → {p,j}(만원/공급평) */
   const S=SL.map((x,n)=>{const h=(HC[x.rg]||{})[x.k];if(!h)return {x,n,none:true};
     const m0=mIdx(h.m0),py=x.py||1,P=new Map(),J=new Map();
-    h.p.forEach((v,i)=>{if(v!=null)P.set(m0+i,v/py)});h.j.forEach((v,i)=>{if(v!=null)J.set(m0+i,v/py)});
+    h.p.forEach((v,i)=>{if(v!=null)P.set(m0+i,v)});h.j.forEach((v,i)=>{if(v!=null)J.set(m0+i,v)});
     return {x,n,P,J,color:PAL[n%PAL.length]}});
   const ok=S.filter(z=>!z.none);
   const sm=(M)=>{if(WC.avg<=1)return M;const o=new Map(),ks=[...M.keys()].sort((a,b)=>a-b);
@@ -717,7 +717,7 @@ async function watchChart(){
   let all=[];ok.forEach(z=>{[z.P,z.J].forEach(M=>M.forEach((v,k)=>all.push(k)))});
   const hdr=`<div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:14px 0 6px"><b style="font-size:15px">비교 차트 <span style="font-weight:400;font-size:12.5px;color:var(--mute)">${SL.length}곳 선택</span></b> <button type="button" data-wc-clr="1" style="font-size:12px">선택 해제</button>
    <span data-grp="mode">${[["both","매매+전세"],["p","매매"],["j","전세"],["g","매전갭"]].map(([k,l])=>`<button type="button" data-wc-mode="${k}" aria-pressed="${WC.mode===k}" style="${WC.mode===k?"font-weight:800;border-color:var(--accent,#1f4fd8)":""}">${l}</button>`).join(" ")}</span>
-   <span>${[["raw","평당가(만원)"],["idx","시작=100"]].map(([k,l])=>`<button type="button" data-wc-norm="${k}" aria-pressed="${WC.norm===k}" style="${WC.norm===k?"font-weight:800;border-color:var(--accent,#1f4fd8)":""}">${l}</button>`).join(" ")}</span>
+   <span>${[["raw","가격"],["idx","시작=100"]].map(([k,l])=>`<button type="button" data-wc-norm="${k}" aria-pressed="${WC.norm===k}" style="${WC.norm===k?"font-weight:800;border-color:var(--accent,#1f4fd8)":""}">${l}</button>`).join(" ")}</span>
    <span>${[[12,"1년"],[24,"2년"],[36,"3년"],[60,"5년"],[0,"전체"]].map(([k,l])=>`<button type="button" data-wc-win="${k}" aria-pressed="${WC.win===k}" style="${WC.win===k?"font-weight:800;border-color:var(--accent,#1f4fd8)":""}">${l}</button>`).join(" ")}</span>
    <span style="font-size:12px;color:var(--mute)">${all.length?"자료 "+idxM(Math.min(...all)).slice(2)+" ~ "+idxM(Math.max(...all)).slice(2):""}</span> <label style="font-size:12.5px"><input type="checkbox" data-wc-avg="1" ${WC.avg>1?"checked":""}> 3개월 평균</label></div>`;
   const leg=`<div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0 6px;font-size:12.5px">${S.map(z=>z.none?`<span style="color:var(--mute)">${esc(z.x.nm)} (자료 없음)</span>`:`<button type="button" data-wc-tg="${esc(z.x.k)}" title="차트에서 빼기" style="border:0;background:none;cursor:pointer;padding:0;font:inherit;color:inherit"><b style="display:inline-block;width:14px;height:3px;background:${z.color};vertical-align:3px"></b> ${esc(z.x.nm)} <span style="color:var(--mute)">${z.x.py}평</span> ✕</button>`).join("")}</div>`;
@@ -731,8 +731,12 @@ async function watchChart(){
   const W=Math.max(300,Math.floor(box.clientWidth||600)),H=340,L=56,Rr=14,T=14,B=28,pw=W-L-Rr;
   let mn=1e18,mx=-1e18;ser.forEach(s_=>s_.pts.forEach(q=>{mn=Math.min(mn,q[1]);mx=Math.max(mx,q[1])}));if(mn>mx){mn=0;mx=1}const pad=((mx-mn)||1)*.08,pos=mn>=0;mn-=pad;mx+=pad;if(pos&&mn<0)mn=0;
   const X=i=>L+pw*(n<=1?.5:(i-a)/(n-1)),Y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn));
-  const F=v=>WC.norm==="idx"?Math.round(v):Math.round(v).toLocaleString("ko-KR");
-  let g="";for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4;g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line,#e0e5ee)"/><text x="${L-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--mute,#637085)">${F(v)}</text>`}
+  const won=v=>{const a=Math.abs(v),sg=v<0?"−":"";return a>=10000?sg+(a/10000).toFixed(2).replace(/\.?0+$/,"")+"억":sg+Math.round(a).toLocaleString("ko-KR")+"만"};
+  const F=v=>WC.norm==="idx"?Math.round(v):won(v);
+  let g="";const tks=(()=>{const r=mx-mn;if(WC.norm==="idx"||!(r>0))return [0,1,2,3,4].map(k=>mn+r*k/4);
+    const cand=[100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000,100000],st=cand.find(c=>r/c<=5)||cand[cand.length-1],o=[];
+    for(let v=Math.ceil(mn/st)*st;v<=mx+1e-9;v+=st)o.push(v);return o.length>=2?o:[0,1,2,3,4].map(k=>mn+r*k/4)})();
+  for(const v of tks){g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line,#e0e5ee)"/><text x="${L-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--mute,#637085)">${F(v)}</text>`}
   const step=Math.max(1,Math.ceil(n/Math.max(3,Math.floor(pw/60))));for(let i=a;i<=endI;i+=step)g+=`<text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mute,#637085)">${idxM(i).slice(2,4)}.${idxM(i).slice(5,7)}</text>`;
   if(WC.norm==="idx")g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(100).toFixed(1)}" y2="${Y(100).toFixed(1)}" stroke="var(--mute,#637085)" stroke-dasharray="2 3" opacity=".6"/>`;
   /* 단조 3차 곡선(Fritsch–Carlson): 점 사이를 부드럽게 잇되 실제 값보다 위·아래로 튀지 않게 함 */
@@ -745,22 +749,22 @@ async function watchChart(){
     return d};
   ser.forEach(s_=>{g+=`<path d="${smoothD(s_.pts.map(q=>[X(q[0]),Y(q[1])]))}" fill="none" stroke="${s_.z.color}" stroke-width="2" ${s_.dash?`stroke-dasharray="${s_.dash}"`:""} stroke-linejoin="round" stroke-linecap="round"/>`;});
   g+=`<rect data-wc="sel" x="0" y="${T}" width="0" height="${H-T-B}" fill="var(--sel,rgba(31,79,216,.14))" pointer-events="none"/><line data-wc="guide" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--fg,#1a2130)" stroke-dasharray="3 3" opacity="0"/><rect data-wc="hit" x="${L}" y="0" width="${pw}" height="${H}" fill="transparent"/>`;
-  box.innerHTML=hdr+leg+`<div data-wc="wrap" style="position:relative;max-width:100%"><svg data-wc="svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;max-width:100%;touch-action:pan-y" role="img" aria-label="모니터링 단지 매매·전세 비교 차트">${g}</svg><div data-wc="fl" hidden style="position:absolute;z-index:3;pointer-events:none;font-size:12px;line-height:19px;background:var(--bg,#fff);color:var(--fg,#1a2130);border:1px solid var(--line,#d5dbe6);border-radius:9px;padding:7px 10px;box-shadow:0 6px 18px rgba(0,0,0,.2)"></div></div><div data-wc="tip" style="font-size:12.5px;line-height:21px;margin-top:4px"></div><div style="font-size:11.5px;color:var(--mute)">· 그래프를 가로로 끌면 끌어 놓은 구간 옆에 변동률 카드가 뜹니다. 값은 그 평형 거래의 월별 평균을 공급평으로 나눈 평당가입니다(실선=매매, 점선=전세). 거래가 없는 달은 앞뒤 값을 이어 그립니다. 전세 자료는 받아 둔 기간만큼만 나옵니다(매일 조금씩 과거로 늘어남).</div>`;
+  box.innerHTML=hdr+leg+`<div data-wc="wrap" style="position:relative;max-width:100%"><svg data-wc="svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;max-width:100%;touch-action:pan-y" role="img" aria-label="모니터링 단지 매매·전세 비교 차트">${g}</svg><div data-wc="fl" hidden style="position:absolute;z-index:3;pointer-events:none;font-size:12px;line-height:19px;background:var(--bg,#fff);color:var(--fg,#1a2130);border:1px solid var(--line,#d5dbe6);border-radius:9px;padding:7px 10px;box-shadow:0 6px 18px rgba(0,0,0,.2)"></div></div><div data-wc="tip" style="font-size:12.5px;line-height:21px;margin-top:4px"></div><div style="font-size:11.5px;color:var(--mute)">· 그래프를 가로로 끌면 끌어 놓은 구간 옆에 변동률 카드가 뜹니다. 값은 그 평형 거래의 월별 평균 가격입니다(4.5억 = 4억 5천만원)(실선=매매, 점선=전세). 거래가 없는 달은 앞뒤 값을 이어 그립니다. 전세 자료는 받아 둔 기간만큼만 나옵니다(매일 조금씩 과거로 늘어남).</div>`;
   const q_=k=>box.querySelector('[data-wc="'+k+'"]'),tip=q_("tip"),fl=q_("fl"),gd=q_("guide"),svg=q_("svg"),hit=q_("hit");tip.style.height=((Math.max(ser.length,on.length)+2)*21+8)+"px";tip.style.overflow="auto";
   const show=i=>{gd.setAttribute("x1",X(i).toFixed(1));gd.setAttribute("x2",X(i).toFixed(1));gd.setAttribute("opacity",".5");
-    const rows=on.map(z=>{const p=z.Ps.get(i),j=z.Js.get(i),gp=z.G.get(i);const t=[];if(p!=null)t.push("매매 "+Math.round(p).toLocaleString());if(j!=null)t.push("전세 "+Math.round(j).toLocaleString());if(gp!=null)t.push("갭 "+Math.round(gp).toLocaleString());
+    const rows=on.map(z=>{const p=z.Ps.get(i),j=z.Js.get(i),gp=z.G.get(i);const t=[];if(p!=null)t.push("매매 "+won(p));if(j!=null)t.push("전세 "+won(j));if(gp!=null)t.push("갭 "+won(gp));
       return `<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="display:inline-block;width:10px;height:10px;background:${z.color};vertical-align:-1px"></b> ${esc(z.x.nm)} ${t.length?t.join(" · "):'<span style="color:var(--mute)">이 달 거래 없음</span>'}</div>`});
-    tip.innerHTML=`<div><b>${idxM(i)}</b> (만원/평)</div>`+rows.join("")};
+    tip.innerHTML=`<div><b>${idxM(i)}</b></div>`+rows.join("")};
   const at=ev=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)*(W/(r.width||W));return Math.max(a,Math.min(endI,a+Math.round((x-L)/(pw/Math.max(1,n-1)))))};
   /* 드래그로 구간을 고르면 그 구간의 변동률(첫 값→마지막 값)을 단지별로 보여줌 */
   const selR=q_("sel");let dA=null,dB=null,dragging=false;
   const pc=(x0,x1)=>{const d=(x1/x0-1)*100;return (d>0?"+":d<0?"−":"")+Math.abs(d).toFixed(1)+"%"};
-  const fv=v=>WC.norm==="idx"?v.toFixed(1):Math.round(v).toLocaleString("ko-KR");
+  const fv=v=>WC.norm==="idx"?v.toFixed(1):won(v);
   const card=()=>{const lo=Math.min(dA,dB),hi=Math.max(dA,dB);selR.setAttribute("x",Math.max(L,X(lo)-(pw/Math.max(1,n-1))/2).toFixed(1));selR.setAttribute("width",Math.max(2,X(hi)-X(lo)+(pw/Math.max(1,n-1))).toFixed(1));
     const rows=ser.map(s_=>{const pts=s_.raw.filter(q=>q[0]>=lo&&q[0]<=hi);if(pts.length<2)return `<div><b style="display:inline-block;width:10px;height:10px;background:${s_.z.color};vertical-align:-1px"></b> ${esc(s_.z.x.nm)} ${s_.kind} <span style="color:var(--mute)">구간에 자료 2개월 미만</span></div>`;
       const f=pts[0],l=pts[pts.length-1],d=l[1]-f[1],col=d>0?"var(--up,#d92d20)":d<0?"var(--down,#1d5fd6)":"var(--eq,#8a94a6)";
-      return `<div><b style="display:inline-block;width:10px;height:10px;background:${s_.z.color};vertical-align:-1px"></b> ${esc(s_.z.x.nm)} ${s_.kind} ${Math.round(f[1]).toLocaleString()} → ${Math.round(l[1]).toLocaleString()} <b style="color:${col}">${s_.kind==="갭"?(d>0?"+":d<0?"−":"")+Math.abs(Math.round(d)).toLocaleString()+"만원/평":pc(f[1],l[1])+" ("+(d>0?"+":d<0?"−":"")+Math.abs(Math.round(d)).toLocaleString()+")"}</b> <span style="color:var(--mute)">${idxM(f[0]).slice(2)}~${idxM(l[0]).slice(2)}</span></div>`});
-    fl.innerHTML=`<div style="display:flex;gap:8px;justify-content:space-between;align-items:center"><b>${idxM(lo)} ~ ${idxM(hi)} (${hi-lo+1}개월)</b><button type="button" data-wc-selx="1" style="padding:0 8px;pointer-events:auto">✕</button></div>`+rows.join("")+`<div style="color:var(--mute);font-size:11px">만원/평 · 변동률은 구간 첫 값 대비</div>`;
+      return `<div><b style="display:inline-block;width:10px;height:10px;background:${s_.z.color};vertical-align:-1px"></b> ${esc(s_.z.x.nm)} ${s_.kind} ${won(f[1])} → ${won(l[1])} <b style="color:${col}">${s_.kind==="갭"?(d>0?"+":"")+won(d):pc(f[1],l[1])+" ("+(d>0?"+":"")+won(d)+")"}</b></div>`});
+    fl.innerHTML=`<div style="display:flex;gap:8px;justify-content:space-between;align-items:center"><b>${idxM(lo)} ~ ${idxM(hi)} (${hi-lo+1}개월)</b><button type="button" data-wc-selx="1" style="padding:0 8px;pointer-events:auto">✕</button></div>`+rows.join("")+`<div style="color:var(--mute);font-size:11px">변동률은 구간 첫 값 대비</div>`;
     const r=svg.getBoundingClientRect(),sc=(r.width||W)/W,cw=Math.min(310,Math.max(200,(r.width||W)*.82));fl.style.width=cw+"px";fl.hidden=false;
     let lx=(X(hi)+(pw/Math.max(1,n-1))/2+10)*sc;if(lx+cw>(r.width||W)-4)lx=(X(lo)-(pw/Math.max(1,n-1))/2-10)*sc-cw;lx=Math.max(4,Math.min(lx,(r.width||W)-cw-4));
     fl.style.left=lx.toFixed(0)+"px";fl.style.top=((T+6)*sc).toFixed(0)+"px"};
