@@ -697,14 +697,24 @@
 
       const handleAddSchedule = () => {
         if (!newSchedule.title.trim()) { setToast('일정 제목을 입력해주세요'); return; }
-        if (newSchedule.endTime < newSchedule.startTime) { setToast('종료 시간이 시작 시간보다 빨라요'); return; }
+        if (!newSchedule.allDay && newSchedule.endTime < newSchedule.startTime) { setToast('종료 시간이 시작 시간보다 빨라요'); return; }
         const id = Date.now();
-        setSchedules([...schedules, { id, ...newSchedule, title: newSchedule.title.trim() }].sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime)));
+        const item = newSchedule.allDay ? { ...newSchedule, startTime: '', endTime: '', allDay: true, done: false } : { ...newSchedule, allDay: false };
+        setSchedules([...schedules, { id, ...item, title: newSchedule.title.trim() }].sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime)));
         setNotifications({ ...notifications, [id]: { enabled: false, sound: defaultSound } });
         setShowAddModal(false);
-        setToast('일정을 추가했어요');
-        setNewSchedule({ title: '', date: ymd(selectedDate.year, selectedDate.month, selectedDate.date), startTime: '09:00', endTime: '10:00', category: '업무' });
+        setToast(newSchedule.allDay ? '할 일을 추가했어요' : '일정을 추가했어요');
+        setNewSchedule({ title: '', date: ymd(selectedDate.year, selectedDate.month, selectedDate.date), startTime: '09:00', endTime: '10:00', category: newSchedule.category, allDay: newSchedule.allDay });
       };
+
+      const toggleDone = (id) => { haptic(); setSchedules(prev => prev.map(s => s.id === id ? { ...s, done: !s.done } : s)); };
+      const timeModeSeg = (allDay, set) => (
+        <div style={{ display: 'flex', backgroundColor: theme.bg, border: `1px solid ${theme.border}`, borderRadius: '0.75rem', padding: '0.1875rem' }}>
+          {[[false, '시간 지정'], [true, '할 일 (시간 없음)']].map(([v, t]) => (
+            <button key={t} onClick={() => { if (allDay !== v) haptic(); set(v); }} style={{ flex: 1, padding: '0.5rem 0', borderRadius: '0.5625rem', border: 'none', fontWeight: 'bold', fontSize: '0.8125rem', cursor: 'pointer', backgroundColor: allDay === v ? theme.text : 'transparent', color: allDay === v ? theme.bg : 'inherit' }}>{t}</button>
+          ))}
+        </div>
+      );
 
       const handleAddMemo = () => {
         if (!memoInput.text.trim()) return;
@@ -715,15 +725,17 @@
 
       const openEdit = (item) => {
         const n = notifications[item.id] || {};
-        setEditing({ id: item.id, title: item.title, category: item.category, date: item.date, startTime: item.startTime, endTime: item.endTime, enabled: !!n.enabled, sound: n.sound || defaultSound });
+        setEditing({ id: item.id, title: item.title, category: item.category, date: item.date, startTime: item.startTime || '09:00', endTime: item.endTime || '10:00', allDay: !!item.allDay, enabled: !!n.enabled && !item.allDay, sound: n.sound || defaultSound });
       };
       const saveEdit = () => {
-        if (editing.endTime < editing.startTime) { setToast('종료 시간이 시작 시간보다 빨라요'); return; }
-        setSchedules(prev => prev.map(s => s.id === editing.id ? { ...s, startTime: editing.startTime, endTime: editing.endTime } : s).sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime)));
-        setNotifications(prev => ({ ...prev, [editing.id]: { enabled: editing.enabled, sound: editing.sound } }));
-        setDayPopup(prev => prev ? { ...prev, schedules: prev.schedules.map(s => s.id === editing.id ? { ...s, startTime: editing.startTime, endTime: editing.endTime } : s) } : prev);
+        if (!editing.allDay && editing.endTime < editing.startTime) { setToast('종료 시간이 시작 시간보다 빨라요'); return; }
+        const patch = editing.allDay ? { startTime: '', endTime: '', allDay: true } : { startTime: editing.startTime, endTime: editing.endTime, allDay: false };
+        const on = editing.enabled && !editing.allDay;
+        setSchedules(prev => prev.map(s => s.id === editing.id ? { ...s, ...patch } : s).sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime)));
+        setNotifications(prev => ({ ...prev, [editing.id]: { enabled: on, sound: editing.sound } }));
+        setDayPopup(prev => prev ? { ...prev, schedules: prev.schedules.map(s => s.id === editing.id ? { ...s, ...patch } : s) } : prev);
         setEditing(null);
-        setToast(editing.enabled ? `${editing.startTime} 알람이 설정됐어요` : '일정을 수정했어요');
+        setToast(on ? `${editing.startTime} 알람이 설정됐어요` : '일정을 수정했어요');
       };
 
       // ---- 고정비 동작 ----
@@ -1054,9 +1066,30 @@
                   )}
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                    {filteredSchedules.length === 0 ? (
+                    {filteredSchedules.length === 0 && (
                       <div style={{ textAlign: 'center', padding: '3rem 0', opacity: 0.5, fontSize: '0.875rem' }}>등록된 일정이 없습니다. 우측 상단 '추가'를 눌러보세요.</div>
-                    ) : filteredSchedules.map(item => {
+                    )}
+                    {filteredSchedules.some(s => s.allDay) && (
+                      <div style={{ backgroundColor: theme.card, border: `1px solid ${theme.border}`, borderRadius: '1rem', padding: '0.75rem 0.875rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem', fontWeight: 'bold', marginBottom: '0.375rem' }}>
+                          <span>{isTodaySelected ? '오늘 할 일' : `${selectedDate.month}/${selectedDate.date} 할 일`}</span>
+                          <span style={{ opacity: 0.5 }}>{filteredSchedules.filter(s => s.allDay && s.done).length}/{filteredSchedules.filter(s => s.allDay).length}</span>
+                        </div>
+                        {filteredSchedules.filter(s => s.allDay).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0)).map(item => {
+                          const cs = CATEGORIES[item.category];
+                          return (
+                            <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', padding: '0.5rem 0', borderTop: `1px solid ${theme.border}` }}>
+                              <button onClick={() => toggleDone(item.id)} aria-label="완료" style={{ width: '1.5rem', height: '1.5rem', borderRadius: '50%', border: `2px solid ${item.done ? '#22C55E' : cs.color}`, backgroundColor: item.done ? '#22C55E' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, flexShrink: 0 }}>
+                                {item.done && <Icon name="check" size={14} color="white" />}
+                              </button>
+                              <span onClick={() => openEdit(item)} style={{ flex: 1, minWidth: 0, fontWeight: 'bold', cursor: 'pointer', textDecoration: item.done ? 'line-through' : 'none', opacity: item.done ? 0.45 : 1, wordBreak: 'break-word' }}>{item.title}</span>
+                              <span style={{ fontSize: '0.6875rem', fontWeight: 'bold', color: cs.color, backgroundColor: cs.bg, padding: '0.125rem 0.5rem', borderRadius: '9999px', flexShrink: 0, opacity: item.done ? 0.5 : 1 }}>{item.category}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                    {filteredSchedules.filter(s => !s.allDay).map(item => {
                       const catStyle = CATEGORIES[item.category];
                       return (
                         <div key={item.id} style={{ display: 'flex', gap: '0.75rem' }}>
@@ -1445,7 +1478,7 @@
                       const catStyle = CATEGORIES[item.category];
                       return (
                         <div key={item.id} onClick={() => openEdit(item)} style={{ backgroundColor: catStyle.bg, borderLeft: `4px solid ${catStyle.color}`, borderRadius: '0.75rem', padding: '0.75rem', cursor: 'pointer' }}>
-                          <div style={{ fontSize: '0.75rem', opacity: 0.7, marginBottom: '0.25rem', color: '#1f2937' }}>{item.startTime} ~ {item.endTime}</div>
+                          <div style={{ fontSize: '0.75rem', opacity: 0.7, marginBottom: '0.25rem', color: '#1f2937' }}>{item.allDay ? (item.done ? '할 일 · 완료' : '할 일') : `${item.startTime} ~ ${item.endTime}`}</div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <div style={{ fontWeight: 'bold', color: '#1f2937' }}>{item.title}</div>
                             {notifications[item.id] && notifications[item.id].enabled && <Icon name="bell" size={16} color={catStyle.color} />}
@@ -1470,10 +1503,14 @@
                   <span style={{ backgroundColor: catStyle.bg, color: catStyle.color, padding: '0.25rem 0.75rem', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: 'bold' }}>{editing.category}</span>
                   <h2 style={{ fontSize: '1.25rem', fontWeight: 'bold', margin: '0.75rem 2rem 0.25rem 0' }}>{editing.title}</h2>
                   <div style={{ fontSize: '0.8125rem', opacity: 0.6, marginBottom: '1.25rem' }}>{editing.date}</div>
+                  <div style={{ marginBottom: '1rem' }}>{timeModeSeg(editing.allDay, (v) => setEditing({ ...editing, allDay: v, enabled: v ? false : editing.enabled }))}</div>
+                  {!editing.allDay && (
                   <div className="time-row" style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.25rem' }}>
                     <div style={{ flex: 1 }}><label style={label}>시작 시간</label><input type="time" value={editing.startTime} onChange={(e) => setEditing({ ...editing, startTime: e.target.value })} style={timeInput} /></div>
                     <div style={{ flex: 1 }}><label style={label}>종료 시간</label><input type="time" value={editing.endTime} onChange={(e) => setEditing({ ...editing, endTime: e.target.value })} style={timeInput} /></div>
                   </div>
+                  )}
+                  {!editing.allDay && (
                   <div style={{ borderTop: `1px solid ${theme.border}`, paddingTop: '1rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div>
@@ -1495,6 +1532,7 @@
                       </div>
                     )}
                   </div>
+                  )}
                   <button onClick={saveEdit} style={{ backgroundColor: catStyle.color, width: '100%', padding: '0.875rem', borderRadius: '0.75rem', color: 'white', fontWeight: 'bold', fontSize: '1rem', marginTop: '1.5rem', border: 'none', cursor: 'pointer' }}>저장</button>
                   <button onClick={() => { setConfirmDelete({ type: 'schedule', id: editing.id, title: editing.title }); setEditing(null); }} style={{ width: '100%', padding: '0.75rem', marginTop: '0.5rem', background: 'none', border: 'none', color: '#EF4444', fontWeight: 'bold', fontSize: '0.875rem', cursor: 'pointer' }}>일정 삭제</button>
                 </div>
@@ -1744,11 +1782,16 @@
                   </div>
                   <div><label style={label}>날짜 선택</label><input type="date" value={newSchedule.date} onChange={(e) => setNewSchedule({ ...newSchedule, date: e.target.value })} style={inputStyle} /></div>
                   <div><label style={label}>일정 제목</label><input type="text" value={newSchedule.title} onChange={(e) => setNewSchedule({ ...newSchedule, title: e.target.value })} placeholder="무엇을 할 예정인가요?" style={inputStyle} /></div>
+                  {timeModeSeg(!!newSchedule.allDay, (v) => setNewSchedule({ ...newSchedule, allDay: v }))}
+                  {!newSchedule.allDay ? (
                   <div className="time-row" style={{ display: 'flex', gap: '0.75rem' }}>
                     <div style={{ flex: 1 }}><label style={label}>시작 시간</label><input type="time" value={newSchedule.startTime} onChange={(e) => setNewSchedule({ ...newSchedule, startTime: e.target.value })} style={inputStyle} /></div>
                     <div style={{ flex: 1 }}><label style={label}>종료 시간</label><input type="time" value={newSchedule.endTime} onChange={(e) => setNewSchedule({ ...newSchedule, endTime: e.target.value })} style={inputStyle} /></div>
                   </div>
-                  <button onClick={handleAddSchedule} style={{ backgroundColor: CATEGORIES[newSchedule.category].color, width: '100%', padding: '0.875rem', borderRadius: '0.75rem', color: 'white', fontWeight: 'bold', fontSize: '1rem', marginTop: '0.75rem', border: 'none', cursor: 'pointer' }}>일정 추가하기</button>
+                  ) : (
+                    <div style={{ fontSize: '0.8125rem', opacity: 0.6, margin: '-0.25rem 0 0' }}>그날 '할 일' 목록에 들어가요. 끝나면 체크할 수 있어요.</div>
+                  )}
+                  <button onClick={handleAddSchedule} style={{ backgroundColor: CATEGORIES[newSchedule.category].color, width: '100%', padding: '0.875rem', borderRadius: '0.75rem', color: 'white', fontWeight: 'bold', fontSize: '1rem', marginTop: '0.75rem', border: 'none', cursor: 'pointer' }}>{newSchedule.allDay ? '할 일 추가하기' : '일정 추가하기'}</button>
                 </div>
               </div>
             </div>
