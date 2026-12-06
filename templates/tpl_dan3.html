@@ -734,7 +734,7 @@ async function watchChart(){
   const won=v=>{const a=Math.abs(v),sg=v<0?"−":"";return a>=10000?sg+(a/10000).toFixed(2).replace(/\.?0+$/,"")+"억":sg+Math.round(a).toLocaleString("ko-KR")+"만"};
   const F=v=>WC.norm==="idx"?Math.round(v):won(v);
   let g="";const tks=(()=>{const r=mx-mn;if(WC.norm==="idx"||!(r>0))return [0,1,2,3,4].map(k=>mn+r*k/4);
-    const cand=[100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000,100000],st=cand.find(c=>r/c<=5)||cand[cand.length-1],o=[];
+    const cand=r<15000?[1000,2500,5000]:[5000,10000,20000,50000,100000],st=cand.find(c=>r/c<=18)||cand[cand.length-1],o=[];   /* 기본 0.5억 단위, 범위가 크면 1억·2억·5억 단위 */
     for(let v=Math.ceil(mn/st)*st;v<=mx+1e-9;v+=st)o.push(v);return o.length>=2?o:[0,1,2,3,4].map(k=>mn+r*k/4)})();
   for(const v of tks){g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line,#e0e5ee)"/><text x="${L-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--mute,#637085)">${F(v)}</text>`}
   const step=Math.max(1,Math.ceil(n/Math.max(3,Math.floor(pw/60))));for(let i=a;i<=endI;i+=step)g+=`<text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mute,#637085)">${idxM(i).slice(2,4)}.${idxM(i).slice(5,7)}</text>`;
