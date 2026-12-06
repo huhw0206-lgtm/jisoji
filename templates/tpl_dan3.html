@@ -735,11 +735,19 @@ async function watchChart(){
   let g="";for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4;g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line,#e0e5ee)"/><text x="${L-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--mute,#637085)">${F(v)}</text>`}
   const step=Math.max(1,Math.ceil(n/Math.max(3,Math.floor(pw/60))));for(let i=a;i<=endI;i+=step)g+=`<text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mute,#637085)">${idxM(i).slice(2,4)}.${idxM(i).slice(5,7)}</text>`;
   if(WC.norm==="idx")g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(100).toFixed(1)}" y2="${Y(100).toFixed(1)}" stroke="var(--mute,#637085)" stroke-dasharray="2 3" opacity=".6"/>`;
-  ser.forEach(s_=>{g+=`<polyline points="${s_.pts.map(q=>X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1)).join(" ")}" fill="none" stroke="${s_.z.color}" stroke-width="2" ${s_.dash?`stroke-dasharray="${s_.dash}"`:""} stroke-linejoin="round" stroke-linecap="round"/>`;
+  /* 단조 3차 곡선(Fritsch–Carlson): 점 사이를 부드럽게 잇되 실제 값보다 위·아래로 튀지 않게 함 */
+  const smoothD=P=>{const m=P.length;if(m<2)return "M"+P[0][0].toFixed(1)+","+P[0][1].toFixed(1);
+    const dx=[],dd=[];for(let k=0;k<m-1;k++){dx.push(P[k+1][0]-P[k][0]||1e-6);dd.push((P[k+1][1]-P[k][1])/dx[k])}
+    const t=new Array(m);t[0]=dd[0];t[m-1]=dd[m-2];for(let k=1;k<m-1;k++)t[k]=dd[k-1]*dd[k]<=0?0:(dd[k-1]+dd[k])/2;
+    for(let k=0;k<m-1;k++){if(dd[k]===0){t[k]=0;t[k+1]=0}else{const al=t[k]/dd[k],be=t[k+1]/dd[k],q=al*al+be*be;if(q>9){const u=3/Math.sqrt(q);t[k]=u*al*dd[k];t[k+1]=u*be*dd[k]}}}
+    let d="M"+P[0][0].toFixed(1)+","+P[0][1].toFixed(1);
+    for(let k=0;k<m-1;k++){const h=dx[k]/3;d+=` C${(P[k][0]+h).toFixed(1)},${(P[k][1]+t[k]*h).toFixed(1)} ${(P[k+1][0]-h).toFixed(1)},${(P[k+1][1]-t[k+1]*h).toFixed(1)} ${P[k+1][0].toFixed(1)},${P[k+1][1].toFixed(1)}`}
+    return d};
+  ser.forEach(s_=>{g+=`<path d="${smoothD(s_.pts.map(q=>[X(q[0]),Y(q[1])]))}" fill="none" stroke="${s_.z.color}" stroke-width="2" ${s_.dash?`stroke-dasharray="${s_.dash}"`:""} stroke-linejoin="round" stroke-linecap="round"/>`;
     if(n<=60)s_.pts.forEach(q=>{g+=`<circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="2.2" fill="${s_.z.color}"/>`})});
   g+=`<rect data-wc="sel" x="0" y="${T}" width="0" height="${H-T-B}" fill="var(--sel,rgba(31,79,216,.14))" pointer-events="none"/><line data-wc="guide" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--fg,#1a2130)" stroke-dasharray="3 3" opacity="0"/><rect data-wc="hit" x="${L}" y="0" width="${pw}" height="${H}" fill="transparent"/>`;
-  box.innerHTML=hdr+leg+`<svg data-wc="svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;max-width:100%;touch-action:pan-y" role="img" aria-label="모니터링 단지 매매·전세 비교 차트">${g}</svg><div data-wc="tip" style="font-size:12.5px;line-height:21px;margin-top:4px"></div><div style="font-size:11.5px;color:var(--mute)">· 그래프를 가로로 끌면 그 구간의 변동률이 나옵니다. 값은 그 평형 거래의 월별 평균을 공급평으로 나눈 평당가입니다(실선=매매, 점선=전세). 거래가 없는 달은 점을 이어 그립니다. 전세 자료는 받아 둔 기간만큼만 나옵니다(매일 조금씩 과거로 늘어남).</div>`;
-  const q_=k=>box.querySelector('[data-wc="'+k+'"]'),tip=q_("tip"),gd=q_("guide"),svg=q_("svg"),hit=q_("hit");tip.style.height=((Math.max(ser.length,on.length)+2)*21+8)+"px";tip.style.overflow="auto";
+  box.innerHTML=hdr+leg+`<div data-wc="wrap" style="position:relative;max-width:100%"><svg data-wc="svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;max-width:100%;touch-action:pan-y" role="img" aria-label="모니터링 단지 매매·전세 비교 차트">${g}</svg><div data-wc="fl" hidden style="position:absolute;z-index:3;pointer-events:none;font-size:12px;line-height:19px;background:var(--bg,#fff);color:var(--fg,#1a2130);border:1px solid var(--line,#d5dbe6);border-radius:9px;padding:7px 10px;box-shadow:0 6px 18px rgba(0,0,0,.2)"></div></div><div data-wc="tip" style="font-size:12.5px;line-height:21px;margin-top:4px"></div><div style="font-size:11.5px;color:var(--mute)">· 그래프를 가로로 끌면 끌어 놓은 구간 옆에 변동률 카드가 뜹니다. 값은 그 평형 거래의 월별 평균을 공급평으로 나눈 평당가입니다(실선=매매, 점선=전세). 거래가 없는 달은 점을 이어 그립니다. 전세 자료는 받아 둔 기간만큼만 나옵니다(매일 조금씩 과거로 늘어남).</div>`;
+  const q_=k=>box.querySelector('[data-wc="'+k+'"]'),tip=q_("tip"),fl=q_("fl"),gd=q_("guide"),svg=q_("svg"),hit=q_("hit");tip.style.height=((Math.max(ser.length,on.length)+2)*21+8)+"px";tip.style.overflow="auto";
   const show=i=>{gd.setAttribute("x1",X(i).toFixed(1));gd.setAttribute("x2",X(i).toFixed(1));gd.setAttribute("opacity",".5");
     const rows=on.map(z=>{const p=z.Ps.get(i),j=z.Js.get(i),gp=z.G.get(i);const t=[];if(p!=null)t.push("매매 "+Math.round(p).toLocaleString());if(j!=null)t.push("전세 "+Math.round(j).toLocaleString());if(gp!=null)t.push("갭 "+Math.round(gp).toLocaleString());
       return `<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="display:inline-block;width:10px;height:10px;background:${z.color};vertical-align:-1px"></b> ${esc(z.x.nm)} ${t.length?t.join(" · "):'<span style="color:var(--mute)">이 달 거래 없음</span>'}</div>`});
@@ -753,12 +761,16 @@ async function watchChart(){
     const rows=ser.map(s_=>{const pts=s_.raw.filter(q=>q[0]>=lo&&q[0]<=hi);if(pts.length<2)return `<div><b style="display:inline-block;width:10px;height:10px;background:${s_.z.color};vertical-align:-1px"></b> ${esc(s_.z.x.nm)} ${s_.kind} <span style="color:var(--mute)">구간에 자료 2개월 미만</span></div>`;
       const f=pts[0],l=pts[pts.length-1],d=l[1]-f[1],col=d>0?"var(--up,#d92d20)":d<0?"var(--down,#1d5fd6)":"var(--eq,#8a94a6)";
       return `<div><b style="display:inline-block;width:10px;height:10px;background:${s_.z.color};vertical-align:-1px"></b> ${esc(s_.z.x.nm)} ${s_.kind} ${Math.round(f[1]).toLocaleString()} → ${Math.round(l[1]).toLocaleString()} <b style="color:${col}">${s_.kind==="갭"?(d>0?"+":d<0?"−":"")+Math.abs(Math.round(d)).toLocaleString()+"만원/평":pc(f[1],l[1])+" ("+(d>0?"+":d<0?"−":"")+Math.abs(Math.round(d)).toLocaleString()+")"}</b> <span style="color:var(--mute)">${idxM(f[0]).slice(2)}~${idxM(l[0]).slice(2)}</span></div>`});
-    tip.innerHTML=`<div style="display:flex;gap:8px;justify-content:space-between;align-items:center"><b>${idxM(lo)} ~ ${idxM(hi)} (${hi-lo+1}개월)</b><button type="button" data-wc-selx="1" style="padding:0 8px">선택 해제 ✕</button></div>`+rows.join("")+`<div style="color:var(--mute);font-size:11.5px">단위 만원/평, 변동률은 구간 첫 값 대비</div>`};
+    fl.innerHTML=`<div style="display:flex;gap:8px;justify-content:space-between;align-items:center"><b>${idxM(lo)} ~ ${idxM(hi)} (${hi-lo+1}개월)</b><button type="button" data-wc-selx="1" style="padding:0 8px;pointer-events:auto">✕</button></div>`+rows.join("")+`<div style="color:var(--mute);font-size:11px">만원/평 · 변동률은 구간 첫 값 대비</div>`;
+    const r=svg.getBoundingClientRect(),sc=(r.width||W)/W,cw=Math.min(310,Math.max(200,(r.width||W)*.82));fl.style.width=cw+"px";fl.hidden=false;
+    let lx=(X(hi)+(pw/Math.max(1,n-1))/2+10)*sc;if(lx+cw>(r.width||W)-4)lx=(X(lo)-(pw/Math.max(1,n-1))/2-10)*sc-cw;lx=Math.max(4,Math.min(lx,(r.width||W)-cw-4));
+    fl.style.left=lx.toFixed(0)+"px";fl.style.top=((T+6)*sc).toFixed(0)+"px"};
   hit.addEventListener("pointerdown",ev=>{if(ev.button>0)return;dragging=true;try{hit.setPointerCapture(ev.pointerId)}catch(_){}dA=dB=at(ev);card()});
-  hit.addEventListener("pointermove",ev=>{const i=at(ev);if(dragging){dB=i;card()}else if(dA==null||dA===dB)show(i)});
-  const up=()=>{if(!dragging)return;dragging=false;if(dA===dB){dA=dB=null;selR.setAttribute("width","0");show(endI)}};
+  hit.addEventListener("pointermove",ev=>{const i=at(ev);if(dragging){dB=i;card()}show(i)});
+  const clr=()=>{dA=dB=null;selR.setAttribute("width","0");fl.hidden=true;show(endI)};
+  const up=()=>{if(!dragging)return;dragging=false;if(dA===dB)clr()};
   hit.addEventListener("pointerup",up);hit.addEventListener("pointercancel",up);
-  tip.addEventListener("click",e=>{if(e.target.closest("[data-wc-selx]")){dA=dB=null;selR.setAttribute("width","0");show(endI)}});
+  fl.addEventListener("click",e=>{if(e.target.closest("[data-wc-selx]"))clr()});
   show(endI);
 }
 (function(){const b=document.getElementById("watchChart");if(!b)return;
