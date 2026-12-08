@@ -98,7 +98,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 
 <div class="wrap">
   <header>
-    <h1>단소지수</h1>
+    <h1>단소테이블</h1>
   </header>
 
   <section class="bar" aria-label="지역과 검색">
@@ -666,7 +666,7 @@ function watchShow(){
     if(need.length&&!watchShow._ld){watchShow._ld=1;Promise.all(need.map(hLoad)).then(()=>{watchShow._ld=0;watchShow()})}}catch(_){}
   const map=new Map(D.map(o=>[wKey(o),o]));
   const cnt=document.getElementById("watchCnt");if(cnt)cnt.textContent=WL.length?`${WL.length}곳`:"";
-  if(!WL.length){box.innerHTML='<div style="padding:28px 8px;color:var(--mute);text-align:center">아직 담은 단지가 없습니다.<br>단소지수 탭에서 단지 왼쪽 ☆를 누르면 여기에 모입니다.</div>';return}
+  if(!WL.length){box.innerHTML='<div style="padding:28px 8px;color:var(--mute);text-align:center">아직 담은 단지가 없습니다.<br>단소테이블 탭에서 단지 왼쪽 ☆를 누르면 여기에 모입니다.</div>';return}
   const th='padding:6px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-weight:600;color:var(--mute);font-size:12px',td='padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)';
   const sm=t=>`<small style="display:block;color:var(--mute);font-size:11px">${t}</small>`;
   const rows=WL.map(x=>{const o=map.get(x.k);

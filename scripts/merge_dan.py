@@ -125,6 +125,7 @@ S=rep(S,'watch=location.hash==="#watch";','watch=location.hash==="#watch",setv=l
 S=rep(S,'Q("#viewAna").hidden=flow||cmp||dan||biz||news||watch;','Q("#viewAna").hidden=flow||cmp||dan||biz||news||watch||setv;')
 S=rep(S,'Q("#viewWatch").hidden=!watch;','Q("#viewWatch").hidden=!watch;Q("#viewSet").hidden=!setv;')
 S=rep(S,'flow||cmp||dan||biz||news||watch?"false":"page");','flow||cmp||dan||biz||news||watch||setv?"false":"page");Q("#tabSet").setAttribute("aria-current",setv?"page":"false");')
+S=S.replace('id="tabDan">단소지수</a>','id="tabDan">단소테이블</a>')
 S=S.rstrip()+"\n<script>\n"+_sj+"\n</script>\n"
 assert S.rstrip().endswith("</script>")
 S=S.rstrip()+"\n"+js
@@ -138,7 +139,7 @@ SKEL=('<!doctype html>\n<html lang="ko"><head><meta charset="utf-8">'
       '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
       '<meta name="theme-color" content="#1f4fd8"><link rel="manifest" href="manifest.json">'
       '<link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes">'
-      '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="지소지수">'
+      '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="투자테이블">'
       '<script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>'
       '<style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>\n')
 if not F.lstrip().lower().startswith("<!doctype"): F=SKEL+F+"\n</html>\n"
