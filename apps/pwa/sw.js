@@ -1,5 +1,5 @@
 // 네트워크 우선, 오프라인이면 마지막으로 받은 화면을 보여줍니다.
-const C="jisoji-v2";
+const C="jisoji-v3";
 self.addEventListener("install",e=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{

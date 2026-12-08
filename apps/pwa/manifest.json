@@ -1,6 +1,6 @@
 {
-  "name": "투자테이블",
-  "short_name": "투자테이블",
+  "name": "지소테이블",
+  "short_name": "지소테이블",
   "description": "지소테이블·단소테이블 부동산 투자 분석",
   "start_url": "./",
   "scope": "./",
