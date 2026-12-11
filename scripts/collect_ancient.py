@@ -29,8 +29,13 @@ def run(name):
     new = not os.path.exists(path)
     for ym in todo:
         if time.time() - T0 > LIM: raise Stop("시간 한도")
-        try: got = cy.paged(cy.URL_TRADE, {"LAWD_CD": code, "DEAL_YMD": ym})
-        except SystemExit as e: raise Stop(f"API 중단: {e}")
+        got = None
+        for tr in range(6):        # 일시적인 응답 지연(timed out)·서버 오류는 쉬었다가 다시 시도 (한도 초과는 바로 중단)
+            try: got = cy.paged(cy.URL_TRADE, {"LAWD_CD": code, "DEAL_YMD": ym}); break
+            except SystemExit as e:
+                msg = str(e)
+                if ("한도" in msg or "LIMITED" in msg.upper() or "resultCode=22" in msg) or tr == 5: raise Stop(f"API 중단: {msg[:200]}")
+                print(f"  재시도 {tr+1}: {msg[:80]}", flush=True); time.sleep(60 * (tr + 1))
         with open(path, "a", encoding="utf-8", newline="") as f:
             w = csv.DictWriter(f, COLS)
             if new: w.writeheader(); new = False
