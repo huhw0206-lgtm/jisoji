@@ -328,10 +328,11 @@ table.at tbody tr:hover td{filter:brightness(.96)}
         <select id="cView" aria-label="보기 방식"><option value="side">나란히 보기 (지소지수 흐름)</option><option value="over">겹쳐 보기</option></select><select id="cMode" aria-label="평단가 표시"><option value="idx">평단가: 시작월=100</option><option value="raw">평단가: 원값(만원)</option></select>
       </div>
       <div class="chips" id="cChips"></div>
+      <div class="chips" id="cIdx" style="margin-top:2px" hidden></div>
       <div id="cOver">
       <div class="ctitle" id="cT1">매매평단가</div>
       <div class="cmpbox"><canvas id="cvC1" role="img" aria-label="지역별 매매평단가 비교 선 그래프"></canvas></div>
-      <div class="ctitle">월별 지소지수(합계)</div>
+      <div class="ctitle" id="cT2">월별 지소지수(합계)</div>
       <div class="cmpbox s"><canvas id="cvC2" role="img" aria-label="지역별 지소지수 합계 비교 선 그래프"></canvas></div>
       </div>
       <div id="cSide" class="cgrid"></div>
@@ -877,6 +878,8 @@ function setup(){
   })();
   Q("#cY0").onchange=()=>{y0=+Q("#cY0").value;if(y1<y0){y1=y0;Q("#cY1").value=y1}draw()};
   Q("#cY1").onchange=()=>{y1=+Q("#cY1").value;if(y1<y0){y0=y1;Q("#cY0").value=y0}draw()};
+  Q("#cIdx").addEventListener("click",e=>{const bt=e.target.closest("[data-ix]");if(!bt)return;const f=bt.dataset.ix;
+    if(view==="over")ovIdx=f;else{const n=IDXS.filter(([g])=>idxOn[g]).length;if(idxOn[f]&&n===1)return;idxOn[f]=!idxOn[f]}idxSave();draw()});
   Q("#cMode").onchange=()=>{mode=Q("#cMode").value;draw()};Q("#cView").onchange=()=>{view=Q("#cView").value;draw()};
 }
 function range(){const a=ALL.m.findIndex(m=>+m.slice(0,4)===y0);let b=ALL.m.length-1;for(let i=b;i>=0;i--)if(+ALL.m[i].slice(0,4)===y1){b=i;break}return[a,b]}
@@ -914,18 +917,18 @@ function drawSide(a,b,L){
       lab(ctx,gap,j=>{const d=dP[j];if(d==null)return null;return{text:d>0?fmt(d):d<0?"−"+fmt(-d):"0",x:x.getPixelForValue(j),y:yP.getPixelForValue(P[j]),color:d>0?C.up:d<0?C.down:C.eq}});
       const kk=Math.max(1,Math.ceil(11/gap));for(let j=n-1;j>=0;j--){if((n-1-j)%kk)continue;const s=tr[j];if(s==null||P[j]==null)continue;const px=x.getPixelForValue(j),cy=yP.getPixelForValue(P[j])+13;
         if(s===0){ctx.fillStyle=C.eq;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("–",px,cy)}else arrow(ctx,px,cy,s>0,s>0?C.up:C.down)}ctx.restore()}};
-    const botP={id:"bp",afterDatasetsDraw(ch){const{x,gap}=rg0(ch),yI=ch.scales.y,ctx=ch.ctx;ctx.save();lab(ctx,gap,j=>T[j]==null?null:{text:String(T[j]),x:x.getPixelForValue(j),y:yI.getPixelForValue(T[j]),color:C.fg});ctx.restore()}};
+    const botP={id:"bp",afterDatasetsDraw(ch){const{x,gap}=rg0(ch),yI=ch.scales.y,ctx=ch.ctx;ctx.save();lab(ctx,gap,j=>T[j]==null||!idxOn.t?null:{text:String(T[j]),x:x.getPixelForValue(j),y:yI.getPixelForValue(T[j]),color:C.fg});ctx.restore()}};
     const bc=j=>{const d=dP[j];return d>0?C["bar-up"]:d<0?C["bar-down"]:C["bar-eq"]};
     let cT,cB;
     cT=new Chart(Q("#pt"+i),{type:"line",plugins:[phase,topP],data:{labels:L,datasets:[{label:"매매평단가",data:P,borderColor:C["c-p"],backgroundColor:C["c-p"],borderWidth:2,pointRadius:0,pointHoverRadius:4}]},
       options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{top:4,bottom:4}},interaction:{mode:"index",intersect:false},onHover:(e,els)=>linkT(cT,cB)(e,els),
        plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`평단가: ${fmt(c.raw)}`+(dP[c.dataIndex]!=null?` (${sg(dP[c.dataIndex])})`:""),afterLabel:c=>tr[c.dataIndex]!=null?`다음 3개월 평균 − 현재: ${sg(Math.round(tr[c.dataIndex]*10)/10)}`:""}}},
        scales:{x:xs(false),y:{afterFit:s=>{s.width=58},min:mn-rg*.2,max:mx+rg*.22,grid:{color:C.line},border:{display:false},ticks:{color:C.mute,maxTicksLimit:5,font:{size:11},callback:v=>fmt(Math.round(v))}}}}});
-    const ln=[["s","c-s","공급지수"],["d","c-d","수요지수"],["v","c-v","거래량지수"],["k","c-k","매수심리지수"]].map(([f,c,nm])=>({type:"line",label:nm,data:R[f].slice(a,b+1),borderColor:C[c],backgroundColor:C[c],borderWidth:2,pointRadius:0,pointHoverRadius:3,cubicInterpolationMode:"monotone",order:1}));
-    cB=new Chart(Q("#pb"+i),{type:"bar",plugins:[phase,botP],data:{labels:L,datasets:[{type:"bar",label:"월별지소지수(합계)",data:T,backgroundColor:ctx=>bc(ctx.dataIndex),borderWidth:0,categoryPercentage:1,barPercentage:.82,order:3},...ln]},
+    const ln=[["s","c-s","공급지수"],["d","c-d","수요지수"],["v","c-v","거래량지수"],["k","c-k","매수심리지수"]].map(([f,c,nm])=>({type:"line",label:nm,hidden:!idxOn[f],data:R[f].slice(a,b+1),borderColor:C[c],backgroundColor:C[c],borderWidth:2,pointRadius:0,pointHoverRadius:3,cubicInterpolationMode:"monotone",order:1}));
+    cB=new Chart(Q("#pb"+i),{type:"bar",plugins:[phase,botP],data:{labels:L,datasets:[{type:"bar",label:"월별지소지수(합계)",hidden:!idxOn.t,data:T,backgroundColor:ctx=>bc(ctx.dataIndex),borderWidth:0,categoryPercentage:1,barPercentage:.82,order:3},...ln]},
       options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{top:8,bottom:0}},interaction:{mode:"index",intersect:false},onHover:(e,els)=>linkT(cB,cT)(e,els),
        plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const j=c.dataIndex;return c.datasetIndex===0?`${c.dataset.label}: ${c.raw==null?"-":c.raw}`+(j>0&&T[j]!=null?` (${dT[j]>0?"+":dT[j]<0?"−":""}${Math.abs(dT[j])})`:""):`${c.dataset.label}: ${c.raw==null?"-":c.raw}`},afterLabel:c=>c.datasetIndex===0&&dP[c.dataIndex]!=null?`평단가 변동: ${sg(dP[c.dataIndex])}`:""}}},
-       scales:{x:xs(true),y:{afterFit:s=>{s.width=58},min:0,max:25,grid:{color:C.line},border:{display:false},ticks:{color:C.mute,stepSize:1,font:{size:9},padding:4}}}}});
+       scales:{x:xs(true),y:{afterFit:s=>{s.width=58},min:0,max:idxOn.t?25:6,grid:{color:C.line},border:{display:false},ticks:{color:C.mute,stepSize:1,font:{size:9},padding:4}}}}});
     panels.push(cT,cB);
     const paint=()=>{cT.update("none");cB.update("none");popup(i,a,P,R)};
     [[cT,"pt"],[cB,"pb"]].forEach(([chh,pre])=>{const cvs=Q("#"+pre+i);cvs.style.touchAction="pan-y";
@@ -935,6 +938,11 @@ function drawSide(a,b,L){
       const end=()=>{if(!drag)return;drag=false;if(csel.a===csel.b)hideSel();else{Q("#selPop").classList.add("fin");paint()}};
       cvs.addEventListener("pointerup",end);cvs.addEventListener("pointercancel",end)});
   })}
+/* 지수 보기 선택: 나란히 보기는 여러 개 켜고 끄기, 겹쳐 보기는 하나만 선택 */
+const IDXS=[["t","합계(막대)","bar-up"],["s","공급지수","c-s"],["d","수요지수","c-d"],["v","거래량지수","c-v"],["k","매수심리지수","c-k"]];
+let idxOn={t:true,s:true,d:true,v:true,k:true},ovIdx="t";
+try{const o=JSON.parse(localStorage.getItem("jsj_cidx")||"null");if(o&&typeof o==="object"){IDXS.forEach(([f])=>{if(typeof o.on?.[f]==="boolean")idxOn[f]=o.on[f]});if(IDXS.some(([f])=>f===o.ov))ovIdx=o.ov}}catch(_){}
+const idxSave=()=>{try{localStorage.setItem("jsj_cidx",JSON.stringify({on:idxOn,ov:ovIdx}))}catch(_){}};
 let csel=null,drag=false;
 function hideSel(){const old=csel;csel=null;if(old&&panels[old.i*2]){panels[old.i*2].update("none");panels[old.i*2+1].update("none")}const p=Q("#selPop");p.hidden=true;p.classList.remove("fin")}
 function popup(i,a,P,R){const card=Q("#selPop");if(!csel||csel.a===csel.b){card.hidden=true;return}
@@ -959,19 +967,22 @@ function draw(){
   Q("#cOver").hidden=view!=="over";Q("#cSide").hidden=view!=="side";Q("#cMode").hidden=view!=="over";
   if(view==="side"&&sel.length){drawSide(a,b,L);}
   Q("#cChips").innerHTML=(sel.length?`<button type="button" class="chip clr" id="cClr" style="padding:4px 10px;cursor:pointer;color:var(--accent)">초기화</button>`:`<span style="color:var(--mute);font-size:13px">지역을 추가해 주세요.</span>`)+sel.map((k,i)=>`<span class="chip" data-ck="${k}"><i style="background:${col(i)}"></i>${k}<button type="button" data-k="${k}" aria-label="${k} 제거">×</button></span>`).join("");
+  { const bar=Q("#cIdx");bar.hidden=!sel.length;
+    bar.innerHTML=sel.length?`<span style="color:var(--mute);font-size:12.5px;align-self:center">${view==="over"?"볼 지수(하나 선택)":"볼 지수(눌러서 켜고 끄기)"}</span>`+IDXS.filter(([f])=>view==="side"||true).map(([f,nm,c])=>{const on=view==="over"?ovIdx===f:idxOn[f];return `<button type="button" class="chip" data-ix="${f}" aria-pressed="${on}" style="cursor:pointer;${on?"":"opacity:.45;text-decoration:line-through"}"><i style="background:${cv("--"+c)}"></i>${nm}</button>`}).join(""):""; }
   Q("#cAdd").disabled=sel.length>=12;
   if(!sel.length){["#cTab"].forEach(s=>Q(s).innerHTML="");[c1,c2].forEach(c=>{if(c){c.destroy()}});c1=c2=null;Q("#cSide").innerHTML="";return}
   const base=k=>{const p=ALL.r[k].p;for(let i=a;i<=b;i++)if(p[i])return p[i];return null};
   if(view==="over"){
   const ds1=sel.map((k,i)=>{const R=ALL.r[k],bs=base(k);return{label:k,data:R.p.slice(a,b+1).map(v=>v==null||!bs?null:(mode==="idx"?Math.round(v/bs*1000)/10:v)),borderColor:col(i),backgroundColor:col(i),borderWidth:2,pointRadius:0,pointHoverRadius:4,spanGaps:true}});
-  const ds2=sel.map((k,i)=>{const R=ALL.r[k];return{label:k,data:R.t.slice(a,b+1).map((v,j)=>R.d[a+j]>0&&v?Math.round(v):null),borderColor:col(i),backgroundColor:col(i),borderWidth:2,pointRadius:0,pointHoverRadius:4,spanGaps:false}});
+  const ds2=sel.map((k,i)=>{const R=ALL.r[k];return{label:k,data:R[ovIdx].slice(a,b+1).map((v,j)=>R.d[a+j]>0&&v?Math.round(v):null),borderColor:col(i),backgroundColor:col(i),borderWidth:2,pointRadius:0,pointHoverRadius:4,spanGaps:false}});
   Q("#cT1").textContent=mode==="idx"?`매매평단가 (${L[0]} = 100)`:"매매평단가 (만원)";
   const grid=cv("--line"),mute=cv("--mute");
   const tick=(v)=>{const m=L[v];if(!m)return"";const span=L.length;return m.slice(5)==="01"&&(span<=72||(+m.slice(0,4))%2===0)?m.slice(0,4):""};
   const mk=(el,ds,yopt,old)=>{if(old)old.destroy();return new Chart(el,{type:"line",data:{labels:L,datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},
     plugins:{legend:{display:false},tooltip:{callbacks:{title:it=>it[0].label,label:c=>`${c.dataset.label}: ${c.raw==null?"-":mode==="idx"&&c.chart.canvas.id==="cvC1"?c.raw.toFixed(1):fmt(c.raw)}`}}},
     scales:{x:{grid:{display:false},ticks:{autoSkip:false,maxRotation:0,color:mute,font:{size:11},callback:tick}},y:Object.assign({grid:{color:grid},border:{display:false},ticks:{color:mute,font:{size:11}}},yopt)}}})};
-  c1=mk(Q("#cvC1"),ds1,{},c1);c2=mk(Q("#cvC2"),ds2,{min:0,max:25,ticks:{color:mute,stepSize:5,font:{size:11}}},c2);
+  c1=mk(Q("#cvC1"),ds1,{},c1);c2=mk(Q("#cvC2"),ds2,ovIdx==="t"?{min:0,max:25,ticks:{color:mute,stepSize:5,font:{size:11}}}:{min:0,max:6,ticks:{color:mute,stepSize:1,font:{size:11}}},c2);
+  Q("#cT2").textContent=ovIdx==="t"?"월별 지소지수(합계)":"월별 "+IDXS.find(x=>x[0]===ovIdx)[1];
   }
   const rows=sel.map((k,i)=>{const R=ALL.r[k],pb=base(k),e=(()=>{for(let i=b;i>=a;i--)if(R.d[i]>0&&R.p[i])return i;return b})(),pe=R.p[e],ch=pb&&pe?(pe/pb-1)*100:null,tb=R.d[e]>0?Math.round(R.t[e]):null;
     return`<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${col(i)};margin-right:6px"></i>${k}</td><td>${fmt(pb)}</td><td>${fmt(pe)}</td><td class="${ch>0?"up":ch<0?"down":""}">${ch==null?"-":(ch>0?"+":"")+ch.toFixed(1)+"%"}</td><td>${tb==null?"-":tb}</td><td>${R.k[e]==null?"-":Math.round(R.k[e])}</td><td>${ALL.m[e]}</td><td>${phaseAt(R,e)}</td><td>${lastKijun(R,e)}</td></tr>`}).join("");
