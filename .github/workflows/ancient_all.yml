@@ -1,0 +1,50 @@
+name: 2006-2020 과거 거래 수집 (백테스트용)
+# 사이트 갱신과 분리된 수집. 결과는 main 이 아니라 ancient-<번호> 브랜치에만 저장(용량 분리).
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: "실행할 분할 번호 목록(JSON)"
+        default: "[0,1,2,3,4,5]"
+permissions:
+  contents: write
+jobs:
+  ancient:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(github.event.inputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 이전 진행분 불러오기(있으면)
+        run: |
+          mkdir -p data/ancient
+          if git ls-remote --exit-code --heads origin ancient-${{ matrix.shard }} >/dev/null 2>&1; then
+            git fetch -q origin ancient-${{ matrix.shard }}
+            git archive FETCH_HEAD | tar -x -C data/ancient
+            gunzip -f data/ancient/*.csv.gz 2>/dev/null || true
+            ls data/ancient | wc -l
+          fi
+      - name: 수집
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          SHARD: ${{ matrix.shard }}
+          NSHARD: "6"
+          MAX_MINUTES: "320"
+        run: python scripts/collect_ancient.py
+      - name: 별도 브랜치(ancient-${{ matrix.shard }})에 저장
+        if: always()
+        run: |
+          mkdir -p /tmp/aout; cp data/ancient/*.months /tmp/aout/ 2>/dev/null || true
+          for f in data/ancient/*.csv; do [ -f "$f" ] && gzip -c "$f" > "/tmp/aout/$(basename "$f").gz"; done
+          git config user.name "daily-bot"; git config user.email "daily-bot@users.noreply.github.com"
+          git reset --hard -q
+          git switch --orphan ancient-${{ matrix.shard }}
+          git rm -rf -q . 2>/dev/null || true
+          rm -rf data scripts
+          cp -r /tmp/aout/. .
+          git add -A
+          git commit -qm "2006-2020 과거 거래 shard ${{ matrix.shard }}"
+          git push -f origin ancient-${{ matrix.shard }}
