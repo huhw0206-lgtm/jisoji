@@ -305,7 +305,11 @@ def build(folder, region):
                         _x12=_td[(_td.ym>=M13S)&(_td.ym<=CUR)]; _dw=12
                         if len(_x12)>=5: _ddp=_med(_x12); _dn=len(_x12)
                 _ok=None if (_dp is None or _ddp is None or _gg is None) else int(_dp>_ddp>_gg)
-                cond=[_dp and round(_dp),_ddp and round(_ddp),_gg and round(_gg),_ok,_dn,_dw]
+                # 단지 12개월 가격 변화(%): 같은 평형 직전 3개월(직전 달 포함) 중위 평당가 ÷ 12개월 전 같은 3개월 중위 − 1 (각 구간 2건 이상일 때만). 1~2단계 통과의 2단계(과열 제외)에 씀
+                _pa=_gp.assign(_p=_gp.amt/_gp.pyeong)
+                _pc=_pa[_pa.ym.isin([mm(CUR,k_) for k_ in (-3,-2,-1)])]._p; _pb=_pa[_pa.ym.isin([mm(CUR,k_) for k_ in (-15,-14,-13)])]._p
+                _pm12=round((float(_pc.median())/float(_pb.median())-1)*100,1) if len(_pc)>=2 and len(_pb)>=2 else None
+                cond=[_dp and round(_dp),_ddp and round(_ddp),_gg and round(_gg),_ok,_dn,_dw,_pm12]
                 ex=[None]*5
                 if rp is not None: ex[0]=float(rp.ar); ex[1]=f"{rp.ym[:4]}-{rp.ym[4:]}-{int(rp.dealDay):02d}"; ex[3]=str(rp.floor)
                 if rj is not None: ex[2]=f"{rj.ym[:4]}-{rj.ym[4:]}-{int(rj.dealDay):02d}"; ex[4]=str(rj.floor)+"층"+(" · "+rj.contractType if isinstance(rj.contractType,str) else "")

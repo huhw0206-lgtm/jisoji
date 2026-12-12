@@ -203,7 +203,7 @@ function toObj(a){
   o.sum=o.s.reduce((x,y)=>x+y,0);
   o.P=a[39]!=null?a[39]:(o.gap!=null&&o.jr!=null&&o.jr<100)?o.gap/(1-o.jr/100):null;
   o.J=a[40]!=null?a[40]:o.P!=null&&o.gap!=null?o.P-o.gap:null;
-  o.pu=a[29];o.pn=a[41];o.jn=a[42];o.ty=a[24];o.pd=a[25];o.jd=a[26];o.pf=a[27];o.jf=a[28];o.bl=a[43];o.pl=a[44];o.na=a[45];o.no=a[46];o.cd=a[47];o.cn=a[48];o.cg=a[49];o.ck=a[50];o.cnn=a[51];o.cw=a[52];
+  o.pu=a[29];o.pn=a[41];o.jn=a[42];o.ty=a[24];o.pd=a[25];o.jd=a[26];o.pf=a[27];o.jf=a[28];o.bl=a[43];o.pl=a[44];o.na=a[45];o.no=a[46];o.cd=a[47];o.cn=a[48];o.cg=a[49];o.ck=a[50];o.cnn=a[51];o.cw=a[52];o.pm12=a[53]==null?null:a[53];
   o.pub=o.pmax;
   /* 1주택 취득 기준 취득세(지방교육세 포함): 6억 이하 1.1%, 6~9억 구간 누진, 9억 초과 3.3%, 전용 85㎡ 초과(공급 약 34평↑)는 농어촌특별세 0.2% 추가. 투자금=갭+취득세 */
   o.tax=null;o.inv=null;
@@ -254,7 +254,7 @@ $("p1").innerHTML=`<div class="bk"><h3>단소지수 (합계)</h3>${SUMB.map((s,i
   GN.map(([n,k])=>`<div class="bk"><h3>${n}</h3><div class="gr">${[1,2,3,4,5].map(g=>`<label class="chk"><input type="checkbox" data-g="${k}" data-v="${g}"> ${g}</label>`).join("")}</div></div>`).join("")+
   `<p class="msg" style="grid-column:1/-1;margin:0">아무것도 선택하지 않으면 전체입니다. 같은 항목에서 여러 개를 고르면 하나라도 맞는 단지가 나옵니다.</p>`;
 $("p2").innerHTML=BK.filter(b=>b.panel===2).map(bkHtml).join("");
-$("p3").innerHTML=BK.filter(b=>b.panel===3).map(bkHtml).join("")+`<div class="bk"><h3>동</h3><div id="dongBox"></div></div>`+`<div class="bk"><h3>1~2단계 통과</h3><label class="chk"><input type="checkbox" data-g12="1"> 통과</label><label class="chk"><input type="checkbox" data-g12="0"> 미통과</label><label class="chk"><input type="checkbox" data-g12="n"> 판정불가</label><p class="msg" style="margin:6px 0 0;font-size:12px">1단계(지역): 직전 달 거래량지수 3점 이상·합계 12점 이상·6개월 가격 변화 0 초과 / 2단계(단지): 거래량 점수 4점 이상. 둘 다 맞아야 통과.</p></div>`+`<div class="bk"><h3>단지>동>구 평당가</h3><label class="chk"><input type="checkbox" data-ck="1"> 충족</label><label class="chk"><input type="checkbox" data-ck="0"> 미충족</label><label class="chk"><input type="checkbox" data-ck="n"> 판정불가</label></div>`;
+$("p3").innerHTML=BK.filter(b=>b.panel===3).map(bkHtml).join("")+`<div class="bk"><h3>동</h3><div id="dongBox"></div></div>`+`<div class="bk"><h3>1~2단계 통과</h3><label class="chk"><input type="checkbox" data-g12="1"> 통과</label><label class="chk"><input type="checkbox" data-g12="0"> 미통과</label><label class="chk"><input type="checkbox" data-g12="n"> 판정불가</label><p class="msg" style="margin:6px 0 0;font-size:12px">1단계(지역): 직전 달 거래량지수 4점 이상 + 지역 12개월 가격 변화 +0.9% 이상 / 2단계(단지): 단지 12개월 가격 상승 13% 이하(과열 제외). 둘 다 맞아야 통과.</p></div>`+`<div class="bk"><h3>단지>동>구 평당가</h3><label class="chk"><input type="checkbox" data-ck="1"> 충족</label><label class="chk"><input type="checkbox" data-ck="0"> 미충족</label><label class="chk"><input type="checkbox" data-ck="n"> 판정불가</label></div>`;
 document.querySelectorAll("[data-ck]").forEach(c=>c.onchange=()=>{c.checked?cksel.add(c.dataset.ck):cksel.delete(c.dataset.ck);render()});
 document.querySelectorAll("[data-g12]").forEach(c=>c.onchange=()=>{c.checked?gsel12.add(c.dataset.g12):gsel12.delete(c.dataset.g12);render()});
 function drawRegions(){
@@ -332,15 +332,16 @@ const wSet=()=>new Set(WL.map(x=>x.k));
 const wSave=()=>{try{localStorage.setItem("dan_watch_v1",JSON.stringify(WL))}catch(_){}try{window.__cloudPush&&window.__cloudPush("watch")}catch(_){}try{if(window.__watchShow&&location.hash==="#watch")window.__watchShow()}catch(_){}};
 const isW=o=>WL.some(x=>x.k===wKey(o));
 function wToggle(o){const k=wKey(o),i=WL.findIndex(x=>x.k===k);if(i>=0)WL.splice(i,1);else WL.push({k,nm:o.nm,rg:o.rg,dg:o.dg,py:o.py,at:Date.now()});wSave()}
-/* 1~2단계 통과: 1단계(지역) = 직전 달 거래량지수 3점 이상 · 합계 12점 이상 · 6개월 가격 변화(3개월 평균 평단가 기준) 0 초과 / 2단계(단지) = 거래량 점수 4점 이상.
-   직전 달을 쓰는 이유: 마지막 달은 신고가 덜 들어와 거래량이 낮게 잡힘. 지역 자료가 없으면 판정불가(-). 근거: 2006~2025년 지역 지수·2021~2025년 단지 거래 과거 검증(12개월 뒤 -5%/-10% 이하 실패율) */
+/* 1~2단계 통과: 1단계(지역) = 직전 달 거래량지수 4점 이상 · 지역 12개월 가격 변화(3개월 평균 평단가 기준) +0.9% 이상 / 2단계(단지) = 같은 평형 12개월 가격 상승 13% 이하(이미 많이 오른 단지 제외).
+   직전 달을 쓰는 이유: 마지막 달은 신고가 덜 들어와 거래량이 낮게 잡힘. 지역 자료가 없거나 단지 12개월 변화를 못 구하면 판정불가(-).
+   근거: 2006~2025년 전 지역 단지·평형 약 103만 건, 지표 20개 조합 약 13만 개 규칙 전수 검토 + 국면 하나씩 빼고 확인(12개월 뒤 -10% 이하 실패율). 과거 통과 때 실패율 0.8~2.4%(전체 4~25%). */
 const g1Calc=o=>{try{const A=(typeof ALL!=="undefined"&&ALL&&ALL.r)?ALL:(typeof SEED!=="undefined"?SEED:null);if(!A)return null;
-  const R=A.r[o.rg],M=A.m||(typeof DATA!=="undefined"?DATA.m:null);if(!R||!M||!R.v||!R.t||!R.p)return null;
-  const i=M.length-2;if(i<8)return null;
+  const R=A.r[o.rg],M=A.m||(typeof DATA!=="undefined"?DATA.m:null);if(!R||!M||!R.v||!R.p)return null;
+  const i=M.length-2;if(i<14)return null;
   const mean=e=>{let q=0,c=0;for(let k=e-2;k<=e;k++){const x=R.p[k];if(x!=null&&x>0){q+=x;c++}}return c>=2?q/c:null};
-  const v=R.v[i],t=R.t[i],a=mean(i),b=mean(i-6);if(v==null||t==null||a==null||b==null)return null;
-  const r6=a/b-1;return{v,t,r6,m:M[i],ok:(v>=3&&t>=12&&r6>0)?1:0}}catch(_){return null}};
-const gStage=o=>{if(o._g===undefined)o._g=g1Calc(o);const g=o._g;if(!g)return null;return g.ok&&o.s[3]>=4?1:0};
+  const v=R.v[i],a=mean(i),b=mean(i-12);if(v==null||a==null||b==null)return null;
+  const r12=a/b-1;return{v,r12,m:M[i],ok:(v>=4&&r12>=0.0085)?1:0}}catch(_){return null}};
+const gStage=o=>{if(o._g===undefined)o._g=g1Calc(o);const g=o._g;if(!g)return null;if(!g.ok)return 0;if(o.pm12==null)return null;return o.pm12<=13?1:0};
 const COLS=[
  ["st","★",o=>isW(o)?1:0,o=>`<button type="button" data-star="1" aria-pressed="${isW(o)}" title="${isW(o)?"모니터링 단지에서 빼기":"모니터링 단지에 담기"}" style="border:0;background:none;cursor:pointer;font-size:20px;line-height:1;padding:2px 4px;color:${isW(o)?"#f5a300":"#b4bccb"}">${isW(o)?"★":"☆"}</button>`],
  ["nm","단지 (지역)",o=>o.nm,o=>`${esc(o.nm)}<small>${esc(o.rg)} ${esc(o.dg)}</small>`,1],
@@ -349,7 +350,7 @@ const COLS=[
  ["py","평형 (세대수)",o=>o.py,o=>`${o.py}평<small>${o.hh}세대</small>`],
  ["age","입주 (연차)",o=>o.age,o=>`${esc(o.ym)}<small>${o.age}년차</small>`],
  ["ppp","평당가 (평당가율)",o=>o.ppp,o=>o.ppp==null?"-":`${o.ppp.toLocaleString()}<small>${o.pr}%</small>`],
- ["g12","1~2단계 통과",o=>{const x=gStage(o);return x==null?-1:x},o=>{const x=gStage(o);return x==null?"-":x?"<b style='color:#1f8a4c'>통과</b>":"미통과"},0,o=>{const g=o._g;return g?`1단계(지역, ${g.m} 기준) 거래량지수 ${g.v}점(3 이상 ${g.v>=3?"O":"X"}) · 합계 ${g.t}점(12 이상 ${g.t>=12?"O":"X"}) · 6개월 가격 변화 ${(g.r6*100).toFixed(1)}%(0 초과 ${g.r6>0?"O":"X"}) / 2단계(단지) 거래량 점수 ${o.s[3]}점(4 이상 ${o.s[3]>=4?"O":"X"})`:"지역 지수 자료가 없어 판정할 수 없습니다"}],
+ ["g12","1~2단계 통과",o=>{const x=gStage(o);return x==null?-1:x},o=>{const x=gStage(o);return x==null?"-":x?"<b style='color:#1f8a4c'>통과</b>":"미통과"},0,o=>{const g=o._g;if(!g)return "지역 지수 자료가 없어 판정할 수 없습니다";const p=o.pm12;return `1단계(지역, ${g.m} 기준) 거래량지수 ${g.v}점(4 이상 ${g.v>=4?"O":"X"}) · 지역 12개월 가격 변화 ${(g.r12*100).toFixed(1)}%(+0.9% 이상 ${g.r12>=0.0085?"O":"X"}) / 2단계(단지) 단지 12개월 가격 변화 ${p==null?"자료 부족(같은 평형 거래 2건 미만)":p+"%(13% 이하 "+(p<=13?"O":"X")+")"}`}],
  ["ck","단지>동>구",o=>o.ck==null?-1:o.ck,o=>o.ck==null?"-":o.ck?"<b style='color:#1f8a4c'>충족</b>":"미충족",0,o=>`단지 ${o.cd==null?"-":F(Math.round(o.cd/1.3))} · 동 ${o.cn==null?"-":F(Math.round(o.cn/1.3))}(${o.cnn||0}건·${o.cw||6}개월) · 구 ${o.cg==null?"-":F(Math.round(o.cg/1.3))} (만원/공급평, 같은 평형대 최근 6개월 중위값)`],
  ["s0","세대수",o=>o.s[0],o=>chip(o.s[0]),0,T[0]],["s1","연식",o=>o.s[1],o=>chip(o.s[1]),0,T[1]],["s2","평당가",o=>o.s[2],o=>chipN(o,2),0,T[2]],["s3","거래량",o=>o.s[3],o=>chipN(o,3),0,T[3]],["s4","실거래가",o=>o.s[4],o=>chipN(o,4),0,T[4]],
  ["sum","단소지수",o=>o.sum,o=>`<span class="sum chip g${o.sum<=9?1:o.sum<=13?2:o.sum<=17?3:o.sum<=21?4:5}">${o.sum}</span>`,0,TS],
