@@ -254,7 +254,7 @@ def build(folder, region):
                1 if pr is None or pr<=70 else 2 if pr<=100 else 3 if pr<=130 else 4 if pr<160 else 5,
                1 if tr<=0.6 else 2 if tr<=1.2 else 3 if tr<=1.8 else 4 if tr<=2.4 else 5,
                1 if dr is None or dr<=1 else 2 if dr<=7 else 3 if dr<=12 else 4 if dr<=19 else 5]
-            # 매매·전세 시세: 같은 평형(전용면적 묶음) 거래만, 가장 최근 거래 1건 기준. 평형마다 한 행.
+            # 매매·전세 시세: 같은 평형(전용면적 묶음) 거래만, 최근 3개월 중앙값(robust 참고). 평형마다 한 행.
             keep=[(ar0,ar0,int((g.ar.map(_key)==ar0).sum()))] if ar0 is not None else [(None,None,0)]
             split=True
             def latest(df,c_):
@@ -265,9 +265,26 @@ def build(folder, region):
                 if not n: return None,0
                 q=q.assign(dd=q.dealDay.astype(int))
                 return q.sort_values(["ym","dd"]).iloc[-1],n
+            def robust(df,c_,col):
+                # 시세 = 같은 평형 최근 3개월(직전 2개월+이번 달) 거래의 중앙값. 1~2층(저층)은 다른 거래가 2건 이상 남을 때만 제외.
+                # 3개월 거래가 2건 미만이면 최근 12개월 중 가장 최근 3건의 중앙값. (값, 사용 건수)
+                if c_[0] is None or not len(df): return None,0
+                q=df[(df.ar.map(_key)==c_[0])&(df.ym>=M12S)&(df.ym<=CUR)]
+                if "ol" in q.columns and (~q.ol).any(): q=q[~q.ol]
+                if not len(q): return None,0
+                q=q.assign(dd=q.dealDay.astype(int)).sort_values(["ym","dd"])
+                def nolow(z):
+                    if "floor" in z.columns:
+                        fl=pd.to_numeric(z.floor,errors="coerce"); hi=z[~(fl<=2)]
+                        if len(hi)>=2: return hi
+                    return z
+                r3=nolow(q[q.ym>=mm(CUR,-2)])
+                if len(r3)>=2: return float(r3[col].median()),len(r3)
+                r3=nolow(q).tail(3)
+                return float(r3[col].median()),len(r3)
             for c_ in keep:
                 rp,pn=latest(gb,c_); rj,jn=latest(gr if bd is None else gr[gr.bd==bd],c_)
-                P=float(rp.amt) if rp is not None else None; J=float(rj.dep) if rj is not None else None
+                P,pn=robust(gb,c_,"amt"); J,jn=robust(gr if bd is None else gr[gr.bd==bd],c_,"dep")
                 gap=round(P-J) if P and J else None; jr=round(J/P*100,1) if P and J else None
                 pyx=round(((c_[0]+c_[1])/2)*1.3/3.3058) if c_[0] is not None else py
                 # 평당가: 그 평형의 가장 최근 매매가 ÷ 공급평(전용×1.3÷3.3058). 평당가율은 같은 구간 시군구 평균과 같은 전용평 기준으로 비교(배율 무관).
@@ -311,8 +328,7 @@ def build(folder, region):
                 _pm12=round((float(_pc.median())/float(_pb.median())-1)*100,1) if len(_pc)>=2 and len(_pb)>=2 else None
                 cond=[_dp and round(_dp),_ddp and round(_ddp),_gg and round(_gg),_ok,_dn,_dw,_pm12]
                 ex=[None]*5
-                if rp is not None: ex[0]=float(rp.ar); ex[1]=f"{rp.ym[:4]}-{rp.ym[4:]}-{int(rp.dealDay):02d}"; ex[3]=str(rp.floor)
-                if rj is not None: ex[2]=f"{rj.ym[:4]}-{rj.ym[4:]}-{int(rj.dealDay):02d}"; ex[4]=str(rj.floor)+"층"+(" · "+rj.contractType if isinstance(rj.contractType,str) else "")
+                if rp is not None: ex[0]=float(rp.ar)      # 시세 칸 아래에는 "N건 중앙값"으로 표시(거래일·층은 null)
                 bl0='전체(최근 12개월 거래 없음)' if bd is None else ['전용 60㎡ 이하','전용 60~85㎡','전용 85~135㎡','전용 135㎡ 초과'][bd]
                 _dup=ar0 is not None and kt and sum(1 for z_ in kt if round(z_[0],2)==round(ar0,2))>1
                 bl=bl0+((f" · {ar0:.4f}㎡형" if _dup else f" · {round(ar0,2):g}㎡형") if ar0 is not None else "")
