@@ -45,6 +45,7 @@
 </style>
 <div class="view" id="viewBiz" hidden>
   <h1 id="bz_title">월간 보고서</h1>
+  <div class="bz-sec" id="bz_new"></div>
   <div class="bz-sec" id="bz_sig"></div>
   <div class="bz-rng" id="bz_rng"></div>
   <div id="bz_body"></div>
@@ -129,6 +130,12 @@ function sigPol(c){const now=new Date(),cur=now.getFullYear()*12+now.getMonth();
 const srcA=x=>x.u&&/^https?:\/\//.test(x.u)?`<a class="src" href="${x.u}" target="_blank" rel="noopener noreferrer">${x.s||"출처"}↗</a>`:"";
 const sgCls=g=>g>0?"sg-up":g<0?"sg-dn":"sg-eq",sgTxt=g=>g>0?"▲ 상승시그널":g<0?"▼ 하락시그널":"– 중립";
 function polList(items){return `<details><summary>정책 흐름 보기 (${items.length}건)</summary><ul class="pl">`+items.map(x=>`<li><span class="pm">${x.ym?x.ym.replace("-","."):"-"}</span><span><span class="${sgCls(x.d)}">${x.d>0?"▲":x.d<0?"▼":"–"}</span> ${x.t}${srcA(x)}${x.n?`<small>${x.n}</small>`:""}</span></li>`).join("")+`</ul></details>`}
+/* 가장 최근 정책: 정책 목록에서 날짜(제목 끝의 "(월.일)", 없으면 해당 월 말일 취급)가 가장 늦은 1건 */
+function drawNew(){
+  const key=x=>{if(!x.ym)return 0;const [y,mo]=x.ym.split("-").map(Number),m=(x.t||"").match(/\((\d{1,2})\.(\d{1,2})\)\s*$/);return y*10000+mo*100+(m&&+m[1]===mo?+m[2]:31)};
+  const L=(POL.items||[]).filter(x=>x.ym).slice().sort((a,b)=>key(b)-key(a)),x=L[0],CN={demand:"수요정책",loan:"대출",tax:"세금"};
+  if(!x){$("bz_new").innerHTML="";return}
+  $("bz_new").innerHTML=`<div class="bz-hd"><span class="bz-nm">가장 최근 정책</span><span class="bz-sum"><small>정책 갱신 ${POL.updated||"-"}</small></span></div><div style="margin-top:8px"><b>${CN[x.c]||"정책"}</b> · <span class="${sgCls(x.d)}">${x.d>0?"▲ 상승시그널":x.d<0?"▼ 하락시그널":"– 중립"}</span><div style="margin-top:4px">${x.t}${srcA(x)}</div>${x.n?`<div class="bz-note" style="margin-top:4px">${x.n}</div>`:""}</div>`}
 function drawSig(){
   const rows=[["내수경기",sigCoin()],["기준금리",sigRate()],["유동성",sigLf()]],P=[["수요정책","demand"],["대출","loan"],["세금","tax"]];
   const out=[];rows.forEach(([n,r])=>out.push(`<tr><td>${n}</td><td class="${r?sgCls(r.sg):""}">${r?sgTxt(r.sg):"-"}</td><td>${r?r.tx:"데이터 없음"}</td></tr>`));
@@ -158,7 +165,7 @@ function draw(){
   $("bz_rng").innerHTML="<span>그래프 기간</span>"+[[36,"3년"],[60,"5년"],[120,"10년"],[0,"전체"]].map(([n,t])=>`<button data-n="${n}" aria-pressed="${n===RNG}">${t}</button>`).join("");
   $("bz_rng").querySelectorAll("button").forEach(b=>b.onclick=()=>{RNG=+b.dataset.n;draw()});
   bindTips();
-  drawSig();
+  drawNew();drawSig();
 }
 draw();
 })();
