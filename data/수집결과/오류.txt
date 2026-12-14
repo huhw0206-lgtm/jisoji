@@ -1024,3 +1024,5 @@
 2026-11-30 경남 양산시: [오류] resultCode=gw 04 / HTTP 에러 / HTTP_ERROR
 주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
 (키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
+2026-12-15 서울 동대문구: [오류] 호출 실패: Remote end closed connection without response
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent
