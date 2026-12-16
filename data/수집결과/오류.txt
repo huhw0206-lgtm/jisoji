@@ -1026,3 +1026,5 @@
 (키 종류 Decoding/Encoding, 활성화 대기, 사용량 초과, 주소 오타를 확인하세요)
 2026-12-15 서울 동대문구: [오류] 호출 실패: Remote end closed connection without response
 주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent
+2026-12-17 서울 중구: [오류] 호출 실패: Remote end closed connection without response
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent
