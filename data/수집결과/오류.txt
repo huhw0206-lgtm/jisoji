@@ -1028,3 +1028,5 @@
 주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent
 2026-12-17 서울 중구: [오류] 호출 실패: Remote end closed connection without response
 주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent
+2026-12-18 전북 전주시 완산구: [오류] 호출 실패: Remote end closed connection without response
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
