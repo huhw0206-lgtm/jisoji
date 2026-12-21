@@ -26,16 +26,21 @@ def run(name):
     have = set(open(mpath).read().split()) if os.path.exists(mpath) else set()
     todo = [m for m in months() if m not in have]
     if not todo: return
-    new = not os.path.exists(path)
+    new = not os.path.exists(path); fails = 0
     for ym in todo:
         if time.time() - T0 > LIM: raise Stop("시간 한도")
         got = None
-        for tr in range(6):        # 일시적인 응답 지연(timed out)·서버 오류는 쉬었다가 다시 시도 (한도 초과는 바로 중단)
+        for tr in range(3):        # 일시적인 응답 지연(timed out)·서버 오류는 쉬었다가 다시 시도 (한도 초과는 바로 중단)
             try: got = cy.paged(cy.URL_RENT, {"LAWD_CD": code, "DEAL_YMD": ym}); break
             except SystemExit as e:
                 msg = str(e)
-                if ("한도" in msg or "LIMITED" in msg.upper() or "resultCode=22" in msg) or tr == 5: raise Stop(f"API 중단: {msg[:200]}")
-                print(f"  재시도 {tr+1}: {msg[:80]}", flush=True); time.sleep(60 * (tr + 1))
+                if ("한도" in msg or "LIMITED" in msg.upper() or "resultCode=22" in msg): raise Stop(f"API 중단: {msg[:200]}")
+                print(f"  재시도 {tr+1}: {msg[:80]}", flush=True); time.sleep(30 * (tr + 1))
+        if got is None:            # 이 달은 건너뛰고 다음 달로 (끝낸 달 목록에 안 넣으므로 다시 실행하면 이어서 받음)
+            fails += 1; print(f"  건너뜀 {name} {ym} (연속 {fails})", flush=True)
+            if fails >= 4: print(f"  {name}: 연속 실패 4회 → 이 지역은 다음 실행으로 미룸", flush=True); return
+            continue
+        fails = 0
         with open(path, "a", encoding="utf-8", newline="") as f:
             w = csv.DictWriter(f, COLS)
             if new: w.writeheader(); new = False
