@@ -6,6 +6,12 @@ on:
       shards:
         description: "실행할 분할 번호 목록(JSON)"
         default: "[0,1,2,3,4,5]"
+      start:
+        description: "시작 계약월(YYYYMM)"
+        default: "201101"
+      end:
+        description: "끝 계약월(YYYYMM)"
+        default: "202012"
 permissions:
   contents: write
 jobs:
@@ -32,6 +38,8 @@ jobs:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           SHARD: ${{ matrix.shard }}
           NSHARD: "6"
+          START: ${{ github.event.inputs.start }}
+          END: ${{ github.event.inputs.end }}
           MAX_MINUTES: "320"
         run: python scripts/collect_ancient_rent.py
       - name: 별도 브랜치(ancient-rent-${{ matrix.shard }})에 저장
