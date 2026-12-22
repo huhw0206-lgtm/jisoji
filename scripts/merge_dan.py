@@ -143,7 +143,11 @@ except Exception as _e:
     print("입주 예정 물량 반영 건너뜀:",_e)
 dan=open(J("build","dan_all.json"),encoding="utf-8").read().strip()
 assert S.count("__DATA__")==1 and S.count("__DANDATA__")==1
-F=S.replace("__DATA__",seed).replace("__DANDATA__",dan)
+try:
+    _ip=open(J("data","ipju_monthly.json"),encoding="utf-8").read().strip()
+except Exception as _e:
+    print("월별 입주 자료 없음:",_e); _ip='{"asof":"","r":{}}'
+F=S.replace("__DATA__",seed).replace("__DANDATA__",dan).replace("__IPJUDATA__",_ip)
 # ---- 단독 사이트(GitHub Pages)용 문서 뼈대: 아티팩트에서는 자동으로 붙던 doctype·문자셋·모바일 viewport·기본 리셋
 SKEL=('<!doctype html>\n<html lang="ko"><head><meta charset="utf-8">'
       '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'

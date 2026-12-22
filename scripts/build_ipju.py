@@ -36,3 +36,20 @@ d['rg']=d.주소.map(reg);d['y']=d.입주예정월//100
 print('매핑 세대',d[d.rg.notna()].세대수.sum(),'/',d.세대수.sum());print(d[d.rg.isna()].groupby(d.주소.str.split().str[:3].str.join(' ')).세대수.sum().sort_values(ascending=False).head(10).to_string())
 out={rg:{'2027':int(d[(d.rg==rg)&(d.y==2027)].세대수.sum())} for rg in R}
 json.dump({'asof':'2026-08-31','note':'입주예정물량 공개용 목록을 시군구에 연결한 2027년 입주 예정 세대수(전 지역, 목록에 없으면 0). 2028년은 상반기만 있어 제외','r':out},open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','ipju_plan.json'),'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+
+# ---- 월별 입주 세대수(지역분석 '입주 물량' 그래프용) -> data/ipju_monthly.json
+# k: 과거 = K-apt 단지 사용승인일(YYYYMM)별 세대수(K-apt 등록 단지만), p: 예정 = 입주예정물량 목록의 입주예정월별 세대수
+mon={}
+for rg in R:
+    D=os.path.join('data','수집결과',rg,'apt_bass.csv');k={}
+    if os.path.exists(D) and os.path.getsize(D)>100:
+        try:
+            a=pd.read_csv(D,dtype=str,usecols=['kaptUsedate','hoCnt']).dropna()
+            a['ym']=a.kaptUsedate.str[:6];a['h']=pd.to_numeric(a.hoCnt,errors='coerce')
+            a=a[a.ym.str.fullmatch(r'\d{6}')&a.h.notna()]
+            k={m:int(h) for m,h in a.groupby('ym').h.sum().items() if h>0 and '201301'<=m<='202608'}
+        except Exception as e:print('apt_bass 실패',rg,e)
+    pp=d[(d.rg==rg)&(d.입주예정월>=202608)].groupby('입주예정월').세대수.sum()
+    mon[rg]={'k':k,'p':{str(int(m)):int(h) for m,h in pp.items() if h>0}}
+json.dump({'asof':'2026-08-31','r':mon},open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','ipju_monthly.json'),'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+print('월별 입주 저장',sum(len(v['k']) for v in mon.values()),'(과거 월 수)',sum(len(v['p']) for v in mon.values()),'(예정 월 수)')
