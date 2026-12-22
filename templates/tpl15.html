@@ -55,7 +55,7 @@ h1{font-size:22px;margin:0;font-weight:700;text-wrap:balance}
 .leg i{width:18px;height:0;border-top:3px solid var(--c);display:inline-block;border-radius:2px}
 .leg i.bar{height:10px;border:0;background:linear-gradient(90deg,var(--bar-up) 50%,var(--bar-down) 50%);width:16px;border-radius:2px}
 .leg button[aria-pressed="false"]{opacity:.4;text-decoration:line-through}
-.cbox{position:relative}.cbox.top{height:300px}.cbox.bot{height:400px}.cbox.ip{height:260px}.ipj{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}.ipj .ctitle{margin:0 0 6px}.ipl{margin:0 0 6px;display:flex;flex-wrap:wrap;gap:4px 14px}.ipl span{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.cbox{position:relative}.cbox.top{height:300px}.cbox.bot{height:400px}.cbox.ip{height:260px}.ipj{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}.ipj .ctitle{margin:0 0 6px}.ipt{position:absolute;pointer-events:none;z-index:3;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:3px;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:6px 9px;font-size:12px;line-height:1.55;white-space:nowrap;transition:opacity .08s}.ipt .tt{color:var(--mute);font-size:11px;margin-bottom:1px}.ipt i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}.ipt b{font-weight:700}
 @media (max-width:600px){.cbox.top{height:260px}.cbox.bot{height:340px}.tile b{font-size:18px}h1{font-size:19px}}
 .tabs{display:flex;gap:4px;overflow-x:auto;min-width:0;padding-bottom:3px}
 .tabs button{flex:0 0 auto;font:inherit;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:8px;padding:6px 12px;cursor:pointer;font-variant-numeric:tabular-nums}
@@ -250,8 +250,7 @@ table.at tbody tr:hover td{filter:brightness(.96)}
     <p class="note" style="margin-top:8px">그래프를 가로로 드래그하면 마우스 옆에 그 구간의 매매가·전세가 변동이 뜹니다.</p>
     <div class="ipj">
       <h3 class="ctitle" id="ipT">입주 물량과 수요량</h3>
-      <div class="leg ipl" id="ipL"><span><i style="--c:var(--r1)"></i>연별 입주량(면)</span><span><i style="--c:var(--r2)"></i>연별 수요량(선)</span><span><i class="bar" style="background:var(--r3)"></i>단지 입주 월별·과거</span><span><i class="bar" style="background:var(--r4)"></i>단지 입주 월별·예정</span></div>
-      <div class="cbox ip"><canvas id="cvI" role="img" aria-label="연별 입주량 면 그래프, 연별 수요량 선, 월별 단지 입주 세대수 막대 그래프"></canvas></div>
+      <div class="cbox ip"><canvas id="cvI" role="img" aria-label="년별 입주량 면 그래프, 년별 수요량 선, 월별 입주량 막대 그래프"></canvas><div id="ipTip" class="ipt" style="opacity:0"></div></div>
       <p class="note" id="ipN"></p>
     </div>
   </section>
@@ -523,6 +522,23 @@ $("#listGu").addEventListener("click",e=>{const b=e.target.closest("button");if(
 function openOnly(w){pairs.forEach(([b,p])=>{const o=p===w;p.hidden=!o;b.setAttribute("aria-expanded",o)});if(w===pop){scrollSel(LA);scrollSel(LB)}}
 rbtn.addEventListener("click",()=>openOnly(rpop.hidden?rpop:null));
 let cI=null;
+const IPC={blue:"#6ea8e8",red:"#e04a4f",teal:"#7cc4b8"};
+function ipTip(ch){const box=$("#ipTip");const t=ch.tooltip;
+  if(!t||t.opacity===0||!t.dataPoints||!t.dataPoints.length){box.style.opacity=0;return}
+  const i=t.dataPoints[0].dataIndex,L=ch.data.labels,ds=ch.data.datasets,rows=[];
+  const add=(c,n,v)=>rows.push(`<div><i style="background:${c}"></i>${n}: <b>${fmt(v)}세대</b></div>`);
+  if(ds[0].data[i]!=null)add(IPC.blue,"년별 입주량",ds[0].data[i]);
+  if(ds[1].data[i]!=null)add(IPC.red,"년별 수요량",ds[1].data[i]);
+  if(L[i]<="2028-06")add(IPC.teal,"월별 입주량",ds[2].data[i]||0);
+  box.innerHTML=`<div class="tt">${L[i]}</div>${rows.join("")}`;box.style.opacity=1;
+  const w=box.offsetWidth,h=box.offsetHeight,cw=ch.canvas.clientWidth;
+  let x=t.caretX-w-14;if(x<4)x=t.caretX+14;if(x+w>cw-4)x=cw-w-4;
+  box.style.left=x+"px";box.style.top=Math.max(4,ch.chartArea.top+6)+"px"}
+const ipHover={id:"ipHover",afterDatasetsDraw(ch){const act=ch.tooltip&&ch.tooltip.getActiveElements?ch.tooltip.getActiveElements():[];if(!act.length)return;
+  const i=act[0].index,{ctx,chartArea:a}=ch,x=ch.scales.x.getPixelForValue(i);ctx.save();
+  ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--mute").trim()||"#888";ctx.globalAlpha=.55;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,a.top);ctx.lineTo(x,a.bottom);ctx.stroke();ctx.globalAlpha=1;
+  [[0,IPC.blue],[1,IPC.red]].forEach(([k,col])=>{const v=ch.data.datasets[k].data[i];if(v==null)return;const y=ch.scales.y.getPixelForValue(v);
+    ctx.fillStyle=col;ctx.globalAlpha=.28;ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill()});ctx.restore()}};
 function drawIpju(){const cv=$("#cvI");if(!cv||typeof Chart==="undefined")return;
   const r=ALL.r[region],mm=IPJU.r[region]||{k:{},p:{}},Y0=2013,Y1=2028,L=[];
   for(let y=Y0;y<=Y1;y++)for(let m=1;m<=12;m++)L.push(y+"-"+String(m).padStart(2,"0"));
@@ -530,22 +546,20 @@ function drawIpju(){const cv=$("#cvI");if(!cv||typeof Chart==="undefined")return
   let lastD=null;for(let y=2006;y<=2030;y++){const v=yv(r.yd,y);if(v)lastD=y}
   const yi=L.map(l=>{const y=+l.slice(0,4);return y<=2027?yv(r.yi,y):null});
   const yd=L.map(l=>{const y=+l.slice(0,4);const v=yv(r.yd,y);return v?v:(lastD&&y>lastD?yv(r.yd,lastD):null)});
-  const ky=L.map(l=>{const k=l.replace("-","");return k<="202607"?(mm.k[k]||null):null});
-  const pl=L.map(l=>{const k=l.replace("-","");return k>="202608"?(mm.p[k]||null):null});
+  const mo=L.map(l=>{const k=l.replace("-","");return (k<="202607"?mm.k[k]:mm.p[k])||null});
   const ds=[
-   {type:"line",label:"연별 입주량",data:yi,stepped:"middle",fill:"origin",borderColor:()=>C.r1,backgroundColor:()=>C.r1+"33",borderWidth:1.5,pointRadius:0,order:3,spanGaps:false},
-   {type:"line",label:"연별 수요량",data:yd,borderColor:()=>C.r2,backgroundColor:()=>C.r2,borderWidth:2,pointRadius:0,order:2,stepped:"middle"},
-   {type:"bar",label:"단지 입주(월·과거, K-apt 사용승인)",data:ky,backgroundColor:()=>C.r3,borderWidth:0,barThickness:3,order:1},
-   {type:"bar",label:"단지 입주(월·예정)",data:pl,backgroundColor:()=>C.r4,borderWidth:0,barThickness:3,order:1}];
+   {type:"line",label:"년별 입주량",data:yi,fill:"origin",borderColor:IPC.blue,borderWidth:1,pointRadius:0,pointHoverRadius:0,order:3,
+    backgroundColor:c=>{const a=c.chart.chartArea;if(!a)return IPC.blue+"44";const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,"rgba(110,168,232,.50)");g.addColorStop(1,"rgba(110,168,232,.06)");return g}},
+   {type:"line",label:"년별 수요량",data:yd,borderColor:IPC.red,backgroundColor:IPC.red,borderWidth:3,pointRadius:0,pointHoverRadius:0,order:2},
+   {type:"bar",label:"월별 입주량",data:mo,backgroundColor:IPC.teal,borderWidth:0,barThickness:3,order:1}];
   if(cI){cI.data.labels=L;cI.data.datasets.forEach((d,i)=>d.data=ds[i].data);cI.update("none")}
-  else cI=new Chart(cv,{type:"bar",data:{labels:L,datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:false,
-    interaction:{mode:"index",intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{title:it=>it[0].label,
-      label:c=>c.raw==null?null:`${c.dataset.label}: ${fmt(c.raw)}세대`}}},
-    scales:{x:{offset:false,grid:{display:false},ticks:{autoSkip:false,maxRotation:0,color:()=>C.mute,font:{size:11},callback(v){const l=L[v];return l&&l.endsWith("-01")&&(+l.slice(0,4))%(window.innerWidth<600?3:1)===0?l.slice(0,4):""}}},
-      y:{min:0,afterFit:sc=>{sc.width=58},grid:{color:()=>C.line},border:{display:false},ticks:{color:()=>C.mute,maxTicksLimit:5,font:{size:11},callback:v=>fmt(v)}}}}});
+  else cI=new Chart(cv,{type:"bar",plugins:[ipHover],data:{labels:L,datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{top:6}},
+    interaction:{mode:"index",intersect:false},onHover:()=>{},
+    plugins:{legend:{display:false},tooltip:{enabled:false,external:c=>ipTip(c.chart)}},
+    scales:{x:{offset:false,grid:{display:false},border:{display:false},ticks:{autoSkip:false,maxRotation:0,color:()=>C.mute,font:{size:11,weight:"600"},callback(v){const l=L[v];return l&&l.endsWith("-01")&&(+l.slice(0,4))%2===0?l.slice(0,4):""}}},
+      y:{position:"right",min:0,afterFit:sc=>{sc.width=36},grid:{color:()=>C.line},border:{display:false},ticks:{color:()=>C.mute,maxTicksLimit:5,font:{size:11},callback:v=>v===0?"0":v%1000===0?(v/1000)+"k":v>=1000?(v/1000).toFixed(1)+"k":v}}}}});
   $("#ipT").textContent=`입주 물량과 수요량 · ${region}`;
-  const tot=Object.values(mm.p).reduce((a,b)=>a+b,0);
-  $("#ipN").innerHTML=`파란 면은 연별 입주량(세대, 엑셀 연별입주량, 2027년은 입주예정목록 반영), 빨간 선은 연별 수요량입니다. 수요량이 없는 최근 연도는 마지막 값을 이어 그립니다. 초록 막대는 K-apt에 등록된 단지의 사용승인월별 세대수, 주황 막대는 입주예정물량 목록(2026-08-31 기준, 2028년은 상반기만 있음)의 예정월별 세대수입니다. 초록 막대는 등록 단지만이라 파란 면(연별 입주량)과 합계가 다를 수 있습니다.`+(r.yd&&r.yd.some(v=>v)?"":" 이 지역은 수요량 자료가 없습니다.")}
+  $("#ipN").innerHTML=`파란 면은 년별 입주량(엑셀 연별입주량, 2027년은 입주예정목록 반영), 빨간 선은 년별 수요량(수요량이 없는 최근 연도는 마지막 값을 이어 그림), 초록 막대는 월별 입주량입니다. 월별 입주량은 2026-07까지는 K-apt에 등록된 단지의 사용승인월별 세대수, 2026-08부터는 입주예정물량 목록(2026-08-31 기준, 2028년은 상반기만 있음)의 예정월별 세대수입니다. K-apt 등록 단지만이라 년별 입주량(파란 면)과 합계가 다를 수 있습니다.`+(r.yd&&r.yd.some(v=>v)?"":" 이 지역은 수요량 자료가 없습니다.")}
 function view(){applySel();drawTabs();const b=bounds();
   [cT,cB].forEach(c=>{c.options.scales.x.min=start;c.options.scales.x.max=start+win-1});
   cT.options.scales.yP.min=b.min;cT.options.scales.yP.max=b.max;cT.update("none");cB.update("none");
