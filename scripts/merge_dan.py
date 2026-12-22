@@ -131,13 +131,15 @@ assert S.rstrip().endswith("</script>")
 S=S.rstrip()+"\n"+js
 os.makedirs(J("build"),exist_ok=True)
 seed=open(J("data","seed.json"),encoding="utf-8").read().strip()
-# 입주 예정 물량(data/ipju_plan.json)으로 엑셀에 비어 있는 2027년 입주량을 채움 (엑셀에 값이 있으면 큰 쪽)
+# 입주 예정 물량(data/ipju_plan.json)으로 엑셀에 비어 있는 2027~2029년 입주량을 채움 (엑셀에 값이 있으면 큰 쪽)
 try:
-    _pl=json.load(open(J("data","ipju_plan.json"),encoding="utf-8")); _sd=json.loads(seed); _i=2027-2006
+    _pl=json.load(open(J("data","ipju_plan.json"),encoding="utf-8")); _sd=json.loads(seed)
     for _k,_v in _pl["r"].items():
         _x=_sd["r"].get(_k)
-        if _x and _x.get("yi") and len(_x["yi"])>_i:
-            _o=_x["yi"][_i]; _x["yi"][_i]=max(_o or 0,_v["2027"])
+        for _yy in ("2027","2028","2029"):
+            _i=int(_yy)-2006
+            if _x and _x.get("yi") and len(_x["yi"])>_i and _yy in _v:
+                _o=_x["yi"][_i]; _x["yi"][_i]=max(_o or 0,_v[_yy])
     seed=json.dumps(_sd,ensure_ascii=False,separators=(",",":"))
 except Exception as _e:
     print("입주 예정 물량 반영 건너뜀:",_e)

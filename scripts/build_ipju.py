@@ -1,7 +1,14 @@
-"""입주예정물량 엑셀 → data/ipju_plan.json (지역별 2027년 입주 예정 세대수). 실행: python scripts/build_ipju.py"""
+"""입주예정물량 엑셀 → data/ipju_plan.json (지역별 2027~2029년 입주 예정 세대수), data/ipju_monthly.json (월별). 임대 아파트 제외.
+입력: ① 입주예정물량_2026-08-31.xlsx (2026-08~2026-12만 사용, 사업유형 '임대' 제외) ② 입주예정물량_2029까지.xlsx (2027-01~2029-12, 주택유형 '아파트(임대)' 제외). 실행: python scripts/build_ipju.py"""
 import pandas as pd,json,glob,os,numpy as np,re
 f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','입주예정물량_2026-08-31.xlsx')
-d=pd.read_excel(f);S=json.load(open('data/seed.json'));R=S['r']
+d0=pd.read_excel(f);S=json.load(open('data/seed.json'));R=S['r']
+d0=d0[(d0.사업유형!='임대')&(d0.입주예정월<202701)][['입주예정월','주소','아파트명','세대수']]
+f2=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','입주예정물량_2029까지.xlsx')
+_x=pd.concat([pd.read_excel(f2,sheet_name=sh) for sh in pd.ExcelFile(f2).sheet_names],ignore_index=True)
+_x=_x[_x.주택유형.notna()&~_x.주택유형.astype(str).str.contains('임대')]
+_x=pd.DataFrame({'입주예정월':_x.입주시기.dt.year*100+_x.입주시기.dt.month,'주소':_x.소재지,'아파트명':_x.단지명.astype(str).str.strip(),'세대수':_x.총세대수})
+d=pd.concat([d0,_x],ignore_index=True);d=d[d.세대수>0]
 umd={}
 for D in glob.glob('data/수집결과/*/'):
     rg=os.path.basename(D.rstrip('/'))
@@ -14,7 +21,10 @@ for D in glob.glob('data/수집결과/*/'):
             except Exception:pass
 sd={'강원특별자치도':'강원','경기도':'경기','서울특별시':'서울','인천광역시':'인천','부산광역시':'부산','대구광역시':'대구','대전광역시':'대전','광주광역시':'광주','울산광역시':'울산','세종특별자치시':'세종','충청북도':'충북','충청남도':'충남','전북특별자치도':'전북','전라남도':'전남','경상북도':'경북','경상남도':'경남','제주특별자치도':'제주'}
 def reg(a):
-    t=a.split();s=sd.get(t[0],t[0])
+    t=a.split()
+    if t[0].startswith('세종'):return '세종 세종특별자치시'
+    if t[0] in('전남광주통합특별시','광주','광주광역시','전남','전라남도'):t[0]='전남광주'   # seed 지역명은 '전남광주 ○○'
+    s=sd.get(t[0],t[0])
     k3=' '.join([s,t[1],t[2]]);k2=' '.join([s,t[1]])
     if k3 in R:return k3
     cands=[k for k in R if k.startswith(k2+' ') or k==k2]
@@ -34,8 +44,8 @@ def reg(a):
     return None
 d['rg']=d.주소.map(reg);d['y']=d.입주예정월//100
 print('매핑 세대',d[d.rg.notna()].세대수.sum(),'/',d.세대수.sum());print(d[d.rg.isna()].groupby(d.주소.str.split().str[:3].str.join(' ')).세대수.sum().sort_values(ascending=False).head(10).to_string())
-out={rg:{'2027':int(d[(d.rg==rg)&(d.y==2027)].세대수.sum())} for rg in R}
-json.dump({'asof':'2026-08-31','note':'입주예정물량 공개용 목록을 시군구에 연결한 2027년 입주 예정 세대수(전 지역, 목록에 없으면 0). 2028년은 상반기만 있어 제외','r':out},open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','ipju_plan.json'),'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+out={rg:{str(yy):int(d[(d.rg==rg)&(d.y==yy)].세대수.sum()) for yy in (2027,2028,2029)} for rg in R}
+json.dump({'asof':'2026-08-31','note':'입주예정물량 목록(2026-08-31)과 2029년까지 입주물량 목록을 시군구에 연결한 2027~2029년 입주 예정 세대수(임대 아파트 제외, 목록에 없으면 0)','r':out},open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','ipju_plan.json'),'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 
 # ---- 월별 입주 세대수(지역분석 '입주 물량' 그래프용) -> data/ipju_monthly.json
 # k: 과거 = K-apt 단지 사용승인일(YYYYMM)별 세대수(K-apt 등록 단지만), p: 예정 = 입주예정물량 목록의 입주예정월별 세대수
