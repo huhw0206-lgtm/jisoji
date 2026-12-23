@@ -13,7 +13,11 @@
 .pk-note{font-size:13px;color:var(--mute);margin:10px 2px;line-height:1.55}
 .pk-note b{color:var(--fg)}
 .pk-list{display:grid;gap:10px;margin:10px 0}
-.pk-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px}
+.pk-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 10px}
+.pk-card>.pk-st{grid-column:2/4}
+.pk-cp{cursor:pointer;border-bottom:1px dashed var(--mute)}
+.pk-cp.ok{color:var(--accent);border-bottom-color:var(--accent)}
+.pk-nv{align-self:start;font:700 12px var(--f-body);color:#fff;background:#03c75a;border-radius:8px;padding:6px 10px;text-decoration:none;white-space:nowrap}
 .pk-rk{grid-row:1/3;font:800 20px var(--f-body);color:var(--accent);text-align:center;padding-top:2px}
 .pk-nm{min-width:0;font-weight:700;font-size:15px;overflow-wrap:anywhere}
 .pk-nm small{font-weight:500;color:var(--mute);margin-left:6px;font-size:12px}
@@ -111,21 +115,23 @@ function render(){
   if(!(val>0)){host.innerHTML='<div class="pk-empty">투자금 한도를 만원 단위로 입력해 주세요.</div>';sum.textContent="";return}
   $("pkEok").textContent="= "+eok(val*10000);try{localStorage.setItem(KEY,String(val*10000))}catch(_){}
   let r;try{r=compute(val*10000)}catch(e){console.error("투자 후보",e);r=null}
+  if(!r&&(window.__pkTry=(window.__pkTry||0)+1)<=8){setTimeout(render,400)}
   if(!r){host.innerHTML='<div class="pk-empty">자료를 불러오는 중이거나 계산에 실패했어요. 새로고침 해 주세요.</div>';sum.textContent="";return}
   if(!r.n){host.innerHTML='<div class="pk-empty">'+eok(val*10000)+' 한도로 살 수 있으면서 기준을 모두 통과한 단지가 없어요. 한도를 올려 보세요.</div>';
     sum.innerHTML="기준월 <b>"+esc(r.base)+"</b> · R 통과 지역 <b>"+r.nReg+"</b>곳";return}
   sum.innerHTML="기준월 <b>"+esc(r.base)+"</b> · R 통과 지역 <b>"+r.nReg+"</b>곳 · 기준 통과 단지 <b>"+r.n+"</b>곳 → "+
     (r.lo===0.8?"한도의 <b>80% 이상</b> 쓰는 단지 "+r.nBand+"곳에서 순위를 매겼어요.":"한도의 80% 이상 쓰는 단지가 10곳 미만이라 하한을 <b>"+Math.round(r.lo*100)+"%</b>로 낮췄어요 ("+r.nBand+"곳).");
   host.innerHTML=r.top.map((e,i)=>{const o=e.o,use=Math.round(o.inv/(val*10000)*100),warn=(o.v6<=5||(o.hh!=null&&o.hh<100));
-    return '<div class="pk-card"><div class="pk-rk">'+(i+1)+'</div><div class="pk-nm">'+esc(o.nm)+'<small>'+esc(o.rg)+(o.dg?" "+esc(o.dg):"")+' · '+Math.round(o.py)+'평</small>'+
+    return '<div class="pk-card"><div class="pk-rk">'+(i+1)+'</div><div class="pk-nm"><span class="pk-cp" role="button" tabindex="0" title="눌러서 복사" data-c="'+esc(o.nm)+'">'+esc(o.nm)+'</span><small>'+esc(o.rg)+(o.dg?" "+esc(o.dg):"")+' · '+Math.round(o.py)+'평</small>'+
       '<span class="pk-bd'+(e.tier===1?'':' t2')+'">'+(e.tier===1?'1순위 지역':'2순위 지역')+'</span>'+(warn?'<span class="pk-bd w">거래 적음</span>':'')+'</div>'+
-      '<div><div class="pk-st">'+
+      '<a class="pk-nv" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?query='+encodeURIComponent((o.rg.replace(/^\S+\s/,'')+' '+(o.dg||'')+' '+o.nm+' 아파트').replace(/\s+/g,' '))+'">네이버</a>'+
+      '<div class="pk-st">'+
       '<div><i>투자금(갭+취득세)</i><b>'+eok(o.inv)+'</b> <small>한도의 '+use+'%</small><div class="pk-bar"><u style="width:'+Math.min(100,use)+'%"></u></div></div>'+
       '<div><i>매매가</i><b>'+eok(o.P)+'</b></div><div><i>매전갭</i><b>'+eok(o.gap)+'</b></div>'+
       '<div><i>거래율</i><b>'+o.tr.toFixed(1)+'%</b></div><div><i>6개월 거래</i><b>'+o.v6+'건</b></div>'+
       '<div><i>지역 3개월 상승</i><b>'+(e.r3>=0?"+":"")+(e.r3*100).toFixed(1)+'%</b></div>'+
       '<div><i>단지 12개월 변화</i><b>'+(o.pm12>=0?"+":"")+o.pm12.toFixed(1)+'%</b></div><div><i>총세대수</i><b>'+o.tot.toLocaleString()+'</b></div>'+
-      '</div></div></div>'}).join("");
+      '</div></div>'}).join("");
 }
 let ready=false;
 function setup(){
@@ -133,6 +139,11 @@ function setup(){
   const ch=$("pkChips");ch.innerHTML=[10000,15000,20000,30000,40000,50000].map(v=>'<button type="button" data-v="'+v+'">'+eok(v)+'</button>').join("");
   ch.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("pkLimit").value=b.dataset.v;render()});
   try{const s=parseFloat(localStorage.getItem(KEY));if(s>0)$("pkLimit").value=Math.round(s/1000)*1000}catch(_){}
+  const cp=el=>{const t=el.dataset.c,done=()=>{const o=el.textContent;el.textContent="복사됨 ✓";el.classList.add("ok");setTimeout(()=>{el.textContent=o;el.classList.remove("ok")},1200)};
+    const fb=()=>{try{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();done()}catch(_){}};
+    try{navigator.clipboard.writeText(t).then(done,fb)}catch(_){fb()}};
+  const L=$("pkList");L.addEventListener("click",e=>{const c=e.target.closest(".pk-cp");if(c)cp(c)});
+  L.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const c=e.target.closest&&e.target.closest(".pk-cp");if(c){e.preventDefault();cp(c)}}});
   $("pkLimit").addEventListener("input",render);$("pkLimit").addEventListener("change",()=>{const v=parseFloat($("pkLimit").value);if(v>0){$("pkLimit").value=Math.max(1000,Math.round(v/1000)*1000);render()}});
 }
 window.__pickShow=()=>{setup();render()};
