@@ -197,7 +197,7 @@ table.at tbody tr:hover td{filter:brightness(.96)}
 <main>
   <nav class="mtabs" aria-label="화면 선택"><a href="#analysis" id="tabAna" aria-current="page">지역분석</a><a href="#flow" id="tabFlow">지소테이블</a><a href="#compare" id="tabCmp">지역비교</a></nav>
   <div class="view" id="viewFlow" hidden>
-  <div class="ovbar" id="ovbar"><button type="button" class="pbtn" id="ovBack">← 지역분석으로 돌아가기</button></div>
+  <div class="ovbar" id="ovbar"><button type="button" class="pbtn" id="ovBack">← 돌아가기</button></div>
   <header>
     <h1 id="h1">종로구 지소지수 흐름</h1>
     <p class="sub" id="sub">서울 종로구</p>
@@ -908,7 +908,7 @@ function closeFlow(){
   const v=Q("#viewFlow");v.classList.remove("ov");document.body.style.overflow="";v.hidden=location.hash!=="#flow";
   if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}
 }
-Q("#ovBack").addEventListener("click",closeFlow);
+Q("#ovBack").addEventListener("click",closeFlow);window.__openFlow=openFlow;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ovOpen){const open=["#rpop","#pop"].some(s=>{const el=Q(s);return el&&!el.hidden});if(!open)closeFlow()}},true);
 /* 탭 전환 */
 function route(){
