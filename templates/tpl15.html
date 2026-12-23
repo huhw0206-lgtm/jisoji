@@ -740,6 +740,8 @@ function build(bi){
   /* 1단계(지역) 통과: 단소테이블과 같은 기준 - 기준월 거래량지수 4점 이상 + 3개월 평균 평단가 12개월 변화 0% 이상 */
   const s1pass=x=>{const v=A(x.v,bi),c=pm3(x,bi),o=pm3(x,bi-12);if(v==null||c==null||!o)return null;return v>=4&&c/o-1>=0?1:0};
   add("기본 정보","1단계 통과",s1pass,"rr");
+  /* 투자 순위: 1순위 = R·1단계 모두 통과, 2순위 = R만 통과, 보류 = 1단계만 통과, 해당 없음 = 둘 다 아님(둘 중 하나라도 판정 불가면 비움) */
+  add("기본 정보","투자 순위",x=>{const a=rpass(x),b=s1pass(x);if(a==null||b==null)return null;return a&&b?1:a?2:b?3:0},"rk");
   add("지역불평등(국토연)","지역유형",x=>{const k=ukey(x);return k?UT[k]:null},"typ");
   add("지역불평등(국토연)","인구감소지역",x=>{if(CAP.includes(x.sido))return null;const k=ukey(x);return k==null?null:UD.has(k)?1:0},"dec");
   [["공급","s"],["수요","d"],["거래량","v"],["매수심리","k"]].forEach(([h,k])=>add("지소지수 정보",h,x=>ix(x,k,bi),"idx",1));
@@ -775,7 +777,7 @@ function build(bi){
 }
 function tint(v,t){if(v==null)return"";const s=t==="tot"?1+(v-4)/16*4:v;const c=Math.max(1,Math.min(5,s)),h=Math.round(215-(c-1)*52);return ` style="background:hsl(${h} 70% 50% / .2)"`}
 const FLT={};
-const SELOPT={rr:[[1,"통과"],[0,"아님"]],typ:[[1,"1 양호"],[2,"2 취약"],[3,"3 청년유입"],[4,"4 청년유출"]],dec:[[1,"★ 인구감소"],[0,"· 해당 없음"]]};
+const SELOPT={rk:[[1,"1순위"],[2,"2순위"],[3,"보류"],[0,"해당 없음"]],rr:[[1,"통과"],[0,"아님"]],typ:[[1,"1 양호"],[2,"2 취약"],[3,"3 청년유입"],[4,"4 청년유출"]],dec:[[1,"★ 인구감소"],[0,"· 해당 없음"]]};
 function render(){
   if(!SEL||!ALL||!ALL.m)return;
   const bi=biOf(),{cols,popNow}=build(bi);
@@ -801,6 +803,7 @@ function render(){
     if(v==null){return `<td${c.b?' class="bs"':''}>-</td>`}
     else if(c.t==="typ")return `<td class="c" title="${UTF[v]}">${v} ${UTN[v]}</td>`;
     else if(c.t==="dec")return `<td class="c"${v?' title="행정안전부 인구감소지역(2026.10 재지정)"':''}>${v?"★":"·"}</td>`;
+    else if(c.t==="rk")return `<td class="c" title="1순위: R·1단계 모두 통과 / 2순위: R만 통과 / 보류: 1단계만 통과 / 해당 없음: 둘 다 아님"${v===1||v===2?' style="font-weight:700;color:var(--up,#c0392b)"':''}>${v==null?"-":v===1?"1순위":v===2?"2순위":v===3?"보류":"·"}</td>`;
     else if(c.t==="rr")return `<td class="c"${v?' title="'+(c.h==="1단계 통과"?'1단계 통과: 기준월 거래량지수 4점 이상, 12개월 평단가 변화 0% 이상':'R 통과: 3·6·12개월 평단가 변화가 모두 +, 최근 3개월 거래량이 24개월 평균 이상, 24개월 상승률 40% 미만')+'"':''}${v?' style="font-weight:700;color:var(--up,#c0392b)"':''}>${v==null?"-":v?"통과":"·"}</td>`;
     else if(c.t==="idx"||c.t==="tot"){txt=fi(v);return `<td class="c${c.b?' bs':''}"${tint(v,c.t)}>${txt}</td>`}
     else if(c.t==="int")txt=fn(v);
