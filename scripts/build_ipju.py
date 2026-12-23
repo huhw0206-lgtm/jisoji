@@ -3,11 +3,11 @@
 import pandas as pd,json,glob,os,numpy as np,re
 f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','입주예정물량_2026-08-31.xlsx')
 d0=pd.read_excel(f);S=json.load(open('data/seed.json'));R=S['r']
-d0=d0[(d0.사업유형!='임대')&(d0.입주예정월<202701)][['입주예정월','주소','아파트명','세대수']]
+d0=d0[(d0.사업유형!='임대')&(d0.입주예정월<202701)][['입주예정월','주소','아파트명','세대수']].assign(시공사='')
 f2=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','입주예정물량_2029까지.xlsx')
 _x=pd.concat([pd.read_excel(f2,sheet_name=sh) for sh in pd.ExcelFile(f2).sheet_names],ignore_index=True)
 _x=_x[_x.주택유형.notna()&~_x.주택유형.astype(str).str.contains('임대')]
-_x=pd.DataFrame({'입주예정월':_x.입주시기.dt.year*100+_x.입주시기.dt.month,'주소':_x.소재지,'아파트명':_x.단지명.astype(str).str.strip(),'세대수':_x.총세대수})
+_x=pd.DataFrame({'입주예정월':_x.입주시기.dt.year*100+_x.입주시기.dt.month,'주소':_x.소재지,'아파트명':_x.단지명.astype(str).str.strip(),'세대수':_x.총세대수,'시공사':_x.시공사.fillna('').astype(str).str.strip()})
 d=pd.concat([d0,_x],ignore_index=True);d=d[d.세대수>0]
 umd={}
 for D in glob.glob('data/수집결과/*/'):
@@ -60,6 +60,8 @@ for rg in R:
             k={m:int(h) for m,h in a.groupby('ym').h.sum().items() if h>0 and '201301'<=m<='202608'}
         except Exception as e:print('apt_bass 실패',rg,e)
     pp=d[(d.rg==rg)&(d.입주예정월>=202608)].groupby('입주예정월').세대수.sum()
-    mon[rg]={'k':k,'p':{str(int(m)):int(h) for m,h in pp.items() if h>0}}
+    ll=d[(d.rg==rg)&(d.입주예정월>=202608)].sort_values(['입주예정월','아파트명'])
+    l=[[int(r.입주예정월),str(r.아파트명).strip(),int(r.세대수),str(r.주소).strip(),r.시공사] for r in ll.itertuples()]   # 단지 목록(지역분석 표)
+    mon[rg]={'k':k,'p':{str(int(m)):int(h) for m,h in pp.items() if h>0},'l':l}
 json.dump({'asof':'2026-08-31','r':mon},open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','ipju_monthly.json'),'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print('월별 입주 저장',sum(len(v['k']) for v in mon.values()),'(과거 월 수)',sum(len(v['p']) for v in mon.values()),'(예정 월 수)')
