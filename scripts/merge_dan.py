@@ -125,6 +125,18 @@ S=rep(S,'watch=location.hash==="#watch";','watch=location.hash==="#watch",setv=l
 S=rep(S,'Q("#viewAna").hidden=flow||cmp||dan||biz||news||watch;','Q("#viewAna").hidden=flow||cmp||dan||biz||news||watch||setv;')
 S=rep(S,'Q("#viewWatch").hidden=!watch;','Q("#viewWatch").hidden=!watch;Q("#viewSet").hidden=!setv;')
 S=rep(S,'flow||cmp||dan||biz||news||watch?"false":"page");','flow||cmp||dan||biz||news||watch||setv?"false":"page");Q("#tabSet").setAttribute("aria-current",setv?"page":"false");')
+# ---- 투자 후보 탭 (맨 앞, 첫 화면)
+PK=open(J("templates","pick_view.html"),encoding="utf-8").read()
+_ps=re.search(r"<style>(.*?)</style>",PK,re.S).group(1)
+_ph=PK.split("</style>",1)[1]; _pv,_pj=_ph.split("<script>",1); _pj=_pj.rsplit("</script>",1)[0]
+S=rep(S,"</style>","/* ===== 투자 후보 탭 ===== */\n"+_ps+"</style>")
+S=rep(S,'<nav class="mtabs" aria-label="화면 선택"><a href="#analysis" id="tabAna" aria-current="page">','<nav class="mtabs" aria-label="화면 선택"><a href="#pick" id="tabPick">투자 후보</a><a href="#analysis" id="tabAna" aria-current="page">')
+S=rep(S,"</main>",_pv.strip()+"\n</main>")
+S=rep(S,'setv=location.hash==="#settings";','setv=location.hash==="#settings",pick=location.hash===""||location.hash==="#pick";')
+S=rep(S,'Q("#viewAna").hidden=flow||cmp||dan||biz||news||watch||setv;','Q("#viewAna").hidden=flow||cmp||dan||biz||news||watch||setv||pick;')
+S=rep(S,'Q("#viewSet").hidden=!setv;','Q("#viewSet").hidden=!setv;Q("#viewPick").hidden=!pick;if(pick&&window.__pickShow)window.__pickShow();if(!pick)setTimeout(()=>{try{dispatchEvent(new Event("resize"))}catch(e){}},0);')
+S=rep(S,'flow||cmp||dan||biz||news||watch||setv?"false":"page");','flow||cmp||dan||biz||news||watch||setv||pick?"false":"page");Q("#tabPick").setAttribute("aria-current",pick?"page":"false");')
+S=S.rstrip()+"\n<script>\n"+_pj+"\n</script>\n"
 S=S.replace('id="tabDan">단소지수</a>','id="tabDan">단소테이블</a>')
 S=S.rstrip()+"\n<script>\n"+_sj+"\n</script>\n"
 assert S.rstrip().endswith("</script>")

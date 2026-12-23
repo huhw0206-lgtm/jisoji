@@ -1,0 +1,141 @@
+<style>
+#viewPick{max-width:980px}
+#viewPick h1{font-size:20px;margin:14px 0 4px}
+.pk-sub{color:var(--mute);font-size:13px;margin:0 0 12px;line-height:1.5}
+.pk-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.pk-box label{font-weight:700;font-size:14px}
+.pk-in{display:flex;align-items:center;gap:6px}
+.pk-in input{width:92px;font:700 18px var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:right}
+.pk-in span{font-weight:700}
+.pk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pk-chips button{font:600 13px var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer}
+.pk-chips button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.pk-note{font-size:13px;color:var(--mute);margin:10px 2px;line-height:1.55}
+.pk-note b{color:var(--fg)}
+.pk-list{display:grid;gap:10px;margin:10px 0}
+.pk-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px}
+.pk-rk{grid-row:1/3;font:800 20px var(--f-body);color:var(--accent);text-align:center;padding-top:2px}
+.pk-nm{min-width:0;font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.pk-nm small{font-weight:500;color:var(--mute);margin-left:6px;font-size:12px}
+.pk-bd{display:inline-block;font:700 11px var(--f-body);padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:1px;background:var(--accent-soft);color:var(--accent)}
+.pk-bd.t2{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.pk-bd.w{background:transparent;color:var(--sell);border:1px solid var(--sell)}
+.pk-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px 12px;font-size:13px}
+.pk-st div{min-width:0}
+.pk-st i{display:block;font-style:normal;color:var(--mute);font-size:11px}
+.pk-st b{font-variant-numeric:tabular-nums}
+.pk-bar{height:5px;border-radius:3px;background:var(--line);margin-top:3px;overflow:hidden}
+.pk-bar u{display:block;height:100%;background:var(--accent);text-decoration:none}
+.pk-empty{padding:22px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px}
+#viewPick details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:13px;line-height:1.65}
+#viewPick summary{cursor:pointer;font-weight:700}
+#viewPick details ol,#viewPick details ul{margin:6px 0 4px;padding-left:20px}
+</style>
+<div class="view" id="viewPick" hidden>
+  <h1>투자 후보 10곳</h1>
+  <p class="pk-sub">투자금 한도만 넣으면, 지금 투자 기준(R·1단계 지역 → 단지 조건)을 통과한 단지 중 <b>한도를 가장 알차게 쓰는 10곳</b>을 순서대로 보여줘요.</p>
+  <div class="pk-box">
+    <label for="pkLimit">투자금 한도</label>
+    <div class="pk-in"><input id="pkLimit" type="number" inputmode="decimal" min="0.3" max="30" step="0.1" value="2"><span>억</span></div>
+    <div class="pk-chips" id="pkChips"></div>
+  </div>
+  <div class="pk-note" id="pkSum"></div>
+  <div class="pk-list" id="pkList"></div>
+  <details>
+    <summary>이 순위는 어떻게 정해졌나요?</summary>
+    <ol>
+      <li><b>지역 거르기</b>: R 통과(3·6·12개월 평단가 모두 상승, 최근 3개월 거래량 ≥ 24개월 평균, 24개월 상승 40% 미만) 지역만. R과 1단계(거래량지수 4점↑, 12개월 상승 0%↑)를 모두 통과하면 <b>1순위 지역</b>, R만 통과하면 <b>2순위 지역</b>.</li>
+      <li><b>제외</b>: 규제지역(서울 전역, 경기 과천·광명·성남 3구·수원 3구·안양 동안·용인 수지·의왕·하남).</li>
+      <li><b>단지 조건</b>: 같은 평형 12개월 상승 13% 이하(2단계), 거래율 3% 이상, 평당가율 70 초과, 총 500세대 이상, 공급 20~30평, 매전갭 3억 이하, 투자금(갭+취득세)이 한도 이하.</li>
+      <li><b>한도 가까운 순</b>: 투자금이 한도의 80~100%인 단지만 먼저 모아요. 10곳이 안 되면 하한을 60%, 40%, 0%로 낮춰요.</li>
+      <li><b>정렬</b>: 1순위 지역 단지가 먼저, 그다음 지역 3개월 상승률·단지 거래율·매매가·한도 근접도(투자금이 큰 순, 가중치 2배)의 순위 합이 좋은 순. 같은 단지의 여러 평형은 가장 좋은 1개만 보여줘요.</li>
+    </ol>
+    <b>과거 데이터로 확인한 것</b>
+    <ul>
+      <li>지역 3개월 상승률, 단지 거래율, 매매가가 높을수록 이후 수익이 좋았어요(2011~2025, 분기별 시점).</li>
+      <li>멘토 기준 중 "평당가지수 3 이상(평당가율 100 초과)"과 "6개월 상승 10% 이하"는 과거에 근거가 없거나 반대여서 뺐고, 평당가율 상한 130도 근거가 없어 뺐어요.</li>
+    </ul>
+    <b>꼭 알아둘 점</b>
+    <ul>
+      <li>수익은 "3개월 중앙값 평단가 변화"로 본 값이라 세금·중개비는 빠져 있어요. 검증 구간 중 최근 구간은 시점 수가 적어요.</li>
+      <li>같은 평형 거래가 부족해 12개월 변화를 못 구한 단지("-")는 판단 불가라 제외했어요.</li>
+      <li>6개월 거래가 5건 이하이거나 평형 세대수가 100 미만이면 "거래 적음" 표시가 붙어요. 팔기 어려울 수 있어요.</li>
+      <li>갭 3억 이하 조건은 과거에 따로 검증하지 못했고 예산 한도로만 썼어요.</li>
+    </ul>
+  </details>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),KEY="pick_limit_v1";
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const eok=v=>(v/10000).toFixed(v>=100000?0:2).replace(/\.?0+$/,"")+"억";
+function seed(){return (typeof ALL!=="undefined"&&ALL&&ALL.r)?ALL:(typeof SEED!=="undefined"?SEED:null)}
+function regionTiers(){
+  const a=seed();if(!a||!a.m)return null;const i=a.m.length-2,out={};
+  const pm3=(R,k)=>{let q=0,c=0;for(let j=k-2;j<=k;j++){const x=R.p&&R.p[j];if(x!=null&&x>0){q+=x;c++}}return c>=2?q/c:null};
+  const vavg=(R,k,n,mn)=>{let q=0,c=0;for(let j=k-n+1;j<=k;j++){const w=R.vol&&R.vol[j];if(w!=null){q+=w;c++}}return c>=mn?q/c:null};
+  Object.keys(a.r).forEach(k=>{const R=a.r[k];if(!R||!R.p)return;
+    const c=pm3(R,i);if(c==null)return;
+    const ch=n=>{const o=pm3(R,i-n);return o?c/o-1:null};
+    const r3=ch(3),r6=ch(6),r12=ch(12),r24=ch(24),v3=vavg(R,i,3,2),v24=vavg(R,i,24,12);
+    if(r3==null||r6==null||r12==null||r24==null||v3==null||!v24)return;
+    const rp=r3>0&&r6>0&&r12>0&&v3/v24>=1&&r24<0.4;if(!rp)return;
+    const v=R.v?R.v[i]:null,s1=v!=null&&v>=4&&r12>=0;
+    out[k]={tier:s1?1:2,r3,r12}});
+  return{map:out,base:a.m[i]};
+}
+function compute(limitMan){
+  const api=window.__danGet&&window.__danGet();if(!api)return null;
+  const rt=regionTiers();if(!rt)return null;
+  const best={};let nReg=Object.keys(rt.map).length,pool=0;
+  api.D.forEach(o=>{
+    const g=rt.map[o.rg];if(!g||api.REGU(o.rg))return;
+    if(o.py==null||o.py<20||o.py>30||o.tot==null||o.tot<500)return;
+    if(o.gap==null||o.gap>30000||o.P==null||o.inv==null||o.inv>limitMan)return;
+    if(o.pm12==null||o.pm12>13||!(o.tr>=3)||o.pr==null||o.pr<=70)return;
+    pool++;const e={o,tier:g.tier,r3:g.r3},k=o.rg+"|"+o.nm;
+    if(!best[k]||o.inv>best[k].o.inv)best[k]=e;
+  });
+  const all=Object.values(best);
+  let lo=0.8,band=[];
+  for(const f of [0.8,0.6,0.4,0]){lo=f;band=all.filter(e=>e.o.inv>=limitMan*f);if(band.length>=10)break}
+  const rk=(arr,f)=>{const s=arr.slice().sort((x,y)=>f(y)-f(x));const m=new Map();s.forEach((e,i)=>m.set(e,i));return m};
+  const a1=rk(band,e=>e.r3),a2=rk(band,e=>e.o.tr),a3=rk(band,e=>e.o.P),a4=rk(band,e=>e.o.inv);
+  band.forEach(e=>e.sc=a1.get(e)+a2.get(e)+a3.get(e)+2*a4.get(e));
+  band.sort((x,y)=>x.tier-y.tier||x.sc-y.sc||y.o.inv-x.o.inv);
+  return{top:band.slice(0,10),n:all.length,nBand:band.length,lo,nReg,base:rt.base};
+}
+function render(){
+  const inp=$("pkLimit"),val=parseFloat(inp.value),host=$("pkList"),sum=$("pkSum");
+  document.querySelectorAll("#pkChips button").forEach(b=>b.setAttribute("aria-pressed",parseFloat(b.dataset.v)===val?"true":"false"));
+  if(!(val>0)){host.innerHTML='<div class="pk-empty">투자금 한도를 억 단위로 입력해 주세요.</div>';sum.textContent="";return}
+  try{localStorage.setItem(KEY,String(val))}catch(_){}
+  let r;try{r=compute(val*10000)}catch(e){console.error("투자 후보",e);r=null}
+  if(!r){host.innerHTML='<div class="pk-empty">자료를 불러오는 중이거나 계산에 실패했어요. 새로고침 해 주세요.</div>';sum.textContent="";return}
+  if(!r.n){host.innerHTML='<div class="pk-empty">'+eok(val*10000)+' 한도로 살 수 있으면서 기준을 모두 통과한 단지가 없어요. 한도를 올려 보세요.</div>';
+    sum.innerHTML="기준월 <b>"+esc(r.base)+"</b> · R 통과 지역 <b>"+r.nReg+"</b>곳";return}
+  sum.innerHTML="기준월 <b>"+esc(r.base)+"</b> · R 통과 지역 <b>"+r.nReg+"</b>곳 · 기준 통과 단지 <b>"+r.n+"</b>곳 → "+
+    (r.lo===0.8?"한도의 <b>80% 이상</b> 쓰는 단지 "+r.nBand+"곳에서 순위를 매겼어요.":"한도의 80% 이상 쓰는 단지가 10곳 미만이라 하한을 <b>"+Math.round(r.lo*100)+"%</b>로 낮췄어요 ("+r.nBand+"곳).");
+  host.innerHTML=r.top.map((e,i)=>{const o=e.o,use=Math.round(o.inv/(val*10000)*100),warn=(o.v6<=5||(o.hh!=null&&o.hh<100));
+    return '<div class="pk-card"><div class="pk-rk">'+(i+1)+'</div><div class="pk-nm">'+esc(o.nm)+'<small>'+esc(o.rg)+(o.dg?" "+esc(o.dg):"")+' · '+Math.round(o.py)+'평</small>'+
+      '<span class="pk-bd'+(e.tier===1?'':' t2')+'">'+(e.tier===1?'1순위 지역':'2순위 지역')+'</span>'+(warn?'<span class="pk-bd w">거래 적음</span>':'')+'</div>'+
+      '<div><div class="pk-st">'+
+      '<div><i>투자금(갭+취득세)</i><b>'+eok(o.inv)+'</b> <small>한도의 '+use+'%</small><div class="pk-bar"><u style="width:'+Math.min(100,use)+'%"></u></div></div>'+
+      '<div><i>매매가</i><b>'+eok(o.P)+'</b></div><div><i>매전갭</i><b>'+eok(o.gap)+'</b></div>'+
+      '<div><i>거래율</i><b>'+o.tr.toFixed(1)+'%</b></div><div><i>6개월 거래</i><b>'+o.v6+'건</b></div>'+
+      '<div><i>지역 3개월 상승</i><b>'+(e.r3>=0?"+":"")+(e.r3*100).toFixed(1)+'%</b></div>'+
+      '<div><i>단지 12개월 변화</i><b>'+(o.pm12>=0?"+":"")+o.pm12.toFixed(1)+'%</b></div><div><i>총세대수</i><b>'+o.tot.toLocaleString()+'</b></div>'+
+      '</div></div></div>'}).join("");
+}
+let ready=false;
+function setup(){
+  if(ready)return;ready=true;
+  const ch=$("pkChips");ch.innerHTML=[1,1.5,2,3,4,5].map(v=>'<button type="button" data-v="'+v+'">'+v+'억</button>').join("");
+  ch.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("pkLimit").value=b.dataset.v;render()});
+  try{const s=parseFloat(localStorage.getItem(KEY));if(s>0)$("pkLimit").value=s}catch(_){}
+  $("pkLimit").addEventListener("input",render);
+}
+window.__pickShow=()=>{setup();render()};
+try{const v=$("viewPick");if(v&&!v.hidden)window.__pickShow()}catch(e){console.error("투자 후보",e)}
+})();
+</script>

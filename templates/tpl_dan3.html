@@ -267,6 +267,7 @@ function loadRows(label,rows){
   D=D.filter(o=>o.rg!==label).concat(objs);
 }
 (function(){const g={};BASE.forEach(a=>(g[a[0]]=g[a[0]]||[]).push(a));Object.keys(g).forEach(k=>loadRows(k,g[k]))})();
+window.__danGet=()=>({D,REGU});
 
 /* 구간 필터 정의 (값은 만원 / 평 / 세대 / 년) */
 const E=1e4;
