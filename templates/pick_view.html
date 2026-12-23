@@ -5,7 +5,7 @@
 .pk-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .pk-box label{font-weight:700;font-size:14px}
 .pk-in{display:flex;align-items:center;gap:6px}
-.pk-in input{width:92px;font:700 18px var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:right}
+.pk-in input{width:118px;font:700 18px var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:right}
 .pk-in span{font-weight:700}
 .pk-chips{display:flex;flex-wrap:wrap;gap:6px}
 .pk-chips button{font:600 13px var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer}
@@ -36,7 +36,7 @@
   <p class="pk-sub">투자금 한도만 넣으면, 지금 투자 기준(R·1단계 지역 → 단지 조건)을 통과한 단지 중 <b>한도를 가장 알차게 쓰는 10곳</b>을 순서대로 보여줘요.</p>
   <div class="pk-box">
     <label for="pkLimit">투자금 한도</label>
-    <div class="pk-in"><input id="pkLimit" type="number" inputmode="decimal" min="0.3" max="30" step="0.1" value="2"><span>억</span></div>
+    <div class="pk-in"><input id="pkLimit" type="number" inputmode="numeric" min="3000" max="300000" step="1000" value="20000"><span>만원</span><em id="pkEok" style="font-style:normal;color:var(--mute);font-size:13px"></em></div>
     <div class="pk-chips" id="pkChips"></div>
   </div>
   <div class="pk-note" id="pkSum"></div>
@@ -66,7 +66,7 @@
 </div>
 <script>
 (function(){
-const $=id=>document.getElementById(id),KEY="pick_limit_v1";
+const $=id=>document.getElementById(id),KEY="pick_limit_v2";
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const eok=v=>(v/10000).toFixed(v>=100000?0:2).replace(/\.?0+$/,"")+"억";
 function seed(){return (typeof ALL!=="undefined"&&ALL&&ALL.r)?ALL:(typeof SEED!=="undefined"?SEED:null)}
@@ -106,10 +106,10 @@ function compute(limitMan){
   return{top:band.slice(0,10),n:all.length,nBand:band.length,lo,nReg,base:rt.base};
 }
 function render(){
-  const inp=$("pkLimit"),val=parseFloat(inp.value),host=$("pkList"),sum=$("pkSum");
-  document.querySelectorAll("#pkChips button").forEach(b=>b.setAttribute("aria-pressed",parseFloat(b.dataset.v)===val?"true":"false"));
-  if(!(val>0)){host.innerHTML='<div class="pk-empty">투자금 한도를 억 단위로 입력해 주세요.</div>';sum.textContent="";return}
-  try{localStorage.setItem(KEY,String(val))}catch(_){}
+  const inp=$("pkLimit"),val=parseFloat(inp.value)/10000,host=$("pkList"),sum=$("pkSum");
+  document.querySelectorAll("#pkChips button").forEach(b=>b.setAttribute("aria-pressed",parseFloat(b.dataset.v)/10000===val?"true":"false"));
+  if(!(val>0)){host.innerHTML='<div class="pk-empty">투자금 한도를 만원 단위로 입력해 주세요.</div>';sum.textContent="";return}
+  $("pkEok").textContent="= "+eok(val*10000);try{localStorage.setItem(KEY,String(val*10000))}catch(_){}
   let r;try{r=compute(val*10000)}catch(e){console.error("투자 후보",e);r=null}
   if(!r){host.innerHTML='<div class="pk-empty">자료를 불러오는 중이거나 계산에 실패했어요. 새로고침 해 주세요.</div>';sum.textContent="";return}
   if(!r.n){host.innerHTML='<div class="pk-empty">'+eok(val*10000)+' 한도로 살 수 있으면서 기준을 모두 통과한 단지가 없어요. 한도를 올려 보세요.</div>';
@@ -130,10 +130,10 @@ function render(){
 let ready=false;
 function setup(){
   if(ready)return;ready=true;
-  const ch=$("pkChips");ch.innerHTML=[1,1.5,2,3,4,5].map(v=>'<button type="button" data-v="'+v+'">'+v+'억</button>').join("");
+  const ch=$("pkChips");ch.innerHTML=[10000,15000,20000,30000,40000,50000].map(v=>'<button type="button" data-v="'+v+'">'+eok(v)+'</button>').join("");
   ch.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("pkLimit").value=b.dataset.v;render()});
-  try{const s=parseFloat(localStorage.getItem(KEY));if(s>0)$("pkLimit").value=s}catch(_){}
-  $("pkLimit").addEventListener("input",render);
+  try{const s=parseFloat(localStorage.getItem(KEY));if(s>0)$("pkLimit").value=Math.round(s/1000)*1000}catch(_){}
+  $("pkLimit").addEventListener("input",render);$("pkLimit").addEventListener("change",()=>{const v=parseFloat($("pkLimit").value);if(v>0){$("pkLimit").value=Math.max(1000,Math.round(v/1000)*1000);render()}});
 }
 window.__pickShow=()=>{setup();render()};
 try{const v=$("viewPick");if(v&&!v.hidden)window.__pickShow()}catch(e){console.error("투자 후보",e)}
