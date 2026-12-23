@@ -52,7 +52,7 @@
   <details>
     <summary>이 순위는 어떻게 정해졌나요?</summary>
     <ol>
-      <li><b>지역 거르기</b>: R 통과(3·6·12개월 평단가 모두 상승, 최근 3개월 거래량 ≥ 24개월 평균, 24개월 상승 40% 미만) 지역만. R과 1단계(거래량지수 4점↑, 12개월 상승 0%↑)를 모두 통과하면 <b>1순위 지역</b>, R만 통과하면 <b>2순위 지역</b>.</li>
+      <li><b>지역 거르기</b>: R 통과(3·6·12개월 평단가 모두 상승, 최근 3개월 거래량 ≥ 24개월 평균) 지역만. R과 1단계(거래량지수 4점↑, 12개월 상승 0%↑)를 모두 통과하면 <b>1순위 지역</b>, R만 통과하면 <b>2순위 지역</b>.</li>
       <li><b>제외</b>: 규제지역(서울 전역, 경기 과천·광명·성남 3구·수원 3구·안양 동안·용인 수지·의왕·하남).</li>
       <li><b>단지 조건</b>: 같은 평형 12개월 상승 13% 이하(2단계), 거래율 3% 이상, 평당가율 70 초과, 총 500세대 이상, 공급 20~30평, 매전갭 3억 이하, 투자금(갭+취득세)이 한도 이하.</li>
       <li><b>한도 가까운 순</b>: 투자금이 한도의 80~100%인 단지만 먼저 모아요. 10곳이 안 되면 하한을 60%, 40%, 0%로 낮춰요.</li>
@@ -85,9 +85,9 @@ function regionTiers(){
   Object.keys(a.r).forEach(k=>{const R=a.r[k];if(!R||!R.p)return;
     const c=pm3(R,i);if(c==null)return;
     const ch=n=>{const o=pm3(R,i-n);return o?c/o-1:null};
-    const r3=ch(3),r6=ch(6),r12=ch(12),r24=ch(24),v3=vavg(R,i,3,2),v24=vavg(R,i,24,12);
-    if(r3==null||r6==null||r12==null||r24==null||v3==null||!v24)return;
-    const rp=r3>0&&r6>0&&r12>0&&v3/v24>=1&&r24<0.4;if(!rp)return;
+    const r3=ch(3),r6=ch(6),r12=ch(12),v3=vavg(R,i,3,2),v24=vavg(R,i,24,12);
+    if(r3==null||r6==null||r12==null||v3==null||!v24)return;
+    const rp=r3>0&&r6>0&&r12>0&&v3/v24>=1;if(!rp)return;
     const v=R.v?R.v[i]:null,s1=v!=null&&v>=4&&r12>=0;
     out[k]={tier:s1?1:2,r3,r12}});
   return{map:out,base:a.m[i]};
