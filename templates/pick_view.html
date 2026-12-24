@@ -38,6 +38,10 @@
 .pk-div small{font-weight:500;color:var(--mute)}
 .pk-more{font:700 14px var(--f-body);color:var(--accent);background:var(--accent-soft);border:0;border-radius:10px;padding:12px;cursor:pointer}
 .pk-end{text-align:center;color:var(--mute);font-size:12px;padding:6px}
+.pk-regs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.pk-rg{font:600 12px var(--f-body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer}
+.pk-rg em{font-style:normal;color:var(--accent);margin-left:5px}
+.pk-rg.x{color:var(--mute);border-style:dashed}
 .pk-empty{padding:22px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px}
 #viewPick details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:13px;line-height:1.65}
 #viewPick summary{cursor:pointer;font-weight:700}
@@ -53,6 +57,7 @@
     <div class="pk-chips" id="pkSize" aria-label="평수대"><button type="button" data-s="20">20평대</button><button type="button" data-s="30">30평대</button></div>
   </div>
   <div class="pk-note" id="pkSum"></div>
+  <div class="pk-regs" id="pkRegs"></div>
   <div class="pk-list" id="pkList"></div>
   <details>
     <summary>이 순위는 어떻게 정해졌나요?</summary>
@@ -117,7 +122,8 @@ function compute(limitMan,sz){
   band.forEach(e=>e.sc=a1.get(e)+a2.get(e)+a3.get(e)+2*a4.get(e));
   band.sort((x,y)=>x.tier-y.tier||x.sc-y.sc||y.o.inv-x.o.inv);
   const inb=new Set(band),rest=all.filter(e=>!inb.has(e)).sort((x,y)=>x.tier-y.tier||y.o.inv-x.o.inv);
-  return{list:band.concat(rest),n:all.length,nBand:band.length,lo,nReg,base:rt.base};
+  const regs=Object.keys(rt.map).map(k=>({k,tier:rt.map[k].tier,r3:rt.map[k].r3,x:!!api.REGU(k)})).sort((a,b)=>a.x-b.x||a.tier-b.tier||b.r3-a.r3);
+  return{regs,list:band.concat(rest),n:all.length,nBand:band.length,lo,nReg,base:rt.base};
 }
 function render(){
   const inp=$("pkLimit"),val=parseFloat(inp.value)/10000,host=$("pkList"),sum=$("pkSum");
@@ -132,6 +138,7 @@ function render(){
     sum.innerHTML="기준월 <b>"+esc(r.base)+"</b> · R 통과 지역 <b>"+r.nReg+"</b>곳";return}
   sum.innerHTML="기준월 <b>"+esc(r.base)+"</b> · R 통과 지역 <b>"+r.nReg+"</b>곳 · 기준 통과 단지 <b>"+r.n+"</b>곳 → "+
     (r.lo===0.8?"한도의 <b>80% 이상</b> 쓰는 단지 "+r.nBand+"곳에서 순위를 매겼어요.":"한도의 80% 이상 쓰는 단지가 10곳 미만이라 하한을 <b>"+Math.round(r.lo*100)+"%</b>로 낮췄어요 ("+r.nBand+"곳).");
+  $("pkRegs").innerHTML=r.regs.map(g=>'<button type="button" class="pk-rg'+(g.x?' x':'')+'" data-rg="'+esc(g.k)+'" title="눌러서 지소테이블 보기">'+esc(g.k)+'<em>'+(g.x?'규제지역 제외':(g.tier===1?'1순위':'2순위')+' · 3개월 '+(g.r3>=0?'+':'')+(g.r3*100).toFixed(1)+'%')+'</em></button>').join('');
   const api=window.__danGet();cur=r.list;
   const kk=val+"|"+size;if(kk!==pkKey){pkKey=kk;shown=10}
   const sib={};api.D.forEach(x=>{(sib[x.rg+"|"+x.dg+"|"+x.nm]=sib[x.rg+"|"+x.dg+"|"+x.nm]||[]).push(x)});
@@ -162,8 +169,8 @@ function setup(){
   const cp=el=>{const t=el.dataset.c,done=()=>{const o=el.textContent;el.textContent="복사됨 ✓";el.classList.add("ok");setTimeout(()=>{el.textContent=o;el.classList.remove("ok")},1200)};
     const fb=()=>{try{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();done()}catch(_){}};
     try{navigator.clipboard.writeText(t).then(done,fb)}catch(_){fb()}};
-  const L=$("pkList");L.addEventListener("click",e=>{if(e.target.closest(".pk-more")){shown+=20;render();return}const st=e.target.closest(".pk-star");if(st){const x=cur[+st.dataset.i];if(x){try{window.__danGet().wToggle(x.o)}catch(_){}render()}return}
-    const fl=e.target.closest(".pk-fl");if(fl){try{window.__openFlow(fl.dataset.rg)}catch(err){console.error("지소테이블",err)}return}
+  const L=$("pkList");$("pkRegs").addEventListener("click",e=>{const g=e.target.closest(".pk-rg");if(g){try{window.__openFlow(g.dataset.rg)}catch(err){console.error("지소테이블",err)}}});L.addEventListener("click",e=>{if(e.target.closest(".pk-more")){shown+=20;render();return}const st=e.target.closest(".pk-star");if(st){const x=cur[+st.dataset.i];if(x){try{window.__danGet().wToggle(x.o)}catch(_){}render()}return}
+    const rg=e.target.closest(".pk-rg");if(rg){try{window.__openFlow(rg.dataset.rg)}catch(err){console.error("지소테이블",err)}return}const fl=e.target.closest(".pk-fl");if(fl){try{window.__openFlow(fl.dataset.rg)}catch(err){console.error("지소테이블",err)}return}
     const c=e.target.closest(".pk-cp");if(c)cp(c)});
   L.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const c=e.target.closest&&e.target.closest(".pk-cp");if(c){e.preventDefault();cp(c)}}});
   $("pkLimit").addEventListener("input",render);$("pkLimit").addEventListener("change",()=>{const v=parseFloat($("pkLimit").value);if(v>0){$("pkLimit").value=Math.max(1000,Math.round(v/1000)*1000);render()}});
