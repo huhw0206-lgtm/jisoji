@@ -38,6 +38,8 @@
 .pk-div small{font-weight:500;color:var(--mute)}
 .pk-more{font:700 14px var(--f-body);color:var(--accent);background:var(--accent-soft);border:0;border-radius:10px;padding:12px;cursor:pointer}
 .pk-end{text-align:center;color:var(--mute);font-size:12px;padding:6px}
+.pk-rgh{flex:0 0 100%;font:700 12px var(--f-body);margin-top:4px}
+.pk-rgh small{font-weight:500;color:var(--mute)}
 .pk-regs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
 .pk-rg{font:600 12px var(--f-body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer}
 .pk-rg em{font-style:normal;color:var(--accent);margin-left:5px}
@@ -54,6 +56,7 @@
     <label for="pkLimit">투자금 한도</label>
     <div class="pk-in"><input id="pkLimit" type="number" inputmode="numeric" min="3000" max="300000" step="1000" value="20000"><span>만원</span><em id="pkEok" style="font-style:normal;color:var(--mute);font-size:13px"></em></div>
     <div class="pk-chips" id="pkChips"></div>
+    <div class="pk-chips" id="pkTier" aria-label="지역 순위"><button type="button" data-t="0">전체</button><button type="button" data-t="1">1순위 지역만</button><button type="button" data-t="2">2순위 지역만</button></div>
     <div class="pk-chips" id="pkSize" aria-label="평수대"><button type="button" data-s="20">20평대</button><button type="button" data-s="30">30평대</button></div>
   </div>
   <div class="pk-note" id="pkSum"></div>
@@ -138,15 +141,19 @@ function render(){
     sum.innerHTML="기준월 <b>"+esc(r.base)+"</b> · R 통과 지역 <b>"+r.nReg+"</b>곳";return}
   sum.innerHTML="기준월 <b>"+esc(r.base)+"</b> · R 통과 지역 <b>"+r.nReg+"</b>곳 · 기준 통과 단지 <b>"+r.n+"</b>곳 → "+
     (r.lo===0.8?"한도의 <b>80% 이상</b> 쓰는 단지 "+r.nBand+"곳에서 순위를 매겼어요.":"한도의 80% 이상 쓰는 단지가 10곳 미만이라 하한을 <b>"+Math.round(r.lo*100)+"%</b>로 낮췄어요 ("+r.nBand+"곳).");
-  $("pkRegs").innerHTML=r.regs.map(g=>'<button type="button" class="pk-rg'+(g.x?' x':'')+'" data-rg="'+esc(g.k)+'" title="눌러서 지소테이블 보기">'+esc(g.k)+'<em>'+(g.x?'규제지역 제외':(g.tier===1?'1순위':'2순위')+' · 3개월 '+(g.r3>=0?'+':'')+(g.r3*100).toFixed(1)+'%')+'</em></button>').join('');
-  const api=window.__danGet();cur=r.list;
-  const kk=val+"|"+size;if(kk!==pkKey){pkKey=kk;shown=10}
+  const lst=tf?r.list.filter(e=>e.tier===tf):r.list;
+  document.querySelectorAll("#pkTier button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t===tf?"true":"false"));
+  const chip=g=>'<button type="button" class="pk-rg'+(g.x?' x':'')+'" data-rg="'+esc(g.k)+'" title="눌러서 지소테이블 보기">'+esc(g.k)+'<em>'+(g.x?'규제지역 제외':'3개월 '+(g.r3>=0?'+':'')+(g.r3*100).toFixed(1)+'%')+'</em></button>';
+  const rgs=(t,f)=>{const a=r.regs.filter(f);return a.length?'<div class="pk-rgh">'+t+' <small>'+a.length+'곳</small></div>'+a.map(chip).join(''):''};
+  $("pkRegs").innerHTML=rgs('1순위 지역 (R·1단계 모두 통과)',g=>!g.x&&g.tier===1)+rgs('2순위 지역 (R만 통과)',g=>!g.x&&g.tier===2)+rgs('규제지역이라 제외',g=>g.x);
+  const api=window.__danGet();cur=lst;
+  const kk=val+"|"+size+"|"+tf;if(kk!==pkKey){pkKey=kk;shown=10}
   const sib={};api.D.forEach(x=>{(sib[x.rg+"|"+x.dg+"|"+x.nm]=sib[x.rg+"|"+x.dg+"|"+x.nm]||[]).push(x)});
   /* 같은 단지에서 공급평이 ±1평 안인 타입을 한 평형대로 묶어 세대수를 더함. 타입별 자료가 없어 구간 합계가 반복되는 경우(세대수가 전부 같음)는 한 번만 셈 */
   const grp=o=>{const g=(sib[o.rg+"|"+o.dg+"|"+o.nm]||[]).filter(x=>x.py!=null&&Math.abs(x.py-o.py)<=1&&x.hh!=null);if(!g.length)return null;
     const hs=g.map(x=>x.hh),same=g.length>1&&hs.every(h=>h===hs[0]);
     return{n:same?hs[0]:hs.reduce((a,b)=>a+b,0),lo:Math.min(...g.map(x=>x.py)),hi:Math.max(...g.map(x=>x.py)),k:g.length}};
-  host.innerHTML=r.list.slice(0,shown).map((e,i)=>{const o=e.o,isw=api.isW(o),use=Math.round(o.inv/(val*10000)*100),warn=(o.v6<=5||(o.hh!=null&&o.hh<100));
+  host.innerHTML=lst.slice(0,shown).map((e,i)=>{const o=e.o,isw=api.isW(o),use=Math.round(o.inv/(val*10000)*100),warn=(o.v6<=5||(o.hh!=null&&o.hh<100));
     return (i===10?'<div class="pk-div">11위부터 · 나머지 후보 <small>(기준은 모두 통과, 위 10곳보다 순위만 뒤)</small></div>':'')+'<div class="pk-card"><div class="pk-rk">'+(i+1)+'<button type="button" class="pk-star" data-i="'+i+'" aria-pressed="'+isw+'" title="'+(isw?"모니터링 단지에서 빼기":"모니터링 단지에 담기")+'">'+(isw?"★":"☆")+'</button></div><div class="pk-nm"><span class="pk-cp" role="button" tabindex="0" title="눌러서 복사" data-c="'+esc(o.nm)+'">'+esc(o.nm)+'</span><small>'+(o.ym?esc(o.ym.replace('-','.'))+' 입주 · ':'')+(o.tot!=null?o.tot.toLocaleString()+'세대':'')+'</small>'+
       '<div class="pk-mt">'+esc(o.rg)+(o.dg?" "+esc(o.dg):"")+' · '+Math.round(o.py)+'평<span class="pk-bd'+(e.tier===1?'':' t2')+'">'+(e.tier===1?'1순위 지역':'2순위 지역')+'</span>'+(warn?'<span class="pk-bd w">거래 적음</span>':'')+'</div></div>'+
       '<div class="pk-act"><button type="button" class="pk-fl" data-rg="'+esc(o.rg)+'" title="이 지역의 지소테이블·공급물량 보기">지소테이블</button><a class="pk-nv" target="_blank" rel="noopener" href="https://map.naver.com/p/search/'+encodeURIComponent(o.nm)+'" title="네이버지도에서 보기" aria-label="네이버지도에서 보기">N</a></div>'+
@@ -156,13 +163,14 @@ function render(){
       '<div><i>거래율</i><b>'+o.tr.toFixed(1)+'%</b></div><div><i>6개월 거래</i><b>'+o.v6+'건</b></div>'+
       '<div><i>지역 3개월 상승</i><b>'+(e.r3>=0?"+":"")+(e.r3*100).toFixed(1)+'%</b></div>'+
       '<div><i>단지 12개월 변화</i><b>'+(o.pm12>=0?"+":"")+o.pm12.toFixed(1)+'%</b></div>'+(()=>{const q=grp(o);return q?'<div><i>같은 평형대 세대수</i><b>'+q.n.toLocaleString()+'세대</b> <small>'+(q.lo===q.hi?Math.round(q.lo)+'평':Math.round(q.lo)+'~'+Math.round(q.hi)+'평 합산')+(q.n===o.tot?' · 단지 전체와 같음(타입별 자료 없을 수 있음)':'')+'</small></div>':''})()+'<div><i>연식</i><b>'+(o.age!=null?o.age+'년차':'-')+'</b></div>'+
-      '</div></div>'}).join("")+(r.list.length>shown?'<button type="button" class="pk-more">더 보기 ('+shown+' / '+r.list.length+')</button>':(r.list.length>10?'<div class="pk-end">후보 '+r.list.length+'곳을 모두 보여줬어요.</div>':''));
+      '</div></div>'}).join("")+(lst.length>shown?'<button type="button" class="pk-more">더 보기 ('+shown+' / '+lst.length+')</button>':(lst.length>10?'<div class="pk-end">후보 '+lst.length+'곳을 모두 보여줬어요.</div>':''));
 }
-let ready=false,cur=[],shown=10,pkKey='';
+let tf=0,ready=false,cur=[],shown=10,pkKey='';
 function setup(){
   if(ready)return;ready=true;
   const ch=$("pkChips");ch.innerHTML=[10000,15000,20000,30000,40000,50000].map(v=>'<button type="button" data-v="'+v+'">'+eok(v)+'</button>').join("");
   try{const z=+localStorage.getItem(KS);if(z===20||z===30)size=z}catch(_){}
+  $("pkTier").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tf=+b.dataset.t;render()});
   $("pkSize").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;size=+b.dataset.s;try{localStorage.setItem(KS,String(size))}catch(_){}render()});
   ch.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("pkLimit").value=b.dataset.v;render()});
   try{const s=parseFloat(localStorage.getItem(KEY));if(s>0)$("pkLimit").value=Math.round(s/1000)*1000}catch(_){}
