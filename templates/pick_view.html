@@ -34,6 +34,10 @@
 .pk-st b{font-variant-numeric:tabular-nums}
 .pk-bar{height:5px;border-radius:3px;background:var(--line);margin-top:3px;overflow:hidden}
 .pk-bar u{display:block;height:100%;background:var(--accent);text-decoration:none}
+.pk-div{font:700 13px var(--f-body);margin:14px 2px 2px;color:var(--fg)}
+.pk-div small{font-weight:500;color:var(--mute)}
+.pk-more{font:700 14px var(--f-body);color:var(--accent);background:var(--accent-soft);border:0;border-radius:10px;padding:12px;cursor:pointer}
+.pk-end{text-align:center;color:var(--mute);font-size:12px;padding:6px}
 .pk-empty{padding:22px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px}
 #viewPick details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:13px;line-height:1.65}
 #viewPick summary{cursor:pointer;font-weight:700}
@@ -41,7 +45,7 @@
 </style>
 <div class="view" id="viewPick" hidden>
   <h1>투자 후보 10곳</h1>
-  <p class="pk-sub">투자금 한도만 넣으면, 지금 투자 기준(R·1단계 지역 → 단지 조건)을 통과한 단지 중 <b>한도를 가장 알차게 쓰는 10곳</b>을 순서대로 보여줘요.</p>
+  <p class="pk-sub">투자금 한도만 넣으면, 지금 투자 기준(R·1단계 지역 → 단지 조건)을 통과한 단지 중 <b>한도를 가장 알차게 쓰는 10곳</b>을 먼저 보여주고, 그 아래에 나머지 후보도 이어서 볼 수 있어요.</p>
   <div class="pk-box">
     <label for="pkLimit">투자금 한도</label>
     <div class="pk-in"><input id="pkLimit" type="number" inputmode="numeric" min="3000" max="300000" step="1000" value="20000"><span>만원</span><em id="pkEok" style="font-style:normal;color:var(--mute);font-size:13px"></em></div>
@@ -113,7 +117,8 @@ function compute(limitMan,sz){
   const a1=rk(band,e=>e.r3),a2=rk(band,e=>e.o.tr),a3=rk(band,e=>e.o.P),a4=rk(band,e=>e.o.inv);
   band.forEach(e=>e.sc=a1.get(e)+a2.get(e)+a3.get(e)+2*a4.get(e));
   band.sort((x,y)=>x.tier-y.tier||x.sc-y.sc||y.o.inv-x.o.inv);
-  return{top:band.slice(0,10),n:all.length,nBand:band.length,lo,nReg,base:rt.base};
+  const inb=new Set(band),rest=all.filter(e=>!inb.has(e)).sort((x,y)=>x.tier-y.tier||y.o.inv-x.o.inv);
+  return{list:band.concat(rest),n:all.length,nBand:band.length,lo,nReg,base:rt.base};
 }
 function render(){
   const inp=$("pkLimit"),val=parseFloat(inp.value)/10000,host=$("pkList"),sum=$("pkSum");
@@ -128,14 +133,15 @@ function render(){
     sum.innerHTML="기준월 <b>"+esc(r.base)+"</b> · R 통과 지역 <b>"+r.nReg+"</b>곳";return}
   sum.innerHTML="기준월 <b>"+esc(r.base)+"</b> · R 통과 지역 <b>"+r.nReg+"</b>곳 · 기준 통과 단지 <b>"+r.n+"</b>곳 → "+
     (r.lo===0.8?"한도의 <b>80% 이상</b> 쓰는 단지 "+r.nBand+"곳에서 순위를 매겼어요.":"한도의 80% 이상 쓰는 단지가 10곳 미만이라 하한을 <b>"+Math.round(r.lo*100)+"%</b>로 낮췄어요 ("+r.nBand+"곳).");
-  const api=window.__danGet();cur=r.top;
+  const api=window.__danGet();cur=r.list;
+  const kk=val+"|"+size;if(kk!==pkKey){pkKey=kk;shown=10}
   const sib={};api.D.forEach(x=>{(sib[x.rg+"|"+x.dg+"|"+x.nm]=sib[x.rg+"|"+x.dg+"|"+x.nm]||[]).push(x)});
   /* 같은 단지에서 공급평이 ±1평 안인 타입을 한 평형대로 묶어 세대수를 더함. 타입별 자료가 없어 구간 합계가 반복되는 경우(세대수가 전부 같음)는 한 번만 셈 */
   const grp=o=>{const g=(sib[o.rg+"|"+o.dg+"|"+o.nm]||[]).filter(x=>x.py!=null&&Math.abs(x.py-o.py)<=1&&x.hh!=null);if(!g.length)return null;
     const hs=g.map(x=>x.hh),same=g.length>1&&hs.every(h=>h===hs[0]);
     return{n:same?hs[0]:hs.reduce((a,b)=>a+b,0),lo:Math.min(...g.map(x=>x.py)),hi:Math.max(...g.map(x=>x.py)),k:g.length}};
-  host.innerHTML=r.top.map((e,i)=>{const o=e.o,isw=api.isW(o),use=Math.round(o.inv/(val*10000)*100),warn=(o.v6<=5||(o.hh!=null&&o.hh<100));
-    return '<div class="pk-card"><div class="pk-rk">'+(i+1)+'<button type="button" class="pk-star" data-i="'+i+'" aria-pressed="'+isw+'" title="'+(isw?"모니터링 단지에서 빼기":"모니터링 단지에 담기")+'">'+(isw?"★":"☆")+'</button></div><div class="pk-nm"><span class="pk-cp" role="button" tabindex="0" title="눌러서 복사" data-c="'+esc(o.nm)+'">'+esc(o.nm)+'</span><small>'+(o.ym?esc(o.ym.replace('-','.'))+' 입주 · ':'')+(o.tot!=null?o.tot.toLocaleString()+'세대':'')+'</small>'+
+  host.innerHTML=r.list.slice(0,shown).map((e,i)=>{const o=e.o,isw=api.isW(o),use=Math.round(o.inv/(val*10000)*100),warn=(o.v6<=5||(o.hh!=null&&o.hh<100));
+    return (i===10?'<div class="pk-div">11위부터 · 나머지 후보 <small>(기준은 모두 통과, 위 10곳보다 순위만 뒤)</small></div>':'')+'<div class="pk-card"><div class="pk-rk">'+(i+1)+'<button type="button" class="pk-star" data-i="'+i+'" aria-pressed="'+isw+'" title="'+(isw?"모니터링 단지에서 빼기":"모니터링 단지에 담기")+'">'+(isw?"★":"☆")+'</button></div><div class="pk-nm"><span class="pk-cp" role="button" tabindex="0" title="눌러서 복사" data-c="'+esc(o.nm)+'">'+esc(o.nm)+'</span><small>'+(o.ym?esc(o.ym.replace('-','.'))+' 입주 · ':'')+(o.tot!=null?o.tot.toLocaleString()+'세대':'')+'</small>'+
       '<div class="pk-mt">'+esc(o.rg)+(o.dg?" "+esc(o.dg):"")+' · '+Math.round(o.py)+'평<span class="pk-bd'+(e.tier===1?'':' t2')+'">'+(e.tier===1?'1순위 지역':'2순위 지역')+'</span>'+(warn?'<span class="pk-bd w">거래 적음</span>':'')+'</div></div>'+
       '<div class="pk-act"><button type="button" class="pk-fl" data-rg="'+esc(o.rg)+'" title="이 지역의 지소테이블·공급물량 보기">지소테이블</button><a class="pk-nv" target="_blank" rel="noopener" href="https://map.naver.com/p/search/'+encodeURIComponent(o.nm)+'" title="네이버지도에서 보기" aria-label="네이버지도에서 보기">N</a></div>'+
       '<div class="pk-st">'+
@@ -144,9 +150,9 @@ function render(){
       '<div><i>거래율</i><b>'+o.tr.toFixed(1)+'%</b></div><div><i>6개월 거래</i><b>'+o.v6+'건</b></div>'+
       '<div><i>지역 3개월 상승</i><b>'+(e.r3>=0?"+":"")+(e.r3*100).toFixed(1)+'%</b></div>'+
       '<div><i>단지 12개월 변화</i><b>'+(o.pm12>=0?"+":"")+o.pm12.toFixed(1)+'%</b></div>'+(()=>{const q=grp(o);return q?'<div><i>같은 평형대 세대수</i><b>'+q.n.toLocaleString()+'세대</b> <small>'+(q.lo===q.hi?Math.round(q.lo)+'평':Math.round(q.lo)+'~'+Math.round(q.hi)+'평 합산')+(q.n===o.tot?' · 단지 전체와 같음(타입별 자료 없을 수 있음)':'')+'</small></div>':''})()+'<div><i>연식</i><b>'+(o.age!=null?o.age+'년차':'-')+'</b></div>'+
-      '</div></div>'}).join("");
+      '</div></div>'}).join("")+(r.list.length>shown?'<button type="button" class="pk-more">더 보기 ('+shown+' / '+r.list.length+')</button>':(r.list.length>10?'<div class="pk-end">후보 '+r.list.length+'곳을 모두 보여줬어요.</div>':''));
 }
-let ready=false,cur=[];
+let ready=false,cur=[],shown=10,pkKey='';
 function setup(){
   if(ready)return;ready=true;
   const ch=$("pkChips");ch.innerHTML=[10000,15000,20000,30000,40000,50000].map(v=>'<button type="button" data-v="'+v+'">'+eok(v)+'</button>').join("");
@@ -157,7 +163,7 @@ function setup(){
   const cp=el=>{const t=el.dataset.c,done=()=>{const o=el.textContent;el.textContent="복사됨 ✓";el.classList.add("ok");setTimeout(()=>{el.textContent=o;el.classList.remove("ok")},1200)};
     const fb=()=>{try{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();done()}catch(_){}};
     try{navigator.clipboard.writeText(t).then(done,fb)}catch(_){fb()}};
-  const L=$("pkList");L.addEventListener("click",e=>{const st=e.target.closest(".pk-star");if(st){const x=cur[+st.dataset.i];if(x){try{window.__danGet().wToggle(x.o)}catch(_){}render()}return}
+  const L=$("pkList");L.addEventListener("click",e=>{if(e.target.closest(".pk-more")){shown+=20;render();return}const st=e.target.closest(".pk-star");if(st){const x=cur[+st.dataset.i];if(x){try{window.__danGet().wToggle(x.o)}catch(_){}render()}return}
     const fl=e.target.closest(".pk-fl");if(fl){try{window.__openFlow(fl.dataset.rg)}catch(err){console.error("지소테이블",err)}return}
     const c=e.target.closest(".pk-cp");if(c)cp(c)});
   L.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const c=e.target.closest&&e.target.closest(".pk-cp");if(c){e.preventDefault();cp(c)}}});
