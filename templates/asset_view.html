@@ -1,0 +1,428 @@
+<style>
+#viewAsset{width:100%;max-width:860px;margin:0 auto}
+#viewAsset h1{font-size:20px;margin:14px 0 8px}
+#viewAsset h2{font-size:15px;margin:0}
+#viewAsset .as-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
+#viewAsset .as-sum>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 6px;text-align:center}
+#viewAsset .as-sum b{display:block;font-size:18px}
+#viewAsset .as-sum span{font-size:12px;color:var(--mute)}
+#viewAsset .as-h{font-size:16px;font-weight:800;margin:16px 2px 8px}
+#viewAsset .as-none{color:var(--mute);font-size:13px;padding:6px 2px}
+#viewAsset .as-btn{display:block;width:100%;font:700 15px var(--f-body);color:var(--on-accent);background:var(--accent);border:0;border-radius:12px;padding:14px;cursor:pointer;margin:14px 0}
+#viewAsset .as-btn.line{background:var(--card);color:var(--fg);border:1px solid var(--line);margin:8px 0}
+#viewAsset .as-btn.red{background:var(--card);color:var(--sell);border:1px solid var(--sell)}
+#viewAsset .as-btn.sm{display:inline-block;width:auto;padding:8px 14px;font-size:13px;margin:0}
+#viewAsset .as-back{align-self:flex-start;font:700 13px var(--f-body);color:var(--fg);background:var(--accent-soft);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;margin:10px 0 6px}
+#viewAsset .as-item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px;cursor:pointer;font:inherit;color:var(--fg)}
+#viewAsset .as-item .t{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:15px}
+#viewAsset .as-item .s{font-size:12px;color:var(--mute);margin-top:3px}
+#viewAsset .as-item .n{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px}
+#viewAsset .as-item .n i{font-style:normal;color:var(--mute);margin-right:4px}
+#viewAsset .up{color:var(--up)}#viewAsset .dn{color:var(--down)}
+#viewAsset .as-card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;padding:4px 14px 12px}
+#viewAsset .as-card>summary{cursor:pointer;font-weight:800;font-size:15px;padding:12px 0;list-style:none;display:flex;justify-content:space-between}
+#viewAsset .as-card>summary::after{content:"▴";font-size:11px;color:var(--mute)}
+#viewAsset .as-card:not([open])>summary::after{content:"▾"}
+#viewAsset .as-r{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+#viewAsset .as-r>span:first-child{color:var(--mute);flex:none}
+#viewAsset .as-r>b,#viewAsset .as-r>span:last-child{text-align:right;overflow-wrap:anywhere}
+#viewAsset .as-r small{color:var(--mute);font-weight:500}
+#viewAsset .as-note{background:var(--bg);border-radius:8px;padding:9px 11px;font-size:12px;color:var(--mute);line-height:1.55;margin-top:8px}
+#viewAsset .as-sub{font-size:14px;font-weight:800;margin:16px 0 6px}
+#viewAsset table.as-t{width:100%;border-collapse:collapse;font-size:12.5px}
+#viewAsset table.as-t th{color:var(--mute);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+#viewAsset table.as-t td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line)}
+#viewAsset table.as-t th:first-child,#viewAsset table.as-t td:first-child{text-align:left}
+#viewAsset table.as-t tr.me td{background:var(--accent-soft);font-weight:800}
+#viewAsset .as-badge{display:inline-block;font:800 11px var(--f-body);padding:3px 9px;border-radius:999px;color:#fff;background:var(--mute);vertical-align:1px;margin-left:6px}
+#viewAsset .as-badge.up{background:var(--up);color:#fff}#viewAsset .as-badge.dn{background:var(--down);color:#fff}#viewAsset .as-badge.or{background:#e8710a;color:#fff}
+#viewAsset .as-memo{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:13px;margin:6px 0;white-space:pre-wrap;min-height:20px}
+#viewAsset .as-sec{border-top:1px solid var(--line);padding-top:6px;margin-top:10px}
+#viewAsset .as-f{display:flex;flex-direction:column;gap:3px;margin:8px 0;font-size:12px;color:var(--mute)}
+#viewAsset .as-f input,#viewAsset .as-f select,#viewAsset .as-f textarea{font:14px var(--f-body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;box-sizing:border-box}
+#viewAsset .as-f textarea{min-height:64px;resize:vertical}
+#viewAsset .as-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#viewAsset .as-fm{background:var(--bg);border-radius:10px;padding:6px 12px 12px;margin:6px 0}
+#viewAsset .as-ch{display:flex;flex-wrap:wrap;gap:6px}
+#viewAsset .as-ch button{font:600 13px var(--f-body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer}
+#viewAsset .as-ch button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#viewAsset .as-res button{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer;font:600 14px var(--f-body);color:var(--fg)}
+#viewAsset .as-res small{display:block;color:var(--mute);font-weight:500;margin-top:2px}
+#viewAsset .as-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+#viewAsset .as-tabs button{font:700 13px var(--f-body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;cursor:pointer}
+#viewAsset .as-tabs button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+#viewAsset .as-bar{height:12px;border-radius:6px;background:var(--accent);margin:4px 0 2px}
+#viewAsset .as-more{width:100%;font:600 12px var(--f-body);color:var(--mute);background:none;border:0;padding:8px;cursor:pointer}
+#viewAsset .as-ct{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card);font-size:13px}
+#viewAsset .as-ct b{font-size:17px;display:block;margin:2px 0}
+#viewAsset .as-ct button.x{float:right;font:12px var(--f-body);color:var(--mute);background:none;border:0;cursor:pointer}
+#viewAsset .as-svg{width:100%;height:auto;display:block}
+#viewAsset .as-ax{font:10px var(--f-body);fill:var(--mute)}
+#viewAsset .as-rd{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mute);justify-content:flex-end}
+@media(max-width:520px){#viewAsset .as-2{grid-template-columns:1fr 1fr}#viewAsset .as-r{font-size:12.5px}}
+</style>
+<div class="view" id="viewAsset" hidden></div>
+<script>
+(function(){
+const KEY="asset_v1",BZ=__BIZDATA__;
+const $=id=>document.getElementById(id),V=()=>$("viewAsset");
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const W=m=>{if(m==null||isNaN(m))return"-";const s=m<0?"-":"";m=Math.abs(Math.round(m));const e=Math.floor(m/10000),r=m%10000;return s+(e?e+"억":"")+(r?(e?" ":"")+r.toLocaleString()+"만":(e?"":"0"))};
+const WN=v=>v==null||isNaN(v)?"-":Math.round(v).toLocaleString();
+const pc=(v,d=2)=>v==null||!isFinite(v)?"-":(v>0?"+":"")+v.toFixed(d)+"%";
+const sc=v=>v>0?"up":v<0?"dn":"";
+const num=v=>{v=parseFloat(String(v).replace(/,/g,""));return isFinite(v)?v:null};
+const uid=()=>"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const mk=m=>m.slice(0,4)+"."+m.slice(4);
+let A=[];function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");A=Array.isArray(v)?v:[]}catch(_){A=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(A))}catch(_){}try{window.__cloudPush&&window.__cloudPush("asset")}catch(_){}}
+load();
+const api=()=>window.__danGet&&window.__danGet();
+function seed(){return (typeof ALL!=="undefined"&&ALL&&ALL.r)?ALL:(typeof SEED!=="undefined"?SEED:null)}
+const SIDO={"서울":"서울특별시","부산":"부산광역시","대구":"대구광역시","인천":"인천광역시","광주":"광주광역시","대전":"대전광역시","울산":"울산광역시","세종":"세종특별자치시","경기":"경기도","강원":"강원특별자치도","충북":"충청북도","충남":"충청남도","전북":"전북특별자치도","전남":"전라남도","경북":"경상북도","경남":"경상남도","제주":"제주특별자치도"};
+const SIDO_ORDER=Object.keys(SIDO);
+const sido=rg=>String(rg).split(" ")[0],sigun=rg=>String(rg).split(" ").slice(1).join(" ");
+const findRow=a=>{const g=api();if(!g)return null;return g.D.find(o=>g.wKey(o)===a.k)||g.D.find(o=>o.rg===a.rg&&o.nm===a.nm&&o.dg===a.dg&&o.py!=null&&Math.abs(o.py-a.py)<=0.6)||null};
+const ymNow=()=>{const d=new Date();return d.getFullYear()*100+d.getMonth()+1};
+const ymBack=n=>{const d=new Date();d.setMonth(d.getMonth()-n);return d.getFullYear()*100+d.getMonth()+1};
+const dayDiff=(s,e)=>Math.floor(((e?new Date(e):new Date())-new Date(s))/864e5);
+const floorOf=ho=>{const m=String(ho||"").match(/(\d{3,4})\s*호/);if(!m)return null;const n=+m[1];return Math.floor(n/100)};
+const curLease=a=>(a.lease||[]).slice().sort((x,y)=>(y.date||"").localeCompare(x.date||""))[0]||null;
+const loanSum=a=>(a.loans||[]).reduce((s,x)=>s+(+x.amt||0),0);
+/* ---------- 실거래·시세 (hist) ---------- */
+async function metrics(a){
+  const g=api(),o=findRow(a),m={o,p12:[],j12:[],p6:[],j6:[],cur:null,last:null,hasTx:false};
+  if(!g||!o)return m;
+  try{const all=await g.hLoad(o.rg);const h=all&&all[g.wKey(o)];m.h=h||null;
+    if(h&&h.x){m.hasTx=true;m.p12=h.x.p.slice();m.j12=h.x.j.slice();
+      const c6=ymBack(5)*1,f=r=>+r[0]>=c6;m.p6=m.p12.filter(f);m.j6=m.j12.filter(f);
+      const ok=m.p6.filter(r=>!r[4]);if(ok.length){m.cur=Math.max(...ok.map(r=>r[3]))}
+      const ls=m.p12.filter(r=>!r[4]).slice().sort((x,y)=>x[0]!==y[0]?(x[0]<y[0]?1:-1):y[1]-x[1]);m.last=ls[0]||null}}catch(_){}
+  if(m.cur==null&&o.P!=null)m.cur=o.P;
+  return m}
+function econ(){
+  const ser=k=>{const s=BZ[k]||{},ms=Object.keys(s).sort();return{s,ms}};
+  const out=[];
+  {const {s,ms}=ser("coin");if(ms.length>1){const m=ms[ms.length-1],df=s[m]-s[ms[ms.length-2]];out.push({n:"내수경기(동행지수)",v:s[m].toFixed(1),lab:df>1e-9?"상향":df<-1e-9?"하향":"보합",sg:df>1e-9?1:df<-1e-9?-1:0,m})}}
+  {const {s,ms}=ser("rate");if(ms.length>1){const m=ms[ms.length-1];let i=ms.length-1;while(i>0&&Math.abs(s[ms[i]]-s[ms[i-1]])<1e-9)i--;const df=i?s[ms[i]]-s[ms[i-1]]:0;out.push({n:"기준금리",v:(+s[m].toFixed(2))+"%",lab:df>0?"인상":df<0?"인하":"보합",sg:df>0?-1:df<0?1:0,m})}}
+  {const {s,ms}=ser("lf");if(ms.length>1){const m=ms[ms.length-1],df=s[m]-s[ms[ms.length-2]];out.push({n:"유동성(Lf)",v:(s[m]>0?"+":"")+(+s[m].toFixed(2))+"%",lab:df>1e-9?"증가":df<-1e-9?"감소":"보합",sg:df>1e-9?1:df<-1e-9?-1:0,m})}}
+  const t=out.reduce((x,y)=>x+y.sg,0);
+  return{items:out,sg:t>=2?1:t<=-2?-1:0,txt:t>=2?"상승 흐름":t<=-2?"하락 흐름":"혼조"}}
+function region(a){
+  const S=seed();if(!S||!S.r)return null;const R=S.r[a.rg];if(!R)return null;
+  const i=S.m.length-2,p=R.p||[];if(p[i]==null)return null;
+  const ph=(R.ph||[]).slice(),pi=ph.filter(x=>x[1]<=i).sort((x,y)=>y[1]-x[1]);
+  const cur=pi[0]||null,isCur=cur&&cur[2]>=i-1;
+  const at=j=>{const x=ph.find(([t,s,e])=>s<=j&&j<=e);return x?(x[0]==="U"?"상승":"하락"):"보합"};
+  const price=j=>p[j]!=null&&p[j]>0?p[j]:null;
+  const rows=[];for(let j=i;j>i-12&&j>0;j--){const a1=price(j),b=price(j-1);rows.push({m:S.m[j],ph:at(j),p:a1,ch:a1&&b?(a1/b-1)*100:null})}
+  const start=cur?price(cur[1]):null,ups=ph.filter(x=>x[0]==="U"&&price(x[1])).map(x=>({s:x[1],p:price(x[1])}));
+  const low=ups.length?ups.reduce((m,x)=>x.p<m.p?x:m):null;
+  const past=ph.filter(x=>x!==cur||!isCur).sort((x,y)=>y[1]-x[1]).map(([t,s,e])=>({t,s:S.m[s],e:S.m[e],n:e-s+1,ch:price(s)&&price(e)?(price(e)/price(s)-1)*100:null}));
+  return{R,S,i,p,cur,isCur,rows,start,low,lowM:low?S.m[low.s]:null,past,vol3:(()=>{let q=0;for(let j=i-2;j<=i;j++)q+=(R.vol&&R.vol[j])||0;return q})(),
+    now:price(i),ch:cur&&start&&price(i)?(price(i)/start-1)*100:null,phase:isCur?(cur[0]==="U"?"상승":"하락"):"보합"}}
+/* ---------- 수익 시뮬레이션 ---------- */
+const acq=(P,o,sd)=>{const pv=P/10000,rt=pv<=60000?0.01:pv<90000?(pv/10000*2/3-3)/100:0.03;return Math.round(P*rt*1.1+(o&&o.ty!=null&&o.ty>85?P*0.002:0))};
+const BASIC=[[1400e4,.06,0],[5000e4,.15,126e4],[8800e4,.24,576e4],[15000e4,.35,1544e4],[30000e4,.38,1994e4],[50000e4,.40,2594e4],[100000e4,.42,3594e4],[Infinity,.45,6594e4]];
+const basicTax=x=>{if(x<=0)return 0;for(const [m,r,d] of BASIC)if(x<=m)return x*r-d;return 0};
+function simulate(a,o,buyP,sellP,holdDays,cm,leaseAmt,loan){
+  const B=buyP*1e4,c=cm||{},F=1e4;
+  const tax=acq(B,o),law=(c.law==null?20:c.law)*F,rep=(c.rep||0)*F;
+  const fee=c.fee!=null&&c.fee!==""?c.fee*F:Math.round(B*0.0055),leaseFee=c.lfee!=null&&c.lfee!==""?c.lfee*F:Math.round(leaseAmt*0.0044)*F;
+  const cost=tax+law+fee+rep,dep=leaseAmt*1e4,ln=loan*1e4;
+  const inv=B+cost+leaseFee-dep-ln;
+  const S=sellP*1e4,gain=S-B,sfee=Math.round(S*0.0055),base=gain-cost-sfee;
+  let rate="",t=0;
+  const yrs=holdDays/365,mode=c.mode||"양도소득세";
+  const std=Math.max(0,base-250e4);
+  if(mode==="양도소득세"){
+    const exempt=yrs>=2&&(!c.adj||(c.live||0)>=2);
+    if(exempt){const over=Math.max(0,S-12e8);const tx=base*(over/S);t=Math.max(0,tx-250e4);t=basicTax(t);rate=over?"1주택 비과세(12억 초과분 과세)":"1주택 비과세"}
+    else if(yrs<1){t=std*0.7;rate="1년 미만 70%"}
+    else if(yrs<2){t=std*0.6;rate="2년 미만 60%"}
+    else{t=basicTax(std);rate="기본세율"}
+  }else{
+    const b=basicTax(Math.max(0,base));
+    if(yrs<1){t=Math.max(b,Math.max(0,base)*0.7);rate="매매사업자 · 1년 미만 중 큰 값"}
+    else if(yrs<2){t=Math.max(b,Math.max(0,base)*0.6);rate="매매사업자 · 2년 미만 중 큰 값"}
+    else{t=b;rate="매매사업자 · 기본세율"}}
+  const lt=Math.round(t*1.1),profit=gain-cost-sfee-lt-leaseFee;
+  return{B,tax,law,fee,rep,cost,ln,dep,leaseFee,inv,S,gain,sfee,base,lt,profit,roi:inv>0?profit/inv*100:null,rate,rr:B>0?dep/B*100:null,yrs}}
+const chosen=(a,k)=>{const L=a[k]||[],i=L.findIndex(x=>x&&x.final);return i>=0?L[i]:null};
+/* ---------- 작은 선 그래프 ---------- */
+function line(ser,labels,opt){
+  opt=opt||{};const Wd=640,H=opt.h||170,L=opt.fm?52:40,R=10,T=8,B=20;
+  const all=ser.flatMap(s=>s.v.filter(x=>x!=null));if(all.length<2)return'<div class="as-none">그래프를 그릴 자료가 부족해요.</div>';
+  let lo=Math.min(...all),hi=Math.max(...all);const pd=(hi-lo)*.08||1;lo-=pd;hi+=pd;
+  const n=ser[0].v.length,X=i=>L+(Wd-L-R)*i/(n-1||1),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  let sh="";if(opt.shade)opt.shade.forEach(([t,s,e])=>{const x1=X(s)-(Wd-L-R)/n/2,x2=X(e)+(Wd-L-R)/n/2;sh+=`<rect x="${Math.max(L,x1)}" y="${T}" width="${Math.max(0,Math.min(Wd-R,x2)-Math.max(L,x1))}" height="${H-T-B}" fill="${t==="U"?"var(--up)":"var(--down)"}" opacity=".12"/>`});
+  let g="";for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3,y=Y(v);g+=`<line x1="${L}" x2="${Wd-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text class="as-ax" x="${L-4}" y="${y+3}" text-anchor="end">${opt.fm?opt.fm(v):Math.round(v).toLocaleString()}</text>`}
+  const nx=Math.min(5,n);let xs="";for(let k=0;k<nx;k++){const i=Math.round((n-1)*k/(nx-1||1));xs+=`<text class="as-ax" x="${X(i)}" y="${H-5}" text-anchor="${k===0?"start":k===nx-1?"end":"middle"}">${esc(labels[i]||"")}</text>`}
+  const cols=["var(--accent)","var(--sell)"];
+  const ps=ser.map((s,si)=>{let d="",st=false;s.v.forEach((v,i)=>{if(v==null){st=false;return}d+=(st?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1);st=true});return`<path d="${d}" fill="none" stroke="${s.c||cols[si]}" stroke-width="1.8"/>`}).join("");
+  return`<svg class="as-svg" viewBox="0 0 ${Wd} ${H}">${sh}${g}${xs}${ps}</svg>`+(ser.length>1?'<div class="as-note" style="margin-top:2px">'+ser.map((s,si)=>`<span style="color:${s.c||cols[si]}">●</span> ${esc(s.n)}`).join(" &nbsp; ")+"</div>":"")}
+/* ---------- 홈 ---------- */
+let route="home",rid=null,txTab="p",moreRows=false,cache={};
+async function drawHome(){
+  const v=V();
+  const own=A.filter(x=>x.st==="own"),cand=A.filter(x=>x.st!=="own");
+  v.innerHTML='<h1>자산</h1><div class="as-sum" id="asSum"><div><b>'+own.length+'</b><span>보유 물건</span></div><div><b>산출 불가</b><span>평가손익</span></div><div><b>산출 불가</b><span>총 수익률</span></div></div>'+
+    '<div class="as-h">보유 물건</div><div id="asOwn">'+(own.length?'<div class="as-none">불러오는 중…</div>':'<div class="as-none">없음</div>')+'</div>'+
+    '<div class="as-h">후보 물건</div><div id="asCand">'+(cand.length?'<div class="as-none">불러오는 중…</div>':'<div class="as-none">없음</div>')+'</div>'+
+    '<button type="button" class="as-btn" data-go="#asset-new">물건 등록</button>';
+  if(!A.length)return;
+  const ms=await Promise.all(A.map(metrics));if(route!=="home")return;
+  const item=(a,m)=>{const o=m.o,lease=curLease(a),gap=a.buy!=null?a.buy-(lease?lease.amt:0)-loanSum(a):null;
+    const pl=a.st==="own"&&m.cur!=null&&a.buy!=null?m.cur-a.buy:null,roi=pl!=null&&gap>0?pl/gap*100:null;
+    return`<button type="button" class="as-item" data-go="#asset-${a.id}"><div class="t"><span>${esc(a.nm)}</span>${pl!=null?`<span class="${sc(pl)}">${pl>0?"+":""}${W(pl)}</span>`:""}</div>
+      <div class="s">${esc(a.rg)} ${esc(a.dg||"")} · ${esc(a.ho||"동호 미입력")} · ${a.py!=null?Math.round(a.py)+"평":""}</div>
+      <div class="n">${a.st==="own"&&a.buy!=null?`<span><i>매수</i>${W(a.buy)}</span>`:`<span><i>목표 매수가</i>${a.target?W(a.target):"-"}</span>`}<span><i>현재 시세</i>${m.cur!=null?W(m.cur):"-"}</span>${roi!=null?`<span><i>수익률</i><b class="${sc(roi)}">${pc(roi)}</b></span>`:""}</div></button>`};
+  $("asOwn").innerHTML=own.length?own.map(a=>item(a,ms[A.indexOf(a)])).join(""):'<div class="as-none">없음</div>';
+  $("asCand").innerHTML=cand.length?cand.map(a=>item(a,ms[A.indexOf(a)])).join(""):'<div class="as-none">없음</div>';
+  let pl=0,inv=0,ok=0;own.forEach(a=>{const m=ms[A.indexOf(a)],lease=curLease(a);if(m.cur!=null&&a.buy!=null){pl+=m.cur-a.buy;inv+=a.buy-(lease?lease.amt:0)-loanSum(a);ok++}});
+  if(ok){const r=inv>0?pl/inv*100:null;$("asSum").innerHTML=`<div><b>${own.length}</b><span>보유 물건</span></div><div><b class="${sc(pl)}">${pl>0?"+":""}${W(pl)}</b><span>평가손익</span></div><div><b class="${sc(r)}">${r==null?"산출 불가":pc(r)}</b><span>총 수익률</span></div>`}
+}
+/* ---------- 물건 등록 ---------- */
+let reg={sd:"",sg:"",q:"",pick:null};
+function drawNew(){
+  const g=api(),v=V();
+  if(!g){v.innerHTML='<h1>물건 등록</h1><div class="as-none">단지 자료를 불러오는 중이에요…</div>';setTimeout(()=>{if(route==="new")drawNew()},500);return}
+  const rgs=[...new Set(g.D.map(o=>o.rg))],sds=SIDO_ORDER.filter(s=>rgs.some(r=>sido(r)===s));
+  const sgs=rgs.filter(r=>sido(r)===reg.sd).sort((x,y)=>x.localeCompare(y,"ko"));
+  let res="";
+  if(reg.pick){res=regForm()}
+  else if(reg.q.trim()){
+    const q=reg.q.trim(),seen=new Map();
+    g.D.forEach(o=>{if(reg.sg?o.rg!==reg.sg:(reg.sd&&sido(o.rg)!==reg.sd))return;
+      if(!(String(o.nm).includes(q)||String(o.dg||"").includes(q)))return;
+      const k=o.rg+"|"+o.dg+"|"+o.nm;if(!seen.has(k))seen.set(k,o)});
+    const L=[...seen.values()].slice(0,40);
+    res='<div class="as-res">'+(L.length?L.map(o=>`<button type="button" data-pick="${esc(o.rg+"|"+o.dg+"|"+o.nm)}">${esc(o.nm)}<small>${esc(o.rg)} ${esc(o.dg||"")} · ${o.tot!=null?o.tot.toLocaleString()+"세대":""}${o.ym?" · "+esc(o.ym.replace("-","."))+" 입주":""}</small></button>`).join(""):'<div class="as-none">검색 결과가 없어요. 지역을 바꾸거나 다른 글자로 찾아보세요.</div>')+"</div>"}
+  v.innerHTML=`<button type="button" class="as-back" data-go="#asset">← 뒤로가기</button><h1>물건 등록</h1>
+  <label class="as-f">시/도<select id="rgSd"><option value="">선택</option>${sds.map(s=>`<option ${s===reg.sd?"selected":""}>${s}</option>`).join("")}</select></label>
+  <label class="as-f">시/군/구<select id="rgSg" ${reg.sd?"":"disabled"}><option value="">선택</option>${sgs.map(r=>`<option value="${esc(r)}" ${r===reg.sg?"selected":""}>${esc(sigun(r))}</option>`).join("")}</select></label>
+  <label class="as-f">단지 검색(한 글자부터)<input id="rgQ" placeholder="단지명 또는 동 이름" value="${esc(reg.q)}" autocomplete="off"></label>${res}`;
+  const sd=$("rgSd"),sg=$("rgSg"),q=$("rgQ");
+  sd.onchange=()=>{reg.sd=sd.value;reg.sg="";reg.pick=null;drawNew()};
+  sg.onchange=()=>{reg.sg=sg.value;reg.pick=null;drawNew()};
+  q.oninput=()=>{reg.q=q.value;reg.pick=null;const p=q.selectionStart;drawNew();const n=$("rgQ");n.focus();try{n.setSelectionRange(p,p)}catch(_){}};
+}
+function regForm(){
+  const g=api(),[rg,dg,nm]=reg.pick.split("|"),rows=g.D.filter(o=>o.rg===rg&&o.dg===dg&&o.nm===nm&&o.py!=null).sort((x,y)=>x.py-y.py);
+  const o0=rows[0];
+  return`<div class="as-fm"><div class="as-sub">${esc(nm)} <small style="color:var(--mute);font-weight:500">${esc(rg)} ${esc(dg||"")}${o0&&o0.ym?" · "+esc(o0.ym.replace("-","."))+" 입주":""}${o0&&o0.tot!=null?" · "+o0.tot.toLocaleString()+"세대":""}</small></div>
+  <label class="as-f">평형<select id="nwT">${rows.map(o=>`<option value="${esc(g.wKey(o))}">${o.ty!=null?(+o.ty).toFixed(1).replace(/\.0$/,"")+"㎡ · ":""}${Math.round(o.py)}평${o.hh!=null?" ("+o.hh.toLocaleString()+"세대)":""}</option>`).join("")}</select></label>
+  <div class="as-f">구분<div class="as-ch" id="nwS"><button type="button" aria-pressed="true" data-v="own">보유 물건</button><button type="button" aria-pressed="false" data-v="cand">후보 물건</button></div></div>
+  <label class="as-f">동/호<input id="nwHo" placeholder="예) 117동 902호"></label>
+  <div id="nwOwn"><div class="as-2"><label class="as-f">매수일<input id="nwDt" type="date"></label><label class="as-f">매수금액(만원)<input id="nwBuy" inputmode="numeric" placeholder="예) 48000"></label></div>
+  <div class="as-2"><label class="as-f">전세금(만원) <small>있으면</small><input id="nwLs" inputmode="numeric"></label><label class="as-f">전세 만기<input id="nwLe" type="date"></label></div></div>
+  <div id="nwCand" hidden><label class="as-f">목표 매수가(만원)<input id="nwTg" inputmode="numeric"></label></div>
+  <button type="button" class="as-btn" id="nwGo">등록</button></div>`}
+/* ---------- 상세 ---------- */
+async function drawDetail(id){
+  const v=V(),a=A.find(x=>x.id===id);
+  if(!a){v.innerHTML='<button type="button" class="as-back" data-go="#asset">← 뒤로가기</button><div class="as-none">물건을 찾을 수 없어요.</div>';return}
+  if(!api()){v.innerHTML='<div class="as-none">불러오는 중…</div>';setTimeout(()=>{if(route==="detail"&&rid===id)drawDetail(id)},500);return}
+  const m=await metrics(a);if(route!=="detail"||rid!==id)return;
+  const o=m.o,own=a.st==="own",lease=curLease(a),loan=loanSum(a),rg=region(a),ec=econ(),g=api();
+  const fl=a.floor!=null?a.floor:floorOf(a.ho),land=a.buy!=null?a.buy:null;
+  const gapBuy=own&&land!=null?land-(lease?lease.amt:0)-loan:null;
+  const pl=own&&m.cur!=null&&land!=null?m.cur-land:null,roi=pl!=null&&gapBuy>0?pl/gapBuy*100:null;
+  const nameLine=`${esc(a.nm)} ${esc(a.ho||"")}${o&&o.ty!=null?" · 전용 "+(+o.ty).toFixed(1).replace(/\.0$/,"")+"㎡":""}${a.py!=null?" ("+Math.round(a.py)+"평)":""}`;
+  const addr=(SIDO[sido(a.rg)]||sido(a.rg))+" "+sigun(a.rg)+(a.dg?" "+a.dg:"");
+  const seedBase=seed();
+  let h=`<button type="button" class="as-back" data-go="#asset">← 뒤로가기</button><h1 style="font-size:17px;margin:6px 0 2px">${nameLine}</h1><div class="as-note" style="background:none;padding:0;margin:0 0 10px">${seedBase?"지역 기준월 "+esc(seedBase.m[seedBase.m.length-2])+" · ":""}${own?"보유 물건":"후보 물건"}</div>`;
+  /* ① */
+  h+=`<details class="as-card" open><summary>① 물건 개요</summary>
+    <div class="as-r"><span>주소</span><b>${esc(addr)}</b></div>
+    <div class="as-r"><span>동·호</span><b>${esc(a.ho||"-")}${fl!=null?" · "+fl+"층":""}</b></div>
+    <div class="as-r"><span>연식</span><b>${o&&o.ym?esc(o.ym.slice(0,4))+"년 입주"+(o.age!=null?"("+o.age+"년차)":""):"-"}</b></div>
+    <div class="as-r"><span>세대수</span><b>${o&&o.tot!=null?o.tot.toLocaleString()+"세대":"-"}</b></div>
+    ${own?`<div class="as-r"><span>매수</span><b>${a.buyDate?esc(a.buyDate)+" · ":""}${land!=null?W(land):"-"}</b></div>`:`<div class="as-r"><span>목표 매수가</span><b>${a.target?W(a.target):"-"}</b></div>`}
+    <div class="as-r"><span>전세금</span><b>${lease?W(lease.amt)+(lease.end?` <small>(만기 ${esc(lease.end)}${lease.end?" D"+(dayDiff(new Date(),lease.end)>=0?"-":"+")+Math.abs(dayDiff(new Date(),lease.end)):""})</small>`:""):"없음"}</b></div>
+    <div class="as-r"><span>대출</span><b>${loan?W(loan):"없음"}</b></div>
+    <div class="as-r"><span>월 이자</span><b>${(a.loans||[]).some(x=>x.rate)?WN((a.loans||[]).reduce((s,x)=>s+(+x.amt||0)*1e4*(+x.rate||0)/100/12,0))+"원":"없음"}</b></div>
+    ${own?`<div class="as-r"><span>실투자금</span><b>${gapBuy!=null?W(gapBuy):"-"}</b></div>`:""}
+    <div class="as-r"><span>최고 실거래(6개월)</span><b>${m.hasTx&&m.cur!=null?W(m.cur):(m.cur!=null?W(m.cur)+" <small>(단지 시세)</small>":"-")}</b></div>
+    <div class="as-r"><span>최근 실거래</span><b>${m.last?esc(String(m.last[0]).slice(0,4)+"-"+String(m.last[0]).slice(4)+"-"+String(m.last[1]).padStart(2,"0"))+" · "+W(m.last[3])+(m.last[2]!=null?" · "+m.last[2]+"층":""):"-"}</b></div>
+    ${own?`<div class="as-r"><span>평가손익</span><b class="${sc(pl)}" style="font-size:15px">${pl!=null?(pl>0?"+":"")+W(pl)+" ("+pc(roi)+")":"-"}</b></div>`:""}
+    <div class="as-r"><span>현재 매전갭</span><b>${o&&o.gap!=null?W(o.gap):"-"}</b></div>
+    ${own&&gapBuy!=null&&o&&o.gap!=null?`<div class="as-r"><span>갭 변화</span><b>${W(gapBuy)} → ${W(o.gap)}</b></div>`:""}</details>`;
+  /* ② */
+  h+=`<details class="as-card" open><summary>② 경제 지표</summary>${ec.items.map(x=>`<div class="as-r"><span>${x.n}</span><b>${x.v} · <span class="${x.sg>0?"up":x.sg<0?"dn":""}">${x.lab}</span> <small>(${mk(x.m)})</small></b></div>`).join("")}
+    <div class="as-r"><span>종합</span><b class="${ec.sg>0?"up":ec.sg<0?"dn":""}">${ec.txt}</b></div>
+    <div class="as-note">경제지표는 부동산 ${ec.sg<0?"하락":ec.sg>0?"상승":""} 시그널 흐름입니다. ${ec.items.map(x=>x.n.replace(/\(.*\)/,"")+" <b>"+x.lab+"</b>").join(" · ")}. 자세한 건 경기분석 탭에서 볼 수 있어요.</div></details>`;
+  /* ③ */
+  let regH='<div class="as-none">이 지역의 지소지수 자료가 없어요.</div>';
+  if(rg){const c=rg.cur,S=rg.S;
+    regH=`<div class="as-r"><span>현 사이클</span><b>${rg.isCur&&c?`<span class="as-badge ${c[0]==="U"?"up":"dn"}">${c[0]==="U"?"상승":"하락"}</span> ${mk(S.m[c[1]].replace("-",""))} 시작 · ${rg.i-c[1]+1}개월 · <span class="${sc(rg.ch)}">${pc(rg.ch)}</span>`:'<span class="as-badge">보합</span> 7개월 이상 이어진 상승·하락 구간이 아직 없어요'}</b></div>
+    <div class="as-r"><span>3개월 거래량</span><b>${Math.round(rg.vol3).toLocaleString()}건</b></div>
+    <table class="as-t"><thead><tr><th>월</th><th>구분</th><th>평당가</th><th>전월비</th></tr></thead><tbody>${rg.rows.slice(0,moreRows?12:3).map(r=>`<tr><td>${esc(r.m.replace("-","."))}</td><td>${r.ph}</td><td>${r.p?Math.round(r.p).toLocaleString():"-"}</td><td class="${sc(r.ch)}">${pc(r.ch)}</td></tr>`).join("")}</tbody></table>
+    ${rg.rows.length>3?`<button type="button" class="as-more" data-more="1">${moreRows?"접기":(rg.rows.length-3)+"개월 더 보기"}</button>`:""}
+    ${rg.isCur&&c&&c[0]==="U"&&rg.low?`<div class="as-r"><span>저점 판정</span><b>현 사이클 시작가 ${Math.round(rg.start).toLocaleString()}만원/평은 역대 최저 시작가 ${Math.round(rg.low.p).toLocaleString()}만원/평(${esc(rg.lowM.replace("-","년 "))}월) 대비 ${pc((rg.start/rg.low.p-1)*100,1)} 입니다</b></div><div class="as-r"><span>최저 시작가 대비 누적</span><b class="${sc(rg.now-rg.low.p)}">${pc((rg.now/rg.low.p-1)*100)}</b></div>`:""}
+    ${(()=>{if(!o)return"";const ds=g.D.filter(x=>x.rg===o.rg&&x.dg===o.dg&&x.ppp!=null).map(x=>x.ppp).sort((x,y)=>x-y);if(!ds.length)return"";const md=ds[Math.floor(ds.length/2)];return`<div class="as-r"><span>동 위치</span><b>${esc(o.dg)} ${Math.round(md).toLocaleString()}만원/평 · ${esc(sigun(o.rg))} ${Math.round(rg.now).toLocaleString()}만원/평 <span class="${sc(md-rg.now)}">${pc((md/rg.now-1)*100)}</span></b></div>`})()}
+    <div class="as-sub">과거 사이클</div>
+    <table class="as-t"><tbody>${rg.past.slice(0,8).map(p=>`<tr><td>${esc(p.s.replace("-","."))}~${esc(p.e.replace("-","."))}</td><td>${p.n}개월</td><td class="${p.t==="U"?"up":"dn"}">${p.t==="U"?"상승":"하락"}</td><td class="${sc(p.ch)}">${pc(p.ch)}</td></tr>`).join("")}</tbody></table>
+    <div class="as-sub">평당가 흐름 (상승장 빨강·하락장 파랑)</div>${line([{n:"평당가",v:rg.p.slice(Math.max(0,rg.i-179),rg.i+1).map(x=>x>0?x:null)}],S.m.slice(Math.max(0,rg.i-179),rg.i+1).map(x=>x.slice(2,4)),{shade:(rg.R.ph||[]).map(([t,s,e])=>[t,s-Math.max(0,rg.i-179),e-Math.max(0,rg.i-179)]).filter(x=>x[2]>=0)})}
+    <button type="button" class="as-btn line" data-flow="${esc(a.rg)}">지소테이블·공급물량 자세히 보기</button>`}
+  h+=`<details class="as-card" open><summary>③ 지역 정보</summary>${regH}</details>`;
+  /* ④ */
+  let dnH='<div class="as-none">단지 자료를 찾지 못했어요.</div>';
+  if(o){
+    const sameBand=x=>x.py!=null&&Math.floor(x.py/10)===Math.floor(o.py/10);
+    const dong=g.D.filter(x=>x.rg===o.rg&&x.dg===o.dg&&sameBand(x)&&x.ppp!=null).sort((x,y)=>y.ppp-x.ppp),rk=dong.findIndex(x=>x===o)+1;
+    const nat=g.D.filter(x=>sameBand(x)&&x.ppp!=null),nrk=nat.filter(x=>x.ppp>o.ppp).length+1;
+    const dmed=(()=>{const d=g.D.filter(x=>x.rg===o.rg&&x.dg===o.dg&&x.ppp!=null).map(x=>x.ppp).sort((x,y)=>x-y);return d.length?d[Math.floor(d.length/2)]:null})();
+    const gu=o.base,ph=m.h;
+    const PS=ph&&ph.p?ph.p:[],JS=ph&&ph.j?ph.j:[],n=PS.length,m0=ph?ph.m0:null;
+    const labs=[];if(m0){let y=+m0.slice(0,4),mo=+m0.slice(4,6);for(let i=0;i<n;i++){labs.push(String(y).slice(2)+"."+String(mo).padStart(2,"0"));mo++;if(mo>12){mo=1;y++}}}
+    const bars=[["구",gu],["동",dmed],["단지",o.ppp]].filter(x=>x[1]!=null),mx=Math.max(...bars.map(x=>x[1]));
+    dnH=`<div class="as-r"><span>단소지수</span><b style="color:#e8710a">${o.sum} / 25</b></div>
+    <div class="as-2" style="grid-template-columns:repeat(5,1fr);margin:6px 0">${["세대수","연식","평당가","거래량","실거래가"].map((n,i)=>`<div style="background:var(--bg);border-radius:8px;text-align:center;padding:7px 2px;font-size:11px;color:var(--mute)">${n}<b style="display:block;font-size:15px;color:var(--fg)">${o.s[i]}</b></div>`).join("")}</div>
+    <div class="as-r"><span>이 평형 6개월 거래</span><b>${o.v6}건</b></div>
+    <div class="as-r"><span>6개월 중위 평당가</span><b>${o.ppp!=null?Math.round(o.ppp).toLocaleString()+"만원/평":"-"}</b></div>
+    <div class="as-r"><span>순위</span><b>${rk?`동 내 ${rk}위 / ${dong.length}개 평형`:"-"}</b></div>
+    <div class="as-r"><span>전국 상위</span><b>${nat.length?(nrk/nat.length*100).toFixed(1)+"% <small>(수집 단지 "+nat.length.toLocaleString()+"개 중)</small>":"-"}</b></div>
+    <div class="as-r"><span>12개월 변화</span><b class="${sc(o.pm12)}">${o.pm12!=null?pc(o.pm12,1):"-"}${rg&&rg.ch!=null&&rg.isCur?` · 지역 <span class="${sc(rg.ch)}">${pc(rg.ch,1)}</span>`:""}</b></div>
+    <div class="as-r"><span>매전갭</span><b>${o.gap!=null?W(o.gap):"-"}</b></div>
+    <div class="as-r"><span>전세가율</span><b>${o.jr!=null?o.jr.toFixed(1)+"%":"-"}</b></div>
+    <div class="as-sub">시세 추이(월 평균 거래가 · 최근 6년)</div>${n>1?line([{n:"매매",v:PS},{n:"전세",v:JS.length===n?JS:JS.concat(Array(Math.max(0,n-JS.length)).fill(null))}],labs,{fm:v=>(v/10000).toFixed(1)+"억"}):'<div class="as-none">시세 추이 자료가 없어요.</div>'}
+    ${o.peak!=null?`<div class="as-r"><span>과거 최고 매매</span><b>${W(o.peak)}${o.peakYm?" · "+esc(String(o.peakYm).slice(0,4)+"-"+String(o.peakYm).slice(4)):""}</b></div>`:""}
+    <div class="as-sub">평당가 3단 비교(단지 = 6개월 중위)</div>${bars.map(([n,v])=>`<div style="font-size:12px;color:var(--mute)">${n}</div><div class="as-bar" style="width:${Math.max(8,v/mx*100)}%"></div><b style="font-size:13px">${Math.round(v).toLocaleString()}만원/평</b>`).join("")}
+    ${dmed!=null&&gu!=null?`<div class="as-note">동 &lt; 구 &lt; 단지 · ${o.ppp>dmed&&dmed>gu?"<b class='up'>충족</b>":"<b style='color:var(--sell)'>미충족</b>"} (단지 &gt; 동 &gt; 구 평당가 조건)</div>`:""}
+    <div class="as-sub">최근 6개월 실거래</div>${txBlock(m)}`}
+  h+=`<details class="as-card" open><summary>④ 단지 정보</summary>${dnH}</details>`;
+  /* ⑤ */
+  const F=a.feat||{};
+  const lb=(()=>{if(!m.hasTx)return'<div class="as-none">층별 실거래 목록은 500세대 이상 20~40평형 단지만 제공돼요.</div>';const B=[[1,5,"저층"],[6,10,"중층"],[11,15,"고층"],[16,99,"초고층"]];
+    const rows=B.map(([lo,hi,nmB])=>{const r=m.p12.filter(x=>!x[4]&&x[2]!=null&&x[2]>=lo&&x[2]<=hi);const pp=r.map(x=>x[3]/a.py).sort((x,y)=>x-y);return{lo,hi,nmB,n:r.length,md:pp.length?pp[Math.floor(pp.length/2)]:null,me:fl!=null&&fl>=lo&&fl<=hi}}).filter(r=>r.n||r.me);
+    return`<table class="as-t"><thead><tr><th>구간</th><th>층</th><th>건수</th><th>평당가(중간값)</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.me?"me":""}"><td>${r.me?"★ ":""}${r.nmB}</td><td>${r.lo}~${r.hi>=99?"":r.hi}층</td><td>${r.n}건</td><td>${r.md?Math.round(r.md).toLocaleString()+"만원/평":"-"}</td></tr>`).join("")}</tbody></table>`})();
+  h+=`<details class="as-card" open><summary>⑤ 물건 정보</summary><div class="as-memo" style="font-weight:800">${nameLine.replace("·","·")}</div>
+    <div class="as-r"><span>주소</span><b>${esc(addr)}</b></div>
+    ${own?`<div class="as-r"><span>매수</span><b>${a.buyDate?esc(a.buyDate)+" · ":""}${land!=null?W(land):"-"}</b></div>`:""}
+    <div class="as-r"><span>현재 시세(6개월 최고)</span><b>${m.cur!=null?W(m.cur):"-"}</b></div>
+    <div class="as-r"><span>최근 실거래</span><b>${m.last?esc(String(m.last[0]).slice(0,4)+"-"+String(m.last[0]).slice(4)+"-"+String(m.last[1]).padStart(2,"0"))+" · "+W(m.last[3])+(m.last[2]!=null?" · "+m.last[2]+"층":""):"-"}</b></div>
+    <div class="as-r"><span>전세</span><b>${lease?W(lease.amt)+(lease.end?" · 만기 "+esc(lease.end):""):"-"}</b></div>
+    <div class="as-r"><span>대출</span><b>${loan?W(loan):"없음"}</b></div>
+    ${own?`<div class="as-r"><span>실투자금</span><b>${gapBuy!=null?W(gapBuy):"-"}</b></div>`:""}
+    <div class="as-sub">물건 특성</div>${[["로열동","royal"],["향","dir"],["확장","ext"],["조망","view"],["일조","sun"],["구조","plan"],["계단식/복도식","hall"],["수리 상태","fix"],["기타","etc"]].map(([n,k])=>`<div class="as-r"><span>${n}</span><b>${esc([F[k],F[k+"M"]].filter(Boolean).join(" · ")||"-")}</b></div>`).join("")}
+    <div class="as-sub">층별 실거래 · ${a.py!=null?(Math.floor(a.py/10)*10)+"평형대":""} · 최근 12개월</div>${lb}
+    <div class="as-sub">매물 정보</div>${(a.listings||[]).length?(a.listings||[]).map((x,i)=>`<div class="as-ct"><button type="button" class="x" data-dl="${i}">삭제</button>${esc(x.date||"")} · ${esc(x.dong||"")} · ${x.price?W(x.price):"-"}<br><small>${esc(x.agent||"")} ${esc(x.tel||"")} ${esc(x.memo||"")}</small></div>`).join(""):'<div class="as-none" style="text-align:center">등록된 매물 정보가 없습니다</div>'}</details>`;
+  /* ⑥ */
+  const tag=(t,c)=>`<span class="as-badge ${c||""}">${t}</span>`;
+  const J=a.judge||{},dongAvg=o?(()=>{const d=g.D.filter(x=>x.rg===o.rg&&x.dg===o.dg&&x.ppp!=null).map(x=>x.ppp);return d.length?d.reduce((x,y)=>x+y,0)/d.length:null})():null;
+  const bf=chosen(a,"bp"),sf=chosen(a,"sp"),cm=a.cm||{};
+  const bp=own&&a.buy?a.buy:(bf&&bf.p?bf.p:(a.target||m.cur||0)),leaseA=lease?lease.amt:0;
+  const holdNow=own&&a.buyDate?Math.max(0,dayDiff(a.buyDate)):0;
+  const colNow=bp&&m.cur?simulate(a,o,bp,m.cur,holdNow,cm,leaseA,loan):null;
+  const colPlan=bp&&sf&&sf.p?simulate(a,o,bp,sf.p,Math.round((+sf.y||2)*365),cm,leaseA,loan):null;
+  const cols=[["현재",colNow],["매도 "+(sf?sf.n+"차":"계획")+" 확정",colPlan]].filter(x=>x[1]);
+  const rowsS=[["매수가(취득가)","B"],["취득세","tax"],["법무사비","law"],["매수 중개수수료","fee"],["수리비","rep"],["비용총계","cost"],["대출","ln"],["임대보증금","dep"],["전세가율","rr","%"],["임대 중개수수료","leaseFee"],["실투자금","inv"],["목표 매도가","S"],["매도 차익","gain"],["과세 기준액","base"],["양도소득세(지방세 포함)","lt"],["매도 중개수수료","sfee"],["수익금","profit","b"],["수익률","roi","%b"]];
+  const simH=cols.length?`<table class="as-t"><thead><tr><th></th>${cols.map(c=>`<th>${c[0]}<br><small>${c[0]==="현재"?"현재 시세 기준":"계획 기준"}</small></th>`).join("")}</tr></thead><tbody>${rowsS.map(([n,k,f])=>`<tr><td style="font-weight:700">${n}</td>${cols.map(c=>{const v=c[1][k];return`<td style="${f&&f.includes("b")?"font-weight:800":""}">${f&&f.includes("%")?(v==null?"-":v.toFixed(1)+"%"):WN(v)}</td>`}).join("")}</tr>`).join("")}</tbody></table><div class="as-note">세금은 1주택 기준으로 계산한 추정치입니다 · ${cols.map(c=>c[0]+": "+c[1].rate).join(" / ")} · 장기보유특별공제는 반영하지 않았어요.</div>`:'<div class="as-none">시세 또는 매수가 자료가 없어 시뮬레이션을 못 만들었어요.</div>';
+  const strat=(L,lab)=>{const f=chosen(a,L);return f?`<div class="as-memo"><b>${lab} ${f.n}차</b>${f.p?" · "+(L==="bp"?"목표 매수가 ":"목표 매도가 ")+W(f.p):""}${f.gap?" · 갭 "+W(f.gap):""}${f.y?" · 보유 "+f.y+"년":""}${f.memo?"\n"+esc(f.memo):""}</div>`:'<div class="as-memo">-</div>'};
+  h+=`<details class="as-card" open><summary>⑥ 투자가치판단</summary>
+    <div class="as-sub" style="margin-top:4px">A 시장 ${tag(ec.txt,ec.sg>0?"up":ec.sg<0?"dn":"")}</div><div class="as-note">경제지표는 부동산 ${ec.sg<0?"하락":ec.sg>0?"상승":"혼조"} 시그널 흐름입니다. ${ec.items.map(x=>x.n.replace(/\(.*\)/,"")+" <b>"+x.lab+"</b>").join(" · ")}.</div><div class="as-memo">${esc(J.A||"-")}</div>
+    <div class="as-sec"><div class="as-sub">B 지역 ${rg?tag(rg.phase+(rg.isCur?" 시작":""),rg.phase==="상승"?"up":rg.phase==="하락"?"dn":""):""}</div>${rg&&rg.isCur&&rg.cur?`<div class="as-note" style="margin-top:0">${esc(mk(rg.S.m[rg.cur[1]].replace("-","")))}부터 ${rg.phase} ${rg.i-rg.cur[1]+1}개월째 · 누적 ${pc(rg.ch)}</div>`:""}<div class="as-memo">${esc(J.B||"-")}</div></div>
+    <div class="as-sec"><div class="as-sub">C 단지 ${o?tag("단소지수 "+o.sum,"or"):""}</div>${o?`<div class="as-note" style="margin-top:0">${o.ym?esc(o.ym.slice(0,4))+"년 입주("+o.age+"년차) · ":""}${o.tot!=null?o.tot.toLocaleString()+"세대":""}${dongAvg&&o.ppp?" · 동 평균보다 "+Math.abs((o.ppp/dongAvg-1)*100).toFixed(0)+"% "+(o.ppp>=dongAvg?"높음":"낮음"):""}</div>`:""}<div class="as-memo">${esc(J.C||"-")}</div></div>
+    <div class="as-sec"><div class="as-sub">D 물건 ${fl!=null?tag(fl+"층 · "+(fl<=5?"저층":fl<=10?"중층":fl<=15?"고층":"초고층"),"or"):""}</div><div class="as-memo">${esc(J.D||"-")}</div></div>
+    <div class="as-sec"><div class="as-sub">매수 투자전략</div>${strat("bp","매수")}</div>
+    <div class="as-sec"><div class="as-sub">매도 투자전략</div>${strat("sp","매도")}</div>
+    <div class="as-sec"><div class="as-sub">수익 시뮬레이션</div>${simH}</div></details>`;
+  /* ⑦ */
+  h+=`<details class="as-card"><summary>⑦ 정보 수정</summary>${editForm(a,fl)}</details>`;
+  h+=`<div class="as-2"><button type="button" class="as-btn line" data-rep="doc">워드 보고서</button><button type="button" class="as-btn line" data-rep="csv">엑셀 보고서</button></div><button type="button" class="as-btn red" data-del="${esc(a.id)}">물건 삭제</button>`;
+  v.innerHTML=h;
+  cache[a.id]={m,sims:{colNow,colPlan}};
+}
+function txBlock(m){
+  if(!m.hasTx)return'<div class="as-none">실거래 목록은 500세대 이상 20~40평형 단지만 제공돼요.</div>';
+  const L=(txTab==="p"?m.p6:m.j6).slice().sort((x,y)=>x[0]!==y[0]?(x[0]<y[0]?1:-1):y[1]-x[1]);
+  return`<div class="as-tabs"><button type="button" data-tx="p" aria-pressed="${txTab==="p"}">매매</button><button type="button" data-tx="j" aria-pressed="${txTab==="j"}">전월세</button></div>
+  <table class="as-t"><thead><tr><th>구분</th><th>계약일</th><th>금액</th><th>층</th></tr></thead><tbody>${L.map(r=>`<tr${r[4]?' style="text-decoration:line-through;color:var(--mute)"':""}><td><b>${txTab==="p"?"매매":"전세"}</b></td><td>${String(r[0]).slice(0,4)+"-"+String(r[0]).slice(4)+"-"+String(r[1]).padStart(2,"0")}</td><td>${W(r[3])}</td><td>${r[2]==null?"-":r[2]}</td></tr>`).join("")||'<tr><td colspan="4" style="text-align:center;color:var(--mute)">최근 6개월 거래 없음</td></tr>'}</tbody></table>
+  <a class="as-btn line" style="text-align:center;text-decoration:none;box-sizing:border-box;font-weight:600;color:var(--mute)" target="_blank" rel="noopener" href="https://m.land.naver.com/search/result/${encodeURIComponent(m.o?m.o.nm:"")}">네이버 매물 보기</a>`}
+const chips=(k,opts,cur)=>`<div class="as-ch" data-chip="${k}">${opts.map(x=>`<button type="button" data-v="${x}" aria-pressed="${cur===x}">${x}</button>`).join("")}</div>`;
+function editForm(a,fl){
+  const F=a.feat||{},J=a.judge||{},cm=a.cm||{},own=a.st==="own";
+  const feat=(n,k,opts)=>`<div class="as-f">${n}${opts?chips("f_"+k,opts,F[k]):`<input data-f="${k}" value="${esc(F[k]||"")}">`}<span>메모</span><input data-f="${k}M" value="${esc(F[k+"M"]||"")}"></div>`;
+  const plan=(L,t,i)=>{const x=(a[L]||[])[i]||{};const buy=L==="bp";return`<div class="as-fm" data-plan="${L}" data-i="${i}"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin-top:8px"><span>${t} ${i+1}차</span><label class="as-rd"><input type="radio" name="fin_${L}" value="${i}" ${x.final?"checked":""}>★ 최종 확정</label></div>
+    <label class="as-f">메모<textarea data-p="memo">${esc(x.memo||"")}</textarea></label>
+    <label class="as-f">${buy?"목표 매수가(만원)":"목표 매도가(만원)"}<input data-p="p" inputmode="numeric" value="${x.p||""}"></label>
+    <div class="as-2">${buy?`<label class="as-f">갭(만원)<input data-p="gap" inputmode="numeric" value="${x.gap||""}"></label>`:`<label class="as-f">매도 중개수수료(만원)<input data-p="sfee" inputmode="numeric" value="${x.sfee||""}"></label>`}<label class="as-f">보유기간(년)<input data-p="y" inputmode="decimal" value="${x.y!=null?x.y:(buy?"":2)}"></label></div></div>`};
+  const ls=(a.lease||[]),lo=(a.loans||[]);
+  return`<div class="as-sub" style="margin-top:0">물건 개요</div><div class="as-fm">
+    <div class="as-2"><label class="as-f">동/호<input id="edHo" value="${esc(a.ho||"")}"></label>${own?`<label class="as-f">매수일<input id="edDt" type="date" value="${esc(a.buyDate||"")}"></label>`:`<label class="as-f">목표 매수가(만원)<input id="edTg" inputmode="numeric" value="${a.target||""}"></label>`}</div>
+    <div class="as-2">${own?`<label class="as-f">매수금액(만원)<input id="edBuy" inputmode="numeric" value="${a.buy||""}"></label>`:'<div></div>'}<label class="as-f">층(자동 추출)<input id="edFl" inputmode="numeric" value="${a.floor!=null?a.floor:(fl!=null?fl:"")}" placeholder="${fl!=null?fl+"층":""}"></label></div>
+    <div class="as-f">구분<div class="as-ch" id="edSt"><button type="button" data-v="own" aria-pressed="${own}">보유 물건</button><button type="button" data-v="cand" aria-pressed="${!own}">후보 물건</button></div></div></div>
+  <div class="as-sub">물건 특성</div><div class="as-fm">${feat("로열동","royal")}${feat("향","dir",["남","남동","남서","동","서","북"])}${feat("확장","ext",["예","아니오"])}${feat("조망","view",["상","중","하"])}${feat("일조","sun",["상","중","하"])}${feat("구조","plan")}${feat("계단식/복도식","hall",["계단식","복도식","복합"])}${feat("수리 상태","fix",["올수리","부분","없음"])}<label class="as-f">기타<textarea data-f="etc">${esc(F.etc||"")}</textarea></label></div>
+  <div class="as-sub">투자가치판단</div><div class="as-fm">${["A 시장","B 지역","C 단지","D 물건"].map(n=>`<label class="as-f">${n}<textarea data-j="${n[0]}">${esc(J[n[0]]||"")}</textarea></label>`).join("")}</div>
+  <div class="as-sub">매수 투자전략</div>${[0,1,2].map(i=>plan("bp","매수",i)).join("")}
+  <div class="as-sub">매도 투자전략</div><div class="as-fm"><label class="as-rd" style="justify-content:flex-end"><input type="radio" name="fin_sp" value="-1" ${(a.sp||[]).some(x=>x&&x.final)?"":"checked"}>★ 없음</label></div>${[0,1,2].map(i=>plan("sp","매도",i)).join("")}
+  <div class="as-sub">수익 시뮬레이션 공통</div><div class="as-fm"><div class="as-2"><label class="as-f">법무사비(만원)<input id="cmLaw" inputmode="numeric" value="${cm.law!=null?cm.law:20}"></label><label class="as-f">수리비(만원)<input id="cmRep" inputmode="numeric" value="${cm.rep||0}"></label></div>
+    <div class="as-2"><label class="as-f">거주기간(년)<input id="cmLive" inputmode="decimal" value="${cm.live||0}"></label><label class="as-f">매수 중개수수료(만원)<input id="cmFee" inputmode="numeric" value="${cm.fee!=null?cm.fee:""}" placeholder="비우면 매수가×0.55%"></label></div>
+    <label class="as-f">임대 중개수수료(만원)<input id="cmLfee" inputmode="numeric" value="${cm.lfee!=null?cm.lfee:""}" placeholder="비우면 전세금×0.44%"></label>
+    <div class="as-f">과세 방식<div class="as-ch" id="cmMode"><button type="button" data-v="양도소득세" aria-pressed="${(cm.mode||"양도소득세")==="양도소득세"}">양도소득세</button><button type="button" data-v="매매사업자" aria-pressed="${cm.mode==="매매사업자"}">매매사업자</button></div></div>
+    <label class="as-rd" style="justify-content:flex-start"><input type="checkbox" id="cmAdj" ${cm.adj?"checked":""}>조정대상지역 취득(2017-08-03 이후)</label></div>
+  <button type="button" class="as-btn" id="edSave">정보 저장</button>
+  <div class="as-sub">전세 계약</div>${ls.length?ls.slice().sort((x,y)=>(y.date||"").localeCompare(x.date||"")).map(x=>`<div class="as-ct"><button type="button" class="x" data-ldel="${esc(x.id)}">삭제</button>${esc(x.date||"")}<b>${W(x.amt)}</b>만기 ${esc(x.end||"-")}<br><small>${esc(x.tenant||"임차인 미입력")}</small></div>`).join(""):'<div class="as-none">전세 계약 없음</div>'}
+  <div class="as-fm"><div class="as-2"><label class="as-f">계약일<input id="lsDt" type="date"></label><label class="as-f">전세금(만원)<input id="lsAmt" inputmode="numeric"></label></div><div class="as-2"><label class="as-f">만기일<input id="lsEnd" type="date"></label><label class="as-f">임차인<input id="lsTn"></label></div><button type="button" class="as-btn line" id="lsAdd">${ls.length?"갱신 등록":"전세 계약 등록"}</button></div>
+  <div class="as-sub">대출</div>${lo.length?lo.map(x=>`<div class="as-ct"><button type="button" class="x" data-lndel="${esc(x.id)}">삭제</button><b>${W(x.amt)}</b>${x.rate?"금리 "+x.rate+"%":""} <small>${esc(x.memo||"")}</small></div>`).join(""):'<div class="as-none" style="text-align:center">대출 없음</div>'}
+  <div class="as-fm"><div class="as-2"><label class="as-f">대출금(만원)<input id="lnAmt" inputmode="numeric"></label><label class="as-f">금리(%)<input id="lnRt" inputmode="decimal"></label></div><label class="as-f">메모<input id="lnMm"></label><button type="button" class="as-btn line" id="lnAdd">대출 추가 등록</button></div>
+  <div class="as-sub">매물 정보</div><div class="as-fm"><div class="as-2"><label class="as-f">기록일<input id="lgDt" type="date"></label><label class="as-f">메모<input id="lgMm"></label></div><div class="as-2"><label class="as-f">동·층<input id="lgDong" placeholder="예) 102동 13층"></label><label class="as-f">호가(만원)<input id="lgPr" inputmode="numeric"></label></div><div class="as-2"><label class="as-f">중개사 상호<input id="lgAg"></label><label class="as-f">연락처<input id="lgTel"></label></div><button type="button" class="as-btn" id="lgAdd">매물 업로드</button></div>`}
+/* ---------- 저장/이벤트 ---------- */
+function readEdit(a){
+  const V_=V(),g=s=>V_.querySelector(s);
+  const st=g("#edSt [aria-pressed=true]");if(st)a.st=st.dataset.v;
+  a.ho=g("#edHo").value.trim();
+  if(g("#edDt"))a.buyDate=g("#edDt").value;if(g("#edBuy"))a.buy=num(g("#edBuy").value);if(g("#edTg"))a.target=num(g("#edTg").value);
+  const fl=num(g("#edFl").value);a.floor=fl!=null?fl:(floorOf(a.ho));
+  a.feat=a.feat||{};V_.querySelectorAll("[data-f]").forEach(e=>{a.feat[e.dataset.f]=e.value.trim()});
+  V_.querySelectorAll("[data-chip]").forEach(c=>{const k=c.dataset.chip.slice(2),p=c.querySelector("[aria-pressed=true]");a.feat[k]=p?p.dataset.v:""});
+  a.judge={};V_.querySelectorAll("[data-j]").forEach(e=>{a.judge[e.dataset.j]=e.value.trim()});
+  ["bp","sp"].forEach(L=>{const fin=g(`input[name=fin_${L}]:checked`),fi=fin?+fin.value:-1;
+    a[L]=[...V_.querySelectorAll(`[data-plan=${L}]`)].map((p,i)=>{const x={n:i+1,final:i===fi};p.querySelectorAll("[data-p]").forEach(e=>{const k=e.dataset.p;x[k]=k==="memo"?e.value.trim():num(e.value)});return x})});
+  const ch=g("#cmMode [aria-pressed=true]");
+  a.cm={law:num(g("#cmLaw").value),rep:num(g("#cmRep").value),live:num(g("#cmLive").value),fee:num(g("#cmFee").value),lfee:num(g("#cmLfee").value),mode:ch?ch.dataset.v:"양도소득세",adj:g("#cmAdj").checked}}
+function report(a,kind){
+  const c=cache[a.id];if(!c)return;const m=c.m,o=m.o,S=c.sims.colPlan||c.sims.colNow,lease=curLease(a);
+  const rows=[["단지",a.nm],["지역",a.rg+" "+(a.dg||"")],["동·호",a.ho||""],["구분",a.st==="own"?"보유":"후보"],["매수일",a.buyDate||""],["매수금액(만원)",a.buy||""],["전세금(만원)",lease?lease.amt:""],["대출(만원)",loanSum(a)||""],["현재 시세(만원)",m.cur||""],["단소지수",o?o.sum:""]];
+  if(S)["B:매수가","tax:취득세","law:법무사비","fee:매수 중개수수료","rep:수리비","cost:비용총계","dep:임대보증금","leaseFee:임대 중개수수료","inv:실투자금","S:목표 매도가","gain:매도 차익","base:과세 기준액","lt:양도소득세(지방세 포함)","sfee:매도 중개수수료","profit:수익금"].forEach(s=>{const [k,n]=s.split(":");rows.push([n+"(원)",Math.round(S[k])])});
+  if(S&&S.roi!=null)rows.push(["수익률(%)",S.roi.toFixed(2)]);
+  let blob,name=(a.nm+"_보고서").replace(/[^\w가-힣]+/g,"_");
+  if(kind==="csv"){blob=new Blob(["\ufeff"+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});name+=".csv"}
+  else{blob=new Blob(['<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body><h2>'+esc(a.nm)+' 투자 보고서</h2><table border="1" cellpadding="5" style="border-collapse:collapse">'+rows.map(r=>"<tr><td>"+esc(r[0])+"</td><td>"+esc(r[1])+"</td></tr>").join("")+"</table><p>세금은 1주택 기준 추정치입니다.</p></body></html>"],{type:"application/msword"});name+=".doc"}
+  const u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function setup(){
+  const v=V();if(v._on)return;v._on=1;
+  v.addEventListener("click",e=>{const t=e.target;let b;
+    if(b=t.closest("[data-go]")){location.hash=b.dataset.go;return}
+    if(b=t.closest("[data-flow]")){try{window.__openFlow(b.dataset.flow)}catch(_){}return}
+    if(b=t.closest("[data-more]")){moreRows=!moreRows;drawDetail(rid);return}
+    if(b=t.closest("[data-tx]")){txTab=b.dataset.tx;const y=scrollY;drawDetail(rid).then(()=>scrollTo(0,y));return}
+    if(b=t.closest("[data-pick]")){reg.pick=b.dataset.pick;drawNew();return}
+    const chip=t.closest(".as-ch button");if(chip){chip.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===chip?"true":"false"));
+      if(chip.parentNode.id==="nwS"){$("nwOwn").hidden=chip.dataset.v!=="own";$("nwCand").hidden=chip.dataset.v==="own"}return}
+    if(t.id==="nwGo"){const g=api(),k=$("nwT").value,o=g.D.find(x=>g.wKey(x)===k);if(!o)return;
+      const own=$("nwS").querySelector("[aria-pressed=true]").dataset.v==="own",ho=$("nwHo").value.trim();
+      const a={id:uid(),st:own?"own":"cand",k,rg:o.rg,dg:o.dg,nm:o.nm,py:o.py,ho,floor:floorOf(ho),at:Date.now(),lease:[],loans:[],listings:[]};
+      if(own){a.buyDate=$("nwDt").value;a.buy=num($("nwBuy").value);const ls=num($("nwLs").value);if(ls)a.lease.push({id:uid(),date:a.buyDate||"",amt:ls,end:$("nwLe").value,tenant:""})}else a.target=num($("nwTg").value);
+      A.push(a);save();reg={sd:"",sg:"",q:"",pick:null};location.hash="#asset-"+a.id;return}
+    if(t.id==="edSave"){const a=A.find(x=>x.id===rid);if(!a)return;readEdit(a);save();const y=scrollY;drawDetail(rid).then(()=>scrollTo(0,y));return}
+    if(t.id==="lsAdd"){const a=A.find(x=>x.id===rid),amt=num($("lsAmt").value);if(!a||!amt)return;a.lease=a.lease||[];a.lease.push({id:uid(),date:$("lsDt").value,amt,end:$("lsEnd").value,tenant:$("lsTn").value.trim()});save();drawDetail(rid);return}
+    if(b=t.closest("[data-ldel]")){const a=A.find(x=>x.id===rid);a.lease=a.lease.filter(x=>x.id!==b.dataset.ldel);save();drawDetail(rid);return}
+    if(t.id==="lnAdd"){const a=A.find(x=>x.id===rid),amt=num($("lnAmt").value);if(!a||!amt)return;a.loans=a.loans||[];a.loans.push({id:uid(),amt,rate:num($("lnRt").value),memo:$("lnMm").value.trim()});save();drawDetail(rid);return}
+    if(b=t.closest("[data-lndel]")){const a=A.find(x=>x.id===rid);a.loans=a.loans.filter(x=>x.id!==b.dataset.lndel);save();drawDetail(rid);return}
+    if(t.id==="lgAdd"){const a=A.find(x=>x.id===rid);if(!a)return;a.listings=a.listings||[];a.listings.push({date:$("lgDt").value,memo:$("lgMm").value.trim(),dong:$("lgDong").value.trim(),price:num($("lgPr").value),agent:$("lgAg").value.trim(),tel:$("lgTel").value.trim()});save();drawDetail(rid);return}
+    if(b=t.closest("[data-dl]")){const a=A.find(x=>x.id===rid);a.listings.splice(+b.dataset.dl,1);save();drawDetail(rid);return}
+    if(b=t.closest("[data-rep]")){const a=A.find(x=>x.id===rid);if(a)report(a,b.dataset.rep);return}
+    if(b=t.closest("[data-del]")){if(b.dataset.ask){A=A.filter(x=>x.id!==b.dataset.del);save();location.hash="#asset";return}b.dataset.ask=1;b.textContent="정말 삭제할까요? 한 번 더 누르면 지워지고 되돌릴 수 없어요";return}
+  })}
+window.__assetShow=()=>{
+  setup();load();const h=location.hash;
+  if(h==="#asset-new"){route="new";rid=null;drawNew()}
+  else if(/^#asset-.+/.test(h)){route="detail";rid=h.slice(7);moreRows=false;drawDetail(rid)}
+  else{route="home";rid=null;drawHome()}
+  scrollTo(0,0)};
+window.__assetReload=()=>{load();if(route==="home")drawHome()};
+try{const x=$("viewAsset");if(x&&!x.hidden)window.__assetShow()}catch(e){console.error("자산",e)}
+})();
+</script>

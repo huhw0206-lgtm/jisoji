@@ -859,7 +859,7 @@ window.__watchShow=()=>{watchShow();watchChart()};
 /* ---- 클라우드 동기화(Firebase, 구글 로그인): 별표·코멘트(watch), 저장 조건(saved), 제외 지역(excl)을 폰·PC가 같이 쓰도록 jisoji/{uid} 문서 하나에 저장. 마지막에 바꾼 쪽이 이김 ---- */
 (function(){
   const CFG={apiKey:"AIzaSyDSreDlru9imWKDWK_bIUHEVnm0Pb1smYc",authDomain:"my-schedule-36b06.firebaseapp.com",projectId:"my-schedule-36b06",storageBucket:"my-schedule-36b06.firebasestorage.app",messagingSenderId:"336041584079",appId:"1:336041584079:web:8d7d46294e393269f3deba"};
-  const FBV="10.12.2",KEYS={watch:"dan_watch_v1",saved:"dan_saved_v1",excl:"dan_excl_v1",theme:"jisoji_theme_v1"};
+  const FBV="10.12.2",KEYS={watch:"dan_watch_v1",saved:"dan_saved_v1",excl:"dan_excl_v1",theme:"jisoji_theme_v1",asset:"asset_v1"};
   let LASTOK=0,FB=null,user=null,docRef=null,unsub=null,applying=false,pushT=null;
 
   const lsGet=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
@@ -885,6 +885,7 @@ window.__watchShow=()=>{watchShow();watchChart()};
     if(ch.excl){exSet=new Set();try{JSON.parse(lsGet(KEYS.excl)||"[]").forEach(x=>exSet.add(String(x)))}catch(_){}}
     if(ch.saved){try{svDraw&&svDraw()}catch(_){}}
     if(ch.theme){try{window.__applyTheme&&window.__applyTheme()}catch(_){}}
+    if(ch.asset){try{window.__assetReload&&window.__assetReload()}catch(_){}}
     if(ch.watch||ch.excl||ch.saved){try{render()}catch(_){}}
   }finally{applying=false}}
   /* 처음 로그인: 이 기기의 별표는 서버 것과 합치고(중복 제거), 나머지는 더 최근에 바꾼 쪽을 따름 */
