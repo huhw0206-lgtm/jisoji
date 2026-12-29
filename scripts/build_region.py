@@ -359,7 +359,7 @@ def build(folder, region):
                                 if m_ in pm.index: P_[i_]=round(float(pm.loc[m_,"mean"])); NP[i_]=int(pm.loc[m_,"count"])
                                 if m_ in js and js[m_][1]: J_[i_]=round(js[m_][0]/js[m_][1]); NJ[i_]=js[m_][1]
                             HIST[f"{region}|{x.dg}|{_clean_nm(x.kaptName)}|{pyx}|{hv}"]={"m0":m0,"p":P_,"j":J_}
-                            if tot>=500 and 20<=pyx<40:      # 투자 후보 탭의 '실거래가 보기': 같은 평형 최근 12개월 매매·전세 거래 목록 [년월, 일, 층, 금액(만원), 이상거래 여부]
+                            if tot>=500 and 19<=pyx<41:      # 투자 후보 탭의 '실거래가 보기': 같은 평형 최근 12개월 매매·전세 거래 목록 [년월, 일, 층, 금액(만원), 이상거래 여부]
                                 def _tx(df_,col_):
                                     q_=df_[(df_.ym>=M12S)&(df_.ym<=CUR)]; o_=[]
                                     for r2 in q_.itertuples():

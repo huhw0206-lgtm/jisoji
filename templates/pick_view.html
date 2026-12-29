@@ -143,13 +143,19 @@ function compute(limitMan,sz){
   return{regs,list:band.concat(rest),n:all.length,nBand:band.length,lo,nReg,base:rt.base};
 }
 const mny=v=>v>=10000?Math.floor(v/10000)+"억"+(v%10000?" "+(v%10000).toLocaleString():""):v.toLocaleString()+"만";
-const txTable=(rows)=>rows.length?'<div class="pk-txs"><table><thead><tr><th>거래일</th><th>층</th><th>금액(만원)</th></tr></thead><tbody>'+rows.map(x=>'<tr'+(x[4]?' class="o" title="같은 평형 시세와 크게 달라 이상 거래로 표시"':'')+'><td>'+x[0].slice(0,4)+'.'+x[0].slice(4)+'.'+String(x[1]).padStart(2,"0")+'</td><td>'+(x[2]==null?"-":x[2]+"층")+'</td><td><b>'+mny(x[3])+'</b></td></tr>').join("")+'</tbody></table></div>':'<div class="pk-txm">거래 없음</div>';
+/* 행: [년월,일,층,금액,이상거래,평형라벨,후보평형여부] */
+const txTable=(rows)=>rows.length?'<div class="pk-txs"><table><thead><tr><th>거래일</th><th>평형</th><th>층</th><th>금액</th></tr></thead><tbody>'+rows.map(x=>'<tr'+(x[4]?' class="o" title="같은 평형 시세와 크게 달라 이상 거래로 표시"':'')+'><td>'+x[0].slice(2,4)+'.'+x[0].slice(4)+'.'+String(x[1]).padStart(2,"0")+'</td><td>'+(x[6]?'<b>'+x[5]+'</b>':x[5])+'</td><td>'+(x[2]==null?"-":x[2]+"층")+'</td><td><b>'+mny(x[3])+'</b></td></tr>').join("")+'</tbody></table></div>':'<div class="pk-txm">거래 없음</div>';
 async function fillTx(btn){
   const pan=btn.nextElementSibling;pan.hidden=false;pan.innerHTML='<div class="pk-txm">불러오는 중…</div>';
-  let h=null;try{const api=window.__danGet();const all=await api.hLoad(btn.dataset.rg);h=all&&all[btn.dataset.k]}catch(_){}
-  if(!h||!h.x){pan.innerHTML='<div class="pk-txm">이 평형의 실거래 목록을 아직 못 불러왔어요. 자료가 갱신된 뒤에 다시 열어 보세요.</div>';return}
-  const p=h.x.p,j=h.x.j,op=p.filter(x=>x[4]).length;
-  pan.innerHTML='<div class="pk-txm">같은 평형 최근 12개월 실거래 · 취소·월세 제외'+(op?' · 줄 그어진 '+op+'건은 시세와 크게 달라 이상 거래로 본 것':'')+'</div><div class="pk-txg"><div><h4>매매 <small>'+p.length+'건</small></h4>'+txTable(p)+'</div><div><h4>전세 <small>'+j.length+'건</small></h4>'+txTable(j)+'</div></div>';
+  let p=[],j=[],ok=false,labs=new Set();
+  try{const api=window.__danGet();const all=await api.hLoad(btn.dataset.rg);const me=api.D.find(o=>api.wKey(o)===btn.dataset.k);
+    if(all&&me){api.D.filter(o=>o.rg===me.rg&&o.dg===me.dg&&o.nm===me.nm&&o.py!=null&&Math.abs(o.py-me.py)<=1).forEach(o=>{const h=all[api.wKey(o)];if(!h||!h.x)return;ok=true;
+      const lab=(o.ty!=null?(+o.ty).toFixed(1).replace(/\.0$/,"")+"㎡":"")+" "+Math.round(o.py)+"평",own=o===me?1:0;labs.add(lab);
+      h.x.p.forEach(x=>p.push(x.concat([lab,own])));h.x.j.forEach(x=>j.push(x.concat([lab,own])))})}}catch(_){}
+  if(!ok){pan.innerHTML='<div class="pk-txm">이 평형의 실거래 목록을 아직 못 불러왔어요. 자료가 갱신된 뒤에 다시 열어 보세요.</div>';return}
+  const cmp=(a,b)=>a[0]!==b[0]?(a[0]<b[0]?1:-1):a[1]!==b[1]?b[1]-a[1]:0;p.sort(cmp);j.sort(cmp);
+  const op=p.filter(x=>x[4]).length;
+  pan.innerHTML='<div class="pk-txm">같은 단지 유사 평형(±1평) 최근 12개월 실거래 · 평형 '+[...labs].join(" / ")+' · <b>굵은 글씨</b>는 이 후보의 평형 · 취소·월세 제외'+(op?' · 줄 그어진 '+op+'건은 시세와 크게 달라 이상 거래로 본 것':'')+'</div><div class="pk-txg"><div><h4>매매 <small>'+p.length+'건</small></h4>'+txTable(p)+'</div><div><h4>전세 <small>'+j.length+'건</small></h4>'+txTable(j)+'</div></div>';
 }
 function render(){
   const inp=$("pkLimit"),val=parseFloat(inp.value)/10000,host=$("pkList"),sum=$("pkSum");
