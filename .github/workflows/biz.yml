@@ -1,10 +1,15 @@
 name: 경기지표 갱신
-on: workflow_dispatch
+# 하루 3번(한국시간 09:20·15:20·21:20) 지표를 확인해서, 새 달 값이 올라왔을 때만 사이트에 바로 반영합니다.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 0,6,12 * * *"
 concurrency:
   group: biz
   cancel-in-progress: false
 permissions:
   contents: write
+  actions: write
 jobs:
   biz:
     runs-on: ubuntu-latest
@@ -15,12 +20,29 @@ jobs:
         env:
           KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
           ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
-        run: python scripts/collect_biz.py
-      - name: 저장
         run: |
-          git config user.name "daily-bot"
-          git config user.email "daily-bot@users.noreply.github.com"
-          git add data/biz.json data/biz_log.txt
-          git diff --cached --quiet || git commit -m "경기지표 갱신 $(date -u +%F)"
-          git pull --rebase origin ${{ github.ref_name }} || true
-          git push
+          cp data/biz.json /tmp/biz_old.json
+          python scripts/collect_biz.py
+      - name: 새 값이 있으면 저장하고 사이트 갱신
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          changed=$(python - <<'PY'
+          import json
+          a=json.load(open('/tmp/biz_old.json',encoding='utf-8'));b=json.load(open('data/biz.json',encoding='utf-8'))
+          a.pop('updated',None);b.pop('updated',None)
+          print('1' if a!=b else '0')
+          PY
+          )
+          echo "새 값 여부: $changed"
+          if [ "$changed" = "1" ]; then
+            git config user.name "daily-bot"
+            git config user.email "daily-bot@users.noreply.github.com"
+            git add data/biz.json data/biz_log.txt
+            git commit -m "경기지표 갱신 $(date -u +%F)"
+            git pull --rebase origin ${{ github.ref_name }} || true
+            git push
+            gh workflow run daily.yml --ref ${{ github.ref_name }} -f only_biz=1
+          else
+            git checkout -- data/biz.json data/biz_log.txt || true
+          fi
