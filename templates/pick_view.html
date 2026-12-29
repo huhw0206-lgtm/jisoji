@@ -10,6 +10,16 @@
 .pk-chips{display:flex;flex-wrap:wrap;gap:6px}
 .pk-chips button{font:600 13px var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer}
 .pk-chips button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.pk-sec{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.pk-sec>h3{flex:1 0 100%;margin:4px 0 0;font-size:14px}
+.pk-strat{flex:1 0 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pk-strat button{font:700 14px var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 8px;cursor:pointer}
+.pk-strat button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.pk-cond{flex:1 0 100%;display:flex;flex-direction:column;gap:8px;border-top:1px dashed var(--line);padding-top:10px}
+.pk-cond>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.pk-cond b{font-size:13px;min-width:60px}
+.pk-go{flex:1 0 100%;font:800 16px var(--f-body);color:var(--on-accent);background:var(--accent);border:0;border-radius:10px;padding:13px;cursor:pointer;margin-top:4px}
+.pk-go.dirty{box-shadow:0 0 0 3px var(--accent-soft)}
 .pk-note{font-size:13px;color:var(--mute);margin:10px 2px;line-height:1.55}
 .pk-note b{color:var(--fg)}
 .pk-list{display:grid;gap:10px;margin:10px 0}
@@ -64,14 +74,19 @@
 #viewPick details ol,#viewPick details ul{margin:6px 0 4px;padding-left:20px}
 </style>
 <div class="view" id="viewPick" hidden>
-  <h1>투자 후보 10곳</h1>
-  <p class="pk-sub">투자금 한도만 넣으면, 지금 투자 기준(R·1단계 지역 → 단지 조건)을 통과한 단지 중 <b>한도를 가장 알차게 쓰는 10곳</b>을 먼저 보여주고, 그 아래에 나머지 후보도 이어서 볼 수 있어요.</p>
+  <h1>메인</h1>
+  <p class="pk-sub">투자금 한도를 넣고 전략을 고른 뒤 <b>검색</b>을 누르세요.</p>
   <div class="pk-box">
-    <label for="pkLimit">투자금 한도</label>
+    <div class="pk-sec"><h3><label for="pkLimit">투자금 한도</label></h3>
     <div class="pk-in"><input id="pkLimit" type="number" inputmode="numeric" min="3000" max="300000" step="1000" value="20000"><span>만원</span><em id="pkEok" style="font-style:normal;color:var(--mute);font-size:13px"></em></div>
-    <div class="pk-chips" id="pkChips"></div>
-    <div class="pk-chips" id="pkTier" aria-label="지역 순위"><button type="button" data-t="0">전체</button><button type="button" data-t="1">1순위 지역만</button><button type="button" data-t="2">2순위 지역만</button></div>
-    <div class="pk-chips" id="pkSize" aria-label="평수대"><button type="button" data-s="20">20평대</button><button type="button" data-s="30">30평대</button></div>
+    <div class="pk-chips" id="pkChips"></div></div>
+    <div class="pk-sec"><h3>전략</h3>
+    <div class="pk-strat" id="pkStrat"><button type="button" aria-pressed="true" data-s="home">본진 투자</button><button type="button" aria-pressed="false" data-s="loc">입지 투자</button><button type="button" aria-pressed="false" data-s="gap">지방 갭투자</button><button type="button" aria-pressed="false" data-s="int">인테리어 투자</button></div></div>
+    <div class="pk-cond" id="pkCond">
+      <div><b>평수대</b><div class="pk-chips" id="pkSize" aria-label="평수대"><button type="button" data-s="20">20평대</button><button type="button" data-s="30">30평대</button></div></div>
+      <div><b>지역 순위</b><div class="pk-chips" id="pkTier" aria-label="지역 순위"><button type="button" data-t="0">전체</button><button type="button" data-t="1">1순위 지역만</button><button type="button" data-t="2">2순위 지역만</button></div></div>
+    </div>
+    <button type="button" class="pk-go" id="pkGo">검색</button>
   </div>
   <div class="pk-note" id="pkSum"></div>
   <div class="pk-regs" id="pkRegs"></div>
@@ -158,12 +173,16 @@ async function fillTx(btn){
   pan.innerHTML='<div class="pk-txm">같은 단지 유사 평형(±1평) 최근 12개월 실거래 · 평형 '+[...labs].join(" / ")+' · <b>굵은 글씨</b>는 이 후보의 평형 · 취소·월세 제외'+(op?' · 줄 그어진 '+op+'건은 시세와 크게 달라 이상 거래로 본 것':'')+'</div><div class="pk-txg"><div><h4>매매 <small>'+p.length+'건</small></h4>'+txTable(p)+'</div><div><h4>전세 <small>'+j.length+'건</small></h4>'+txTable(j)+'</div></div>';
 }
 function render(){
-  const inp=$("pkLimit"),val=parseFloat(inp.value)/10000,host=$("pkList"),sum=$("pkSum");
-  document.querySelectorAll("#pkChips button").forEach(b=>b.setAttribute("aria-pressed",parseFloat(b.dataset.v)/10000===val?"true":"false"));
+  const host=$("pkList"),sum=$("pkSum");
+  const cv=parseFloat($("pkLimit").value)/10000;
+  document.querySelectorAll("#pkChips button").forEach(b=>b.setAttribute("aria-pressed",parseFloat(b.dataset.v)/10000===cv?"true":"false"));
   document.querySelectorAll("#pkSize button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===size?"true":"false"));
-  if(!(val>0)){host.innerHTML='<div class="pk-empty">투자금 한도를 만원 단위로 입력해 주세요.</div>';sum.textContent="";return}
-  $("pkEok").textContent="= "+eok(val*10000);try{localStorage.setItem(KEY,String(val*10000))}catch(_){}
-  let r;try{r=compute(val*10000,size)}catch(e){console.error("투자 후보",e);r=null}
+  document.querySelectorAll("#pkTier button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t===tf?"true":"false"));
+  if(cv>0){$("pkEok").textContent="= "+eok(cv*10000);try{localStorage.setItem(KEY,String(cv*10000))}catch(_){}}else $("pkEok").textContent="";
+  const go=$("pkGo");go.classList.toggle("dirty",!!S&&(S.val!==cv||S.size!==size));go.textContent=S&&(S.val!==cv||S.size!==size)?"조건이 바뀌었어요 · 다시 검색":"검색";
+  if(!S){host.innerHTML="";sum.textContent="";$("pkRegs").innerHTML="";return}
+  const val=S.val,sz=S.size;
+  let r;try{r=compute(val*10000,sz)}catch(e){console.error("투자 후보",e);r=null}
   if(!r&&(window.__pkTry=(window.__pkTry||0)+1)<=8){setTimeout(render,400)}
   if(!r){host.innerHTML='<div class="pk-empty">자료를 불러오는 중이거나 계산에 실패했어요. 새로고침 해 주세요.</div>';sum.textContent="";return}
   if(!r.n){host.innerHTML='<div class="pk-empty">'+eok(val*10000)+' 한도로 살 수 있으면서 기준을 모두 통과한 단지가 없어요. 한도를 올려 보세요.</div>';
@@ -176,7 +195,7 @@ function render(){
   const rgs=(t,f)=>{const a=r.regs.filter(f);return a.length?'<div class="pk-rgh">'+t+' <small>'+a.length+'곳</small></div>'+a.map(chip).join(''):''};
   $("pkRegs").innerHTML=rgs('1순위 지역 (R·1단계 모두 통과)',g=>!g.x&&g.tier===1)+rgs('2순위 지역 (R만 통과)',g=>!g.x&&g.tier===2)+rgs('규제지역이라 제외',g=>g.x);
   const api=window.__danGet();cur=lst;
-  const kk=val+"|"+size+"|"+tf;if(kk!==pkKey){pkKey=kk;shown=10}
+  const kk=val+"|"+sz+"|"+tf;if(kk!==pkKey){pkKey=kk;shown=10}
   const sib={};api.D.forEach(x=>{(sib[x.rg+"|"+x.dg+"|"+x.nm]=sib[x.rg+"|"+x.dg+"|"+x.nm]||[]).push(x)});
   /* 같은 단지에서 공급평이 ±1평 안인 타입을 한 평형대로 묶어 세대수를 더함. 타입별 자료가 없어 구간 합계가 반복되는 경우(세대수가 전부 같음)는 한 번만 셈 */
   const grp=o=>{const g=(sib[o.rg+"|"+o.dg+"|"+o.nm]||[]).filter(x=>x.py!=null&&Math.abs(x.py-o.py)<=1&&x.hh!=null);if(!g.length)return null;
@@ -195,12 +214,14 @@ function render(){
       '</div><div class="pk-tx"><button type="button" class="pk-txb" data-k="'+esc(api.wKey(o))+'" data-rg="'+esc(o.rg)+'" aria-expanded="'+(opened.has(api.wKey(o))?'true':'false')+'">'+(opened.has(api.wKey(o))?'▴ 실거래가 접기':'▾ 실거래가 보기')+'</button><div class="pk-txp" hidden></div></div></div>'}).join("")+(lst.length>shown?'<button type="button" class="pk-more">더 보기 ('+shown+' / '+lst.length+')</button>':(lst.length>10?'<div class="pk-end">후보 '+lst.length+'곳을 모두 보여줬어요.</div>':''));
   host.querySelectorAll('.pk-txb[aria-expanded="true"]').forEach(b=>fillTx(b));
 }
-let tf=0,opened=new Set(),ready=false,cur=[],shown=10,pkKey='';
+let S=null,tf=0,opened=new Set(),ready=false,cur=[],shown=10,pkKey='';
 function setup(){
   if(ready)return;ready=true;
   const ch=$("pkChips");ch.innerHTML=[10000,15000,20000,30000,40000,50000].map(v=>'<button type="button" data-v="'+v+'">'+eok(v)+'</button>').join("");
   try{const z=+localStorage.getItem(KS);if(z===20||z===30)size=z}catch(_){}
   $("pkTier").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tf=+b.dataset.t;render()});
+  $("pkStrat").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.s!=="home")return});/* 입지·갭·인테리어는 아직 반응 없음 */
+  $("pkGo").addEventListener("click",()=>{const v=parseFloat($("pkLimit").value)/10000;if(!(v>0)){$("pkList").innerHTML='<div class="pk-empty">투자금 한도를 만원 단위로 입력해 주세요.</div>';return}window.__pkTry=0;S={val:v,size:size};render()});
   $("pkSize").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;size=+b.dataset.s;try{localStorage.setItem(KS,String(size))}catch(_){}render()});
   ch.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("pkLimit").value=b.dataset.v;render()});
   try{const s=parseFloat(localStorage.getItem(KEY));if(s>0)$("pkLimit").value=Math.round(s/1000)*1000}catch(_){}
@@ -211,7 +232,7 @@ function setup(){
     const rg=e.target.closest(".pk-rg");if(rg){try{window.__openFlow(rg.dataset.rg)}catch(err){console.error("지소테이블",err)}return}const fl=e.target.closest(".pk-fl");if(fl){try{window.__openFlow(fl.dataset.rg)}catch(err){console.error("지소테이블",err)}return}
     const c=e.target.closest(".pk-cp");if(c)cp(c)});
   L.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const c=e.target.closest&&e.target.closest(".pk-cp");if(c){e.preventDefault();cp(c)}}});
-  $("pkLimit").addEventListener("input",render);$("pkLimit").addEventListener("change",()=>{const v=parseFloat($("pkLimit").value);if(v>0){$("pkLimit").value=Math.max(1000,Math.round(v/1000)*1000);render()}});
+  $("pkLimit").addEventListener("input",render);$("pkLimit").addEventListener("keydown",e=>{if(e.key==="Enter")$("pkGo").click()});$("pkLimit").addEventListener("change",()=>{const v=parseFloat($("pkLimit").value);if(v>0){$("pkLimit").value=Math.max(1000,Math.round(v/1000)*1000);render()}});
 }
 window.__pickShow=()=>{setup();render()};
 try{const v=$("viewPick");if(v&&!v.hidden)window.__pickShow()}catch(e){console.error("투자 후보",e)}

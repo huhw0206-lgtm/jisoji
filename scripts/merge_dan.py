@@ -130,7 +130,7 @@ PK=open(J("templates","pick_view.html"),encoding="utf-8").read()
 _ps=re.search(r"<style>(.*?)</style>",PK,re.S).group(1)
 _ph=PK.split("</style>",1)[1]; _pv,_pj=_ph.split("<script>",1); _pj=_pj.rsplit("</script>",1)[0]
 S=rep(S,"</style>","/* ===== 투자 후보 탭 ===== */\n"+_ps+"</style>")
-S=rep(S,'<nav class="mtabs" aria-label="화면 선택"><a href="#analysis" id="tabAna" aria-current="page">','<nav class="mtabs" aria-label="화면 선택"><a href="#pick" id="tabPick">투자 후보</a><a href="#analysis" id="tabAna" aria-current="page">')
+S=rep(S,'<nav class="mtabs" aria-label="화면 선택"><a href="#analysis" id="tabAna" aria-current="page">','<nav class="mtabs" aria-label="화면 선택"><a href="#pick" id="tabPick">메인</a><a href="#analysis" id="tabAna" aria-current="page">')
 S=rep(S,"</main>",_pv.strip()+"\n</main>")
 S=rep(S,'setv=location.hash==="#settings";','setv=location.hash==="#settings",pick=location.hash===""||location.hash==="#pick";')
 S=rep(S,'Q("#viewAna").hidden=flow||cmp||dan||biz||news||watch||setv;','Q("#viewAna").hidden=flow||cmp||dan||biz||news||watch||setv||pick;')
