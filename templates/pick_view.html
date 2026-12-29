@@ -44,6 +44,20 @@
 .pk-rg{font:600 12px var(--f-body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer}
 .pk-rg em{font-style:normal;color:var(--accent);margin-left:5px}
 .pk-rg.x{color:var(--mute);border-style:dashed}
+.pk-tx{grid-column:1/4;margin-top:2px}
+.pk-txb{font:600 12px var(--f-body);color:var(--mute);background:none;border:0;border-top:1px solid var(--line);width:100%;padding:8px 0 0;cursor:pointer}
+.pk-txb[aria-expanded="true"]{color:var(--accent)}
+.pk-txp{padding-top:8px}
+.pk-txg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.pk-txg{grid-template-columns:1fr}}
+.pk-txg h4{margin:0 0 4px;font-size:13px}
+.pk-txg h4 small{font-weight:500;color:var(--mute)}
+.pk-txs{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.pk-txs table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.pk-txs th{position:sticky;top:0;background:var(--card);color:var(--mute);font-weight:600;text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+.pk-txs td{padding:4px 8px;border-bottom:1px solid var(--line)}
+.pk-txs tr.o td{color:var(--mute);text-decoration:line-through}
+.pk-txm{color:var(--mute);font-size:12px;padding:8px 2px}
 .pk-empty{padding:22px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px}
 #viewPick details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:13px;line-height:1.65}
 #viewPick summary{cursor:pointer;font-weight:700}
@@ -128,6 +142,15 @@ function compute(limitMan,sz){
   const regs=Object.keys(rt.map).map(k=>({k,tier:rt.map[k].tier,r3:rt.map[k].r3,x:!!api.REGU(k)})).sort((a,b)=>a.x-b.x||a.tier-b.tier||b.r3-a.r3);
   return{regs,list:band.concat(rest),n:all.length,nBand:band.length,lo,nReg,base:rt.base};
 }
+const mny=v=>v>=10000?Math.floor(v/10000)+"억"+(v%10000?" "+(v%10000).toLocaleString():""):v.toLocaleString()+"만";
+const txTable=(rows)=>rows.length?'<div class="pk-txs"><table><thead><tr><th>거래일</th><th>층</th><th>금액(만원)</th></tr></thead><tbody>'+rows.map(x=>'<tr'+(x[4]?' class="o" title="같은 평형 시세와 크게 달라 이상 거래로 표시"':'')+'><td>'+x[0].slice(0,4)+'.'+x[0].slice(4)+'.'+String(x[1]).padStart(2,"0")+'</td><td>'+(x[2]==null?"-":x[2]+"층")+'</td><td><b>'+mny(x[3])+'</b></td></tr>').join("")+'</tbody></table></div>':'<div class="pk-txm">거래 없음</div>';
+async function fillTx(btn){
+  const pan=btn.nextElementSibling;pan.hidden=false;pan.innerHTML='<div class="pk-txm">불러오는 중…</div>';
+  let h=null;try{const api=window.__danGet();const all=await api.hLoad(btn.dataset.rg);h=all&&all[btn.dataset.k]}catch(_){}
+  if(!h||!h.x){pan.innerHTML='<div class="pk-txm">이 평형의 실거래 목록을 아직 못 불러왔어요. 자료가 갱신된 뒤에 다시 열어 보세요.</div>';return}
+  const p=h.x.p,j=h.x.j,op=p.filter(x=>x[4]).length;
+  pan.innerHTML='<div class="pk-txm">같은 평형 최근 12개월 실거래 · 취소·월세 제외'+(op?' · 줄 그어진 '+op+'건은 시세와 크게 달라 이상 거래로 본 것':'')+'</div><div class="pk-txg"><div><h4>매매 <small>'+p.length+'건</small></h4>'+txTable(p)+'</div><div><h4>전세 <small>'+j.length+'건</small></h4>'+txTable(j)+'</div></div>';
+}
 function render(){
   const inp=$("pkLimit"),val=parseFloat(inp.value)/10000,host=$("pkList"),sum=$("pkSum");
   document.querySelectorAll("#pkChips button").forEach(b=>b.setAttribute("aria-pressed",parseFloat(b.dataset.v)/10000===val?"true":"false"));
@@ -163,9 +186,10 @@ function render(){
       '<div><i>거래율</i><b>'+o.tr.toFixed(1)+'%</b></div><div><i>6개월 거래</i><b>'+o.v6+'건</b></div>'+
       '<div><i>지역 3개월 상승</i><b>'+(e.r3>=0?"+":"")+(e.r3*100).toFixed(1)+'%</b></div>'+
       '<div><i>단지 12개월 변화</i><b>'+(o.pm12>=0?"+":"")+o.pm12.toFixed(1)+'%</b></div>'+(()=>{const q=grp(o);return q?'<div><i>같은 평형대 세대수</i><b>'+q.n.toLocaleString()+'세대</b> <small>'+(q.lo===q.hi?Math.round(q.lo)+'평':Math.round(q.lo)+'~'+Math.round(q.hi)+'평 합산')+(q.n===o.tot?' · 단지 전체와 같음(타입별 자료 없을 수 있음)':'')+'</small></div>':''})()+'<div><i>연식</i><b>'+(o.age!=null?o.age+'년차':'-')+'</b></div>'+
-      '</div></div>'}).join("")+(lst.length>shown?'<button type="button" class="pk-more">더 보기 ('+shown+' / '+lst.length+')</button>':(lst.length>10?'<div class="pk-end">후보 '+lst.length+'곳을 모두 보여줬어요.</div>':''));
+      '</div><div class="pk-tx"><button type="button" class="pk-txb" data-k="'+esc(api.wKey(o))+'" data-rg="'+esc(o.rg)+'" aria-expanded="'+(opened.has(api.wKey(o))?'true':'false')+'">'+(opened.has(api.wKey(o))?'▴ 실거래가 접기':'▾ 실거래가 보기')+'</button><div class="pk-txp" hidden></div></div></div>'}).join("")+(lst.length>shown?'<button type="button" class="pk-more">더 보기 ('+shown+' / '+lst.length+')</button>':(lst.length>10?'<div class="pk-end">후보 '+lst.length+'곳을 모두 보여줬어요.</div>':''));
+  host.querySelectorAll('.pk-txb[aria-expanded="true"]').forEach(b=>fillTx(b));
 }
-let tf=0,ready=false,cur=[],shown=10,pkKey='';
+let tf=0,opened=new Set(),ready=false,cur=[],shown=10,pkKey='';
 function setup(){
   if(ready)return;ready=true;
   const ch=$("pkChips");ch.innerHTML=[10000,15000,20000,30000,40000,50000].map(v=>'<button type="button" data-v="'+v+'">'+eok(v)+'</button>').join("");
@@ -177,7 +201,7 @@ function setup(){
   const cp=el=>{const t=el.dataset.c,done=()=>{const o=el.textContent;el.textContent="복사됨 ✓";el.classList.add("ok");setTimeout(()=>{el.textContent=o;el.classList.remove("ok")},1200)};
     const fb=()=>{try{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();done()}catch(_){}};
     try{navigator.clipboard.writeText(t).then(done,fb)}catch(_){fb()}};
-  const L=$("pkList");$("pkRegs").addEventListener("click",e=>{const g=e.target.closest(".pk-rg");if(g){try{window.__openFlow(g.dataset.rg)}catch(err){console.error("지소테이블",err)}}});L.addEventListener("click",e=>{if(e.target.closest(".pk-more")){shown+=20;render();return}const st=e.target.closest(".pk-star");if(st){const x=cur[+st.dataset.i];if(x){try{window.__danGet().wToggle(x.o)}catch(_){}render()}return}
+  const L=$("pkList");$("pkRegs").addEventListener("click",e=>{const g=e.target.closest(".pk-rg");if(g){try{window.__openFlow(g.dataset.rg)}catch(err){console.error("지소테이블",err)}}});L.addEventListener("click",e=>{if(e.target.closest(".pk-more")){shown+=20;render();return}const tb=e.target.closest(".pk-txb");if(tb){const k=tb.dataset.k;if(opened.has(k)){opened.delete(k);tb.setAttribute("aria-expanded","false");tb.textContent="▾ 실거래가 보기";tb.nextElementSibling.hidden=true}else{opened.add(k);tb.setAttribute("aria-expanded","true");tb.textContent="▴ 실거래가 접기";fillTx(tb)}return}const st=e.target.closest(".pk-star");if(st){const x=cur[+st.dataset.i];if(x){try{window.__danGet().wToggle(x.o)}catch(_){}render()}return}
     const rg=e.target.closest(".pk-rg");if(rg){try{window.__openFlow(rg.dataset.rg)}catch(err){console.error("지소테이블",err)}return}const fl=e.target.closest(".pk-fl");if(fl){try{window.__openFlow(fl.dataset.rg)}catch(err){console.error("지소테이블",err)}return}
     const c=e.target.closest(".pk-cp");if(c)cp(c)});
   L.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const c=e.target.closest&&e.target.closest(".pk-cp");if(c){e.preventDefault();cp(c)}}});

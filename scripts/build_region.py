@@ -339,7 +339,7 @@ def build(folder, region):
                 rows.append(row)
                 try:
                     if ar0 is not None:
-                        _tg=gb[gb.ar.map(_key)==ar0]
+                        _tg=gb[gb.ar.map(_key)==ar0]; _tga=_tg      # _tga: 이상 거래 표시까지 포함한 전체(실거래가 목록용)
                         if "ol" in _tg.columns and (~_tg.ol).any(): _tg=_tg[~_tg.ol]
                         _rg=(gr if bd is None else gr[gr.bd==bd]); _rg=_rg[_rg.ar.map(_key)==ar0]
                         pm=_tg.groupby("ym").amt.agg(["mean","count"]); jm_=_rg.groupby("ym").dep.agg(["sum","count"])
@@ -359,6 +359,14 @@ def build(folder, region):
                                 if m_ in pm.index: P_[i_]=round(float(pm.loc[m_,"mean"])); NP[i_]=int(pm.loc[m_,"count"])
                                 if m_ in js and js[m_][1]: J_[i_]=round(js[m_][0]/js[m_][1]); NJ[i_]=js[m_][1]
                             HIST[f"{region}|{x.dg}|{_clean_nm(x.kaptName)}|{pyx}|{hv}"]={"m0":m0,"p":P_,"j":J_}
+                            if tot>=500 and 20<=pyx<40:      # 투자 후보 탭의 '실거래가 보기': 같은 평형 최근 12개월 매매·전세 거래 목록 [년월, 일, 층, 금액(만원), 이상거래 여부]
+                                def _tx(df_,col_):
+                                    q_=df_[(df_.ym>=M12S)&(df_.ym<=CUR)]; o_=[]
+                                    for r2 in q_.itertuples():
+                                        fl_=pd.to_numeric(getattr(r2,"floor",None),errors="coerce")
+                                        o_.append([r2.ym,int(r2.dealDay),None if pd.isna(fl_) else int(fl_),int(getattr(r2,col_)),1 if getattr(r2,"ol",False) else 0])
+                                    o_.sort(reverse=True); return o_
+                                HIST[f"{region}|{x.dg}|{_clean_nm(x.kaptName)}|{pyx}|{hv}"]["x"]={"p":_tx(_tga,"amt"),"j":_tx(_rg,"dep")}
                 except Exception as e_: print("hist 실패",x.kaptName,e_,file=sys.stderr)
     build.share=round(t.kc.notna().mean(),3)
     build.hist=HIST
