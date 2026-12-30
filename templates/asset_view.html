@@ -41,7 +41,7 @@
 #viewAsset .as-f{display:flex;flex-direction:column;gap:3px;margin:8px 0;font-size:12px;color:var(--mute)}
 #viewAsset .as-f input,#viewAsset .as-f select,#viewAsset .as-f textarea{font:14px var(--f-body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;box-sizing:border-box}
 #viewAsset .as-f textarea{min-height:64px;resize:vertical}
-#viewAsset .as-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#viewAsset .as-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
 #viewAsset .as-fm{background:var(--bg);border-radius:10px;padding:6px 12px 12px;margin:6px 0}
 #viewAsset .as-ch{display:flex;flex-wrap:wrap;gap:6px}
 #viewAsset .as-ch button{font:600 13px var(--f-body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer}
@@ -218,7 +218,7 @@ function regForm(){
   <div class="as-f">구분<div class="as-ch" id="nwS"><button type="button" aria-pressed="true" data-v="own">보유 물건</button><button type="button" aria-pressed="false" data-v="cand">후보 물건</button></div></div>
   <label class="as-f">동/호<input id="nwHo" placeholder="예) 117동 902호"></label>
   <div id="nwOwn"><div class="as-2"><label class="as-f">매수일<input id="nwDt" type="date"></label><label class="as-f">매수금액(만원)<input id="nwBuy" inputmode="numeric" placeholder="예) 48000"></label></div>
-  <div class="as-2"><label class="as-f">전세금(만원) <small>있으면</small><input id="nwLs" inputmode="numeric"></label><label class="as-f">전세 만기<input id="nwLe" type="date"></label></div></div>
+  <div class="as-2"><label class="as-f">전세금(만원, 있으면)<input id="nwLs" inputmode="numeric"></label><label class="as-f">전세 만기<input id="nwLe" type="date"></label></div></div>
   <div id="nwCand" hidden><label class="as-f">목표 매수가(만원)<input id="nwTg" inputmode="numeric"></label></div>
   <button type="button" class="as-btn" id="nwGo">등록</button></div>`}
 /* ---------- 상세 ---------- */
