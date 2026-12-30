@@ -1036,3 +1036,11 @@
 주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
 2026-12-25 서울 동대문구: [오류] 호출 실패: Remote end closed connection without response
 주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+2026-12-30 서울 중랑구: [오류] 호출 실패: <urlopen error timed out>
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent
+2026-12-30 서울 성북구: [오류] 호출 실패: <urlopen error timed out>
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+2026-12-30 서울 강북구: [오류] 호출 실패: <urlopen error timed out>
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+2026-12-30 서울 도봉구: [오류] 호출 실패: <urlopen error timed out>
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
