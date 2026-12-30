@@ -189,6 +189,7 @@ function drawNew(){
   if(!g){v.innerHTML='<h1>물건 등록</h1><div class="as-none">단지 자료를 불러오는 중이에요…</div>';setTimeout(()=>{if(route==="new")drawNew()},500);return}
   const rgs=[...new Set(g.D.map(o=>o.rg))],sds=SIDO_ORDER.filter(s=>rgs.some(r=>sido(r)===s));
   const sgs=rgs.filter(r=>sido(r)===reg.sd).sort((x,y)=>x.localeCompare(y,"ko"));
+  const resHtml=()=>{
   let res="";
   if(reg.pick){res=regForm()}
   else if(reg.q.trim()){
@@ -198,14 +199,16 @@ function drawNew(){
       const k=o.rg+"|"+o.dg+"|"+o.nm;if(!seen.has(k))seen.set(k,o)});
     const L=[...seen.values()].slice(0,40);
     res='<div class="as-res">'+(L.length?L.map(o=>`<button type="button" data-pick="${esc(o.rg+"|"+o.dg+"|"+o.nm)}">${esc(o.nm)}<small>${esc(o.rg)} ${esc(o.dg||"")} · ${o.tot!=null?o.tot.toLocaleString()+"세대":""}${o.ym?" · "+esc(o.ym.replace("-","."))+" 입주":""}</small></button>`).join(""):'<div class="as-none">검색 결과가 없어요. 지역을 바꾸거나 다른 글자로 찾아보세요.</div>')+"</div>"}
+  return res};
+  const res=resHtml();
   v.innerHTML=`<button type="button" class="as-back" data-go="#asset">← 뒤로가기</button><h1>물건 등록</h1>
   <label class="as-f">시/도<select id="rgSd"><option value="">선택</option>${sds.map(s=>`<option ${s===reg.sd?"selected":""}>${s}</option>`).join("")}</select></label>
   <label class="as-f">시/군/구<select id="rgSg" ${reg.sd?"":"disabled"}><option value="">선택</option>${sgs.map(r=>`<option value="${esc(r)}" ${r===reg.sg?"selected":""}>${esc(sigun(r))}</option>`).join("")}</select></label>
-  <label class="as-f">단지 검색(한 글자부터)<input id="rgQ" placeholder="단지명 또는 동 이름" value="${esc(reg.q)}" autocomplete="off"></label>${res}`;
+  <label class="as-f">단지 검색(한 글자부터)<input id="rgQ" placeholder="단지명 또는 동 이름" value="${esc(reg.q)}" autocomplete="off"></label><div id="rgRes">${res}</div>`;
   const sd=$("rgSd"),sg=$("rgSg"),q=$("rgQ");
   sd.onchange=()=>{reg.sd=sd.value;reg.sg="";reg.pick=null;drawNew()};
   sg.onchange=()=>{reg.sg=sg.value;reg.pick=null;drawNew()};
-  q.oninput=()=>{reg.q=q.value;reg.pick=null;const p=q.selectionStart;drawNew();const n=$("rgQ");n.focus();try{n.setSelectionRange(p,p)}catch(_){}};
+  q.oninput=()=>{reg.q=q.value;reg.pick=null;$("rgRes").innerHTML=resHtml()};
 }
 function regForm(){
   const g=api(),[rg,dg,nm]=reg.pick.split("|"),rows=g.D.filter(o=>o.rg===rg&&o.dg===dg&&o.nm===nm&&o.py!=null).sort((x,y)=>x.py-y.py);
