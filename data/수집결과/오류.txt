@@ -1044,3 +1044,7 @@
 주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
 2026-12-30 서울 도봉구: [오류] 호출 실패: <urlopen error timed out>
 주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+2026-12-31 서울 용산구: [오류] 호출 실패: <urlopen error timed out>
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
+2026-12-31 서울 성동구: [오류] 호출 실패: <urlopen error timed out>
+주소: https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev
