@@ -189,6 +189,9 @@ table.at thead th.bs{font-weight:700;color:var(--fg)}
 :root{--bs:rgba(255,196,0,.30)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bs:rgba(255,196,0,.22)}}
 :root[data-theme="dark"]{--bs:rgba(255,196,0,.22)}
+#viewFlow.inl{display:block;position:static;margin:0;padding:0;overflow:visible}
+#viewFlow.inl .ovbar,#viewFlow.inl>header,#viewFlow.inl #regw,#viewFlow.inl>section:first-of-type,#viewFlow.inl>section:last-of-type{display:none}
+#viewFlow.inl>section.card{margin:0;border:0;box-shadow:none;padding:0;background:transparent}
 table.at td.up{color:var(--up)}table.at td.down{color:var(--down)}
 table.at .ar{font-size:10px;margin-left:3px;color:var(--accent)}
 table.at tbody tr:hover td{filter:brightness(.96)}
@@ -546,7 +549,7 @@ const ipHover={id:"ipHover",afterDatasetsDraw(ch){const act=ch.tooltip&&ch.toolt
 function drawIpju(){const cv=$("#cvI");if(!cv||typeof Chart==="undefined")return;
   const r=ALL.r[region],mm=IPJU.r[region]||{k:{},p:{}},L=DATA.m.slice();
   {let y=+L[N-1].slice(0,4),m=+L[N-1].slice(5,7);for(let k=0;k<IPFUT;k++){m++;if(m>12){m=1;y++}L.push(y+"-"+String(m).padStart(2,"0"))}}
-  const lo=start,hi=Math.min(N-1,start+win-1),xmax=hi>=N-1?L.length-1:hi;
+  const lo=window.__ipFull?0:start,hi=Math.min(N-1,start+win-1),xmax=window.__ipFull?L.length-1:(hi>=N-1?L.length-1:hi);
   const yv=(arr,y)=>{const v=arr&&arr[y-2006];return v==null?null:v};
   let lastD=null;for(let y=2006;y<=2030;y++){const v=yv(r.yd,y);if(v)lastD=y}
   const yi=L.map(l=>{const y=+l.slice(0,4);return y<=2029?yv(r.yi,y):null});
@@ -898,6 +901,7 @@ init();
 let ovOpen=false,lastFocus=null;
 function openFlow(k){
   if(!ALL.r[k]||typeof pickRegion!=="function")return;
+  flowRestore();
   lastFocus=document.activeElement;
   pickRegion(k);
   const v=Q("#viewFlow");v.hidden=false;v.classList.add("ov");ovOpen=true;v.scrollTop=0;document.body.style.overflow="hidden";
@@ -910,10 +914,28 @@ function closeFlow(){
   if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}
 }
 Q("#ovBack").addEventListener("click",closeFlow);window.__openFlow=openFlow;
+/* 자산 탭 등에서 지소테이블(+입주 물량)을 화면 안에 끼워 넣기: 같은 화면 요소를 옮겨 붙였다가 원래 자리로 돌려 놓음 */
+let inlHome=null;
+function flowInline(box,k){
+  if(!box||!ALL.r[k]||typeof pickRegion!=="function")return;
+  const v=Q("#viewFlow");if(!inlHome)inlHome={p:v.parentNode,n:v.nextSibling};
+  closeFlow();
+  ye=YEARS[YEARS.length-1];ys=Math.max(YEARS[0],ye-(window.innerWidth<600?2:4));
+  window.__ipFull=true;
+  box.appendChild(v);v.hidden=false;v.classList.remove("ov");v.classList.add("inl");
+  pickRegion(k);
+  requestAnimationFrame(()=>{try{cT.resize();cB.resize();if(cI)cI.resize()}catch(e){}});
+}
+function flowRestore(){
+  const v=Q("#viewFlow");if(!inlHome||!v.classList.contains("inl"))return;
+  v.classList.remove("inl");window.__ipFull=false;inlHome.p.insertBefore(v,inlHome.n);v.hidden=true;
+  try{pickRegion(region)}catch(e){}
+}
+window.__flowInline=flowInline;window.__flowRestore=flowRestore;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ovOpen){const open=["#rpop","#pop"].some(s=>{const el=Q(s);return el&&!el.hidden});if(!open)closeFlow()}},true);
 /* 탭 전환 */
 function route(){
-  closeFlow();
+  flowRestore();closeFlow();
   const flow=location.hash==="#flow",cmp=location.hash==="#compare";
   Q("#viewFlow").hidden=!flow;Q("#viewAna").hidden=flow||cmp;Q("#viewCmp").hidden=!cmp;
   Q("#tabAna").setAttribute("aria-current",flow||cmp?"false":"page");Q("#tabFlow").setAttribute("aria-current",flow?"page":"false");Q("#tabCmp").setAttribute("aria-current",cmp?"page":"false");

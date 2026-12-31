@@ -170,7 +170,7 @@ function line(ser,labels,opt){
 /* ---------- 홈 ---------- */
 let route="home",rid=null,txTab="p",moreRows=false,cache={};
 async function drawHome(){
-  const v=V();
+  rf();const v=V();
   const own=A.filter(x=>x.st==="own"),cand=A.filter(x=>x.st!=="own");
   v.innerHTML='<h1>자산</h1><div class="as-sum" id="asSum"><div><b>'+own.length+'</b><span>보유 물건</span></div><div><b>산출 불가</b><span>평가손익</span></div><div><b>산출 불가</b><span>총 수익률</span></div></div>'+
     '<div class="as-h">보유 물건</div><div id="asOwn">'+(own.length?'<div class="as-none">불러오는 중…</div>':'<div class="as-none">없음</div>')+'</div>'+
@@ -191,7 +191,7 @@ async function drawHome(){
 /* ---------- 물건 등록 ---------- */
 let reg={sd:"",sg:"",q:"",pick:null};
 function drawNew(){
-  const g=api(),v=V();
+  rf();const g=api(),v=V();
   if(!g){v.innerHTML='<h1>물건 등록</h1><div class="as-none">단지 자료를 불러오는 중이에요…</div>';setTimeout(()=>{if(route==="new")drawNew()},500);return}
   const rgs=[...new Set(g.D.map(o=>o.rg))],sds=SIDO_ORDER.filter(s=>rgs.some(r=>sido(r)===s));
   const sgs=rgs.filter(r=>sido(r)===reg.sd).sort((x,y)=>x.localeCompare(y,"ko"));
@@ -228,8 +228,9 @@ function regForm(){
   <div id="nwCand" hidden><label class="as-f">목표 매수가(만원)<input id="nwTg" inputmode="numeric"></label></div>
   <button type="button" class="as-btn" id="nwGo">등록</button></div>`}
 /* ---------- 상세 ---------- */
+const rf=()=>{try{window.__flowRestore&&window.__flowRestore()}catch(_){}};
 async function drawDetail(id){
-  const v=V(),a=A.find(x=>x.id===id);
+  rf();const v=V(),a=A.find(x=>x.id===id);
   if(!a){v.innerHTML='<button type="button" class="as-back" data-go="#asset">← 뒤로가기</button><div class="as-none">물건을 찾을 수 없어요.</div>';return}
   if(!api()){v.innerHTML='<div class="as-none">불러오는 중…</div>';setTimeout(()=>{if(route==="detail"&&rid===id)drawDetail(id)},500);return}
   const m=await metrics(a);if(route!=="detail"||rid!==id)return;
@@ -272,8 +273,7 @@ async function drawDetail(id){
     ${(()=>{if(!o)return"";const ds=g.D.filter(x=>x.rg===o.rg&&x.dg===o.dg&&x.ppp!=null).map(x=>x.ppp).sort((x,y)=>x-y);if(!ds.length)return"";const md=ds[Math.floor(ds.length/2)];return`<div class="as-r"><span>동 위치</span><b>${esc(o.dg)} ${Math.round(md).toLocaleString()}만원/평 · ${esc(sigun(o.rg))} ${Math.round(rg.now).toLocaleString()}만원/평 <span class="${sc(md-rg.now)}">${pc((md/rg.now-1)*100)}</span></b></div>`})()}
     <div class="as-sub">과거 사이클</div>
     <table class="as-t"><tbody>${rg.past.slice(0,8).map(p=>`<tr><td>${esc(p.s.replace("-","."))}~${esc(p.e.replace("-","."))}</td><td>${p.n}개월</td><td class="${p.t==="U"?"up":"dn"}">${p.t==="U"?"상승":"하락"}</td><td class="${sc(p.ch)}">${pc(p.ch)}</td></tr>`).join("")}</tbody></table>
-    <div class="as-sub">평당가 흐름 (상승장 빨강·하락장 파랑)</div>${line([{n:"평당가",v:rg.p.slice(Math.max(0,rg.i-179),rg.i+1).map(x=>x>0?x:null)}],S.m.slice(Math.max(0,rg.i-179),rg.i+1).map(x=>x.slice(2,4)),{shade:(rg.R.ph||[]).map(([t,s,e])=>[t,s-Math.max(0,rg.i-179),e-Math.max(0,rg.i-179)]).filter(x=>x[2]>=0)})}
-    <button type="button" class="as-btn line" data-flow="${esc(a.rg)}">지소테이블·공급물량 자세히 보기</button>`}
+    <div class="as-sub">지소테이블 (현재 기준) · 입주 물량과 수요량 (수집된 전체 기간)</div><div class="as-flow" id="asFlow"></div>`}
   h+=`<details class="as-card" open><summary>③ 지역 정보</summary>${regH}</details>`;
   /* ④ */
   let dnH='<div class="as-none">단지 자료를 찾지 못했어요.</div>';
@@ -340,8 +340,9 @@ async function drawDetail(id){
   /* ⑦ */
   h+=`<details class="as-card"><summary>⑦ 정보 수정</summary>${editForm(a,fl)}</details>`;
   h+=`<div class="as-2"><button type="button" class="as-btn line" data-rep="doc">워드 보고서</button><button type="button" class="as-btn line" data-rep="xlsx">엑셀 보고서</button></div><button type="button" class="as-btn red" data-del="${esc(a.id)}">물건 삭제</button>`;
-  v.innerHTML=h;
+  rf();v.innerHTML=h;
   cache[a.id]={m,sims:{colNow,colPlan}};
+  const fb=$("asFlow");if(fb&&window.__flowInline)setTimeout(()=>{if(route==="detail"&&rid===a.id)try{window.__flowInline($("asFlow"),a.rg)}catch(e){console.error("지소테이블",e)}},0);
 }
 function txBlock(m){
   if(!m.hasTx)return'<div class="as-none">실거래 목록은 500세대 이상 20~40평형 단지만 제공돼요.</div>';
@@ -433,10 +434,12 @@ function parseDetail(a,c){
       if(cl.contains("as-note")||cl.contains("as-none")){const t=sq(e.textContent);if(t)out.push({t:"note",text:t});continue}
       if(cl.contains("as-memo")){out.push({t:"memo",text:e.textContent.replace(/\n{2,}/g,"\n").trim(),b:/800|700|bold/.test(e.style.fontWeight)});continue}
       if(cl.contains("as-ct")){const t=sq(e.textContent.replace("삭제",""));out.push({t:"memo",text:t});continue}
+      if(cl.contains("as-flow")){[["cvT","지소테이블 · 매매평단가"],["cvB","지소지수"],["cvI","입주 물량과 수요량 (수집된 전체 기간)"]].forEach(([id,t])=>{const cv=e.querySelector("#"+id);if(cv){out.push({t:"h",text:t});out.push({t:"img",el:cv})}});continue}
       if(e.tagName==="svg"){out.push({t:"img",el:e});continue}
     }return out}
   return{title:sq(h1.textContent),meta:sq(h1.nextElementSibling.textContent),secs:cards.map(cd=>({title:sq(cd.querySelector("summary").textContent),blocks:walk(cd)}))}}
-function svgToPng(svg){return new Promise((res,rej)=>{
+function canvasToPng(cv){return new Promise((res,rej)=>{const w=cv.width,h=cv.height,o=document.createElement("canvas");o.width=w;o.height=h;const g=o.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(cv,0,0);o.toBlob(b=>b?b.arrayBuffer().then(ab=>res({png:new Uint8Array(ab),w,h})):rej(new Error("그래프 변환 실패")),"image/png")})}
+function svgToPng(svg){if(svg.tagName==="CANVAS")return canvasToPng(svg);return new Promise((res,rej)=>{
   const cs=getComputedStyle(document.documentElement),vr=x=>x.replace(/var\((--[\w-]+)\)/g,(_,n)=>cs.getPropertyValue(n).trim()||"#888");
   let x=new XMLSerializer().serializeToString(svg);x=vr(x).replace('class="as-ax"','style="font:10px sans-serif;fill:#6b7480"').replace(/class="as-ax"/g,'style="font:10px sans-serif;fill:#6b7480"');
   const vb=svg.viewBox.baseVal,w=vb.width,hh=vb.height;if(!/xmlns=/.test(x.slice(0,200)))x=x.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"');
