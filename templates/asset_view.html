@@ -570,7 +570,9 @@ window.__assetShow=()=>{
   else if(/^#asset-.+/.test(h)){route="detail";rid=h.slice(7);moreRows=false;drawDetail(rid)}
   else{route="home";rid=null;drawHome()}
   scrollTo(0,0)};
-window.__assetReload=()=>{load();if(route==="home")drawHome()};
+window.__assetReload=()=>{load();
+  if(route==="home")drawHome();
+  else if(route==="detail"){const ae=document.activeElement,v=V();if(ae&&v&&v.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;if(A.some(x=>x.id===rid))drawDetail(rid);else{location.hash="#asset"}}};
 try{const x=$("viewAsset");if(x&&!x.hidden)window.__assetShow()}catch(e){console.error("자산",e)}
 })();
 </script>

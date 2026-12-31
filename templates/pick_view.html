@@ -189,7 +189,7 @@ function render(){
   document.querySelectorAll("#pkChips button").forEach(b=>b.setAttribute("aria-pressed",parseFloat(b.dataset.v)/10000===cv?"true":"false"));
   document.querySelectorAll("#pkSize button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===size?"true":"false"));
   document.querySelectorAll("#pkTier button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t===tf?"true":"false"));
-  if(cv>0){$("pkEok").textContent="= "+eok(cv*10000);try{localStorage.setItem(KEY,String(cv*10000))}catch(_){}}else $("pkEok").textContent="";
+  if(cv>0){$("pkEok").textContent="= "+eok(cv*10000);try{const ov=localStorage.getItem(KEY);localStorage.setItem(KEY,String(cv*10000));if(ov!==String(cv*10000))try{window.__cloudPush&&window.__cloudPush("pick")}catch(_){}}catch(_){}}else $("pkEok").textContent="";
   const go=$("pkGo");const dirty=!!S&&(S.val!==cv||S.size!==size||S.strat!==strat);go.classList.toggle("dirty",dirty);go.textContent=dirty?"조건이 바뀌었어요 · 다시 검색":"검색";
   document.querySelectorAll("#pkStrat button").forEach(b=>{if(b.dataset.s==="home"||b.dataset.s==="loc")b.setAttribute("aria-pressed",b.dataset.s===strat?"true":"false")});
   const lb=$("pkLoc");lb.hidden=strat!=="loc";if(strat==="loc")drawLoc();
@@ -234,6 +234,7 @@ function drawLoc(){
   b.innerHTML='<h4>본진 물건 '+hi.L.length+'개</h4>'+hi.L.map(({a,o,rp})=>'<div class="li"><b>'+esc(a.nm)+'</b> <small>'+esc(a.ho||"")+(a.py!=null?' · '+Math.round(a.py)+'평':'')+'</small><br><small>'+esc(a.rg)+' '+esc(a.dg||"")+' · 지역 평단가 '+(rp?Math.round(rp).toLocaleString()+'만원/평':'-')+(a.buy?' · 매수 '+mny(a.buy):'')+(o&&o.P?' · 현재 시세 '+mny(o.P):'')+'</small></div>').join("")+
     '<div class="nt">검색하면 <b>평단가 '+(hi.minP?Math.round(hi.minP).toLocaleString()+'만원/평':'-')+'</b>'+(hi.L.length>1?'(본진 지역 중 가장 높은 값)':'')+'보다 높은 지역의 단지만, 본진투자와 같은 선정 기준으로 찾아요.</div>'}
 let S=null,strat='home',tf=0,opened=new Set(),ready=false,cur=[],shown=10,pkKey='';
+window.__pickReload=()=>{try{const s=parseFloat(localStorage.getItem(KEY));if(s>0&&$("pkLimit"))$("pkLimit").value=Math.round(s/1000)*1000;const z=+localStorage.getItem(KS);if(z===20||z===30)size=z;if(ready)render()}catch(_){}};
 function setup(){
   if(ready)return;ready=true;
   const ch=$("pkChips");ch.innerHTML=[10000,15000,20000,30000,40000,50000].map(v=>'<button type="button" data-v="'+v+'">'+eok(v)+'</button>').join("");
@@ -241,7 +242,7 @@ function setup(){
   $("pkTier").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tf=+b.dataset.t;render()});
   $("pkStrat").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.s==="home"||b.dataset.s==="loc"){strat=b.dataset.s;render()}});/* 지방 갭투자·인테리어 투자는 아직 반응 없음 */
   $("pkGo").addEventListener("click",()=>{const v=parseFloat($("pkLimit").value)/10000;if(!(v>0)){$("pkList").innerHTML='<div class="pk-empty">투자금 한도를 만원 단위로 입력해 주세요.</div>';return}window.__pkTry=0;S={val:v,size:size,strat:strat};render()});
-  $("pkSize").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;size=+b.dataset.s;try{localStorage.setItem(KS,String(size))}catch(_){}render()});
+  $("pkSize").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;size=+b.dataset.s;try{localStorage.setItem(KS,String(size))}catch(_){}try{window.__cloudPush&&window.__cloudPush("picksz")}catch(_){}render()});
   ch.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("pkLimit").value=b.dataset.v;render()});
   try{const s=parseFloat(localStorage.getItem(KEY));if(s>0)$("pkLimit").value=Math.round(s/1000)*1000}catch(_){}
   const cp=el=>{const t=el.dataset.c,done=()=>{const o=el.textContent;el.textContent="복사됨 ✓";el.classList.add("ok");setTimeout(()=>{el.textContent=o;el.classList.remove("ok")},1200)};

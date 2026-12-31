@@ -761,7 +761,7 @@ const hSafe=rg=>rg.replace(/[^0-9A-Za-z가-힣]+/g,"_");
 const PAL=["#2563eb","#dc2626","#16a34a","#d97706","#7c3aed","#0891b2","#db2777","#4d7c0f","#475569","#b45309"];
 let WC={mode:"both",norm:"raw",win:60,avg:3,sel:[]};
 try{const v=JSON.parse(localStorage.getItem("dan_wc_v1")||"null");if(v&&typeof v==="object"){WC.mode=v.mode||WC.mode;WC.norm=v.norm||WC.norm;WC.win=v.win==null?WC.win:v.win;WC.avg=v.avg==null?WC.avg:v.avg;WC.sel=Array.isArray(v.sel)?v.sel:[]}}catch(_){}
-const wcSave=()=>{try{localStorage.setItem("dan_wc_v1",JSON.stringify({mode:WC.mode,norm:WC.norm,win:WC.win,avg:WC.avg,sel:WC.sel}))}catch(_){}};
+const wcSave=()=>{try{localStorage.setItem("dan_wc_v1",JSON.stringify({mode:WC.mode,norm:WC.norm,win:WC.win,avg:WC.avg,sel:WC.sel}))}catch(_){}try{window.__cloudPush&&window.__cloudPush("wc")}catch(_){}};
 async function hLoad(rg){if(HC[rg]!==undefined)return HC[rg];
   try{const r=await fetch("hist/"+hSafe(rg)+".json",{cache:"no-cache"});HC[rg]=r.ok?await r.json():null}catch(_){HC[rg]=null}return HC[rg]}
 const mIdx=m=>+m.slice(0,4)*12+ +m.slice(4,6)-1,idxM=i=>{const y=Math.floor(i/12),m=i%12+1;return y+"-"+String(m).padStart(2,"0")};
@@ -859,7 +859,7 @@ window.__watchShow=()=>{watchShow();watchChart()};
 /* ---- 클라우드 동기화(Firebase, 구글 로그인): 별표·코멘트(watch), 저장 조건(saved), 제외 지역(excl)을 폰·PC가 같이 쓰도록 jisoji/{uid} 문서 하나에 저장. 마지막에 바꾼 쪽이 이김 ---- */
 (function(){
   const CFG={apiKey:"AIzaSyDSreDlru9imWKDWK_bIUHEVnm0Pb1smYc",authDomain:"my-schedule-36b06.firebaseapp.com",projectId:"my-schedule-36b06",storageBucket:"my-schedule-36b06.firebasestorage.app",messagingSenderId:"336041584079",appId:"1:336041584079:web:8d7d46294e393269f3deba"};
-  const FBV="10.12.2",KEYS={watch:"dan_watch_v1",saved:"dan_saved_v1",excl:"dan_excl_v1",theme:"jisoji_theme_v1",asset:"asset_v1"};
+  const FBV="10.12.2",KEYS={watch:"dan_watch_v1",saved:"dan_saved_v1",excl:"dan_excl_v1",theme:"jisoji_theme_v1",asset:"asset_v1",pick:"pick_limit_v2",picksz:"pick_size_v1",cidx:"jsj_cidx",wc:"dan_wc_v1"};
   let LASTOK=0,FB=null,user=null,docRef=null,unsub=null,applying=false,pushT=null;
 
   const lsGet=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
@@ -886,6 +886,8 @@ window.__watchShow=()=>{watchShow();watchChart()};
     if(ch.saved){try{svDraw&&svDraw()}catch(_){}}
     if(ch.theme){try{window.__applyTheme&&window.__applyTheme()}catch(_){}}
     if(ch.asset){try{window.__assetReload&&window.__assetReload()}catch(_){}}
+    if(ch.pick||ch.picksz){try{window.__pickReload&&window.__pickReload()}catch(_){}}
+    if(ch.cidx||ch.wc)window.__needReload=true;
     if(ch.watch||ch.excl||ch.saved){try{render()}catch(_){}}
   }finally{applying=false}}
   /* 처음 로그인: 이 기기의 별표는 서버 것과 합치고(중복 제거), 나머지는 더 최근에 바꾼 쪽을 따름 */
@@ -905,6 +907,7 @@ window.__watchShow=()=>{watchShow();watchChart()};
           if(!lsGet("dan_cloud_joined")){lsSet(KEYS.watch,JSON.stringify([...m.values()]));uset("watch",Date.now())}}catch(_){}}
         applyRemote(rem)}
       lsSet("dan_cloud_joined","1");
+      if(window.__needReload){window.__needReload=false;let rl=0;try{rl=sessionStorage.getItem("dan_rl")}catch(_){}if(!rl){try{sessionStorage.setItem("dan_rl","1")}catch(_){}location.reload();return}}
       await pushAll(Object.keys(KEYS).filter(n=>uget(n)>((rem&&rem.u&&+rem.u[n])||0)));   // 이 기기가 더 최근인 항목만 올림
       if(unsub)unsub();unsub=onSnapshot(docRef,s2=>{if(s2.exists()&&!s2.metadata.hasPendingWrites){applyRemote(s2.data());LASTOK=Date.now();paint("")}});
       LASTOK=Date.now();paint("")}catch(e){paint("불러오기 실패: "+(e&&e.code||e&&e.message||"")+" (Firestore 규칙에 jisoji 추가 필요)")}}

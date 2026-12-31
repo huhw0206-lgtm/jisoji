@@ -1051,7 +1051,7 @@ function drawSide(a,b,L){
 const IDXS=[["t","합계(막대)","bar-up"],["s","공급지수","c-s"],["d","수요지수","c-d"],["v","거래량지수","c-v"],["k","매수심리지수","c-k"]];
 let idxOn={t:true,s:true,d:true,v:true,k:true},ovIdx="t";
 try{const o=JSON.parse(localStorage.getItem("jsj_cidx")||"null");if(o&&typeof o==="object"){IDXS.forEach(([f])=>{if(typeof o.on?.[f]==="boolean")idxOn[f]=o.on[f]});if(IDXS.some(([f])=>f===o.ov))ovIdx=o.ov}}catch(_){}
-const idxSave=()=>{try{localStorage.setItem("jsj_cidx",JSON.stringify({on:idxOn,ov:ovIdx}))}catch(_){}};
+const idxSave=()=>{try{localStorage.setItem("jsj_cidx",JSON.stringify({on:idxOn,ov:ovIdx}))}catch(_){}try{window.__cloudPush&&window.__cloudPush("cidx")}catch(_){}};
 let csel=null,drag=false;
 function hideSel(){const old=csel;csel=null;if(old&&panels[old.i*2]){panels[old.i*2].update("none");panels[old.i*2+1].update("none")}const p=Q("#selPop");p.hidden=true;p.classList.remove("fin")}
 function popup(i,a,P,R){const card=Q("#selPop");if(!csel||csel.a===csel.b){card.hidden=true;return}
