@@ -333,7 +333,7 @@ async function drawDetail(id){
     <div class="as-sec"><div class="as-sub">수익 시뮬레이션</div>${simH}</div></details>`;
   /* ⑦ */
   h+=`<details class="as-card"><summary>⑦ 정보 수정</summary>${editForm(a,fl)}</details>`;
-  h+=`<div class="as-2"><button type="button" class="as-btn line" data-rep="doc">워드 보고서</button><button type="button" class="as-btn line" data-rep="csv">엑셀 보고서</button></div><button type="button" class="as-btn red" data-del="${esc(a.id)}">물건 삭제</button>`;
+  h+=`<div class="as-2"><button type="button" class="as-btn line" data-rep="doc">워드 보고서</button><button type="button" class="as-btn line" data-rep="xlsx">엑셀 보고서</button></div><button type="button" class="as-btn red" data-del="${esc(a.id)}">물건 삭제</button>`;
   v.innerHTML=h;
   cache[a.id]={m,sims:{colNow,colPlan}};
 }
@@ -341,7 +341,7 @@ function txBlock(m){
   if(!m.hasTx)return'<div class="as-none">실거래 목록은 500세대 이상 20~40평형 단지만 제공돼요.</div>';
   const L=(txTab==="p"?m.p6:m.j6).slice().sort((x,y)=>x[0]!==y[0]?(x[0]<y[0]?1:-1):y[1]-x[1]);
   return`<div class="as-tabs"><button type="button" data-tx="p" aria-pressed="${txTab==="p"}">매매</button><button type="button" data-tx="j" aria-pressed="${txTab==="j"}">전월세</button></div>
-  <table class="as-t"><thead><tr><th>구분</th><th>계약일</th><th>금액</th><th>층</th></tr></thead><tbody>${L.map(r=>`<tr${r[4]?' style="text-decoration:line-through;color:var(--mute)"':""}><td><b>${txTab==="p"?"매매":"전세"}</b></td><td>${String(r[0]).slice(0,4)+"-"+String(r[0]).slice(4)+"-"+String(r[1]).padStart(2,"0")}</td><td>${W(r[3])}</td><td>${r[2]==null?"-":r[2]}</td></tr>`).join("")||'<tr><td colspan="4" style="text-align:center;color:var(--mute)">최근 6개월 거래 없음</td></tr>'}</tbody></table>
+  <table class="as-t as-tx"><thead><tr><th>구분</th><th>계약일</th><th>금액</th><th>층</th></tr></thead><tbody>${L.map(r=>`<tr${r[4]?' style="text-decoration:line-through;color:var(--mute)"':""}><td><b>${txTab==="p"?"매매":"전세"}</b></td><td>${String(r[0]).slice(0,4)+"-"+String(r[0]).slice(4)+"-"+String(r[1]).padStart(2,"0")}</td><td>${W(r[3])}</td><td>${r[2]==null?"-":r[2]}</td></tr>`).join("")||'<tr><td colspan="4" style="text-align:center;color:var(--mute)">최근 6개월 거래 없음</td></tr>'}</tbody></table>
   <a class="as-btn line" style="text-align:center;text-decoration:none;box-sizing:border-box;font-weight:600;color:var(--mute)" target="_blank" rel="noopener" href="https://m.land.naver.com/search/result/${encodeURIComponent(m.o?m.o.nm:"")}">네이버 매물 보기</a>`}
 const chips=(k,opts,cur)=>`<div class="as-ch" data-chip="${k}">${opts.map(x=>`<button type="button" data-v="${x}" aria-pressed="${cur===x}">${x}</button>`).join("")}</div>`;
 function editForm(a,fl){
@@ -385,15 +385,149 @@ function readEdit(a){
     a[L]=[...V_.querySelectorAll(`[data-plan=${L}]`)].map((p,i)=>{const x={n:i+1,final:i===fi};p.querySelectorAll("[data-p]").forEach(e=>{const k=e.dataset.p;x[k]=k==="memo"?e.value.trim():num(e.value)});return x})});
   const ch=g("#cmMode [aria-pressed=true]");
   a.cm={law:num(g("#cmLaw").value),rep:num(g("#cmRep").value),live:num(g("#cmLive").value),fee:num(g("#cmFee").value),lfee:num(g("#cmLfee").value),mode:ch?ch.dataset.v:"양도소득세",adj:g("#cmAdj").checked}}
-function report(a,kind){
-  const c=cache[a.id];if(!c)return;const m=c.m,o=m.o,S=c.sims.colPlan||c.sims.colNow,lease=curLease(a);
-  const rows=[["단지",a.nm],["지역",a.rg+" "+(a.dg||"")],["동·호",a.ho||""],["구분",a.st==="own"?"보유":"후보"],["매수일",a.buyDate||""],["매수금액(만원)",a.buy||""],["전세금(만원)",lease?lease.amt:""],["대출(만원)",loanSum(a)||""],["현재 시세(만원)",m.cur||""],["단소지수",o?o.sum:""]];
-  if(S)["B:매수가","tax:취득세","law:법무사비","fee:매수 중개수수료","rep:수리비","cost:비용총계","dep:임대보증금","leaseFee:임대 중개수수료","inv:실투자금","S:목표 매도가","gain:매도 차익","base:과세 기준액","lt:양도소득세(지방세 포함)","sfee:매도 중개수수료","profit:수익금"].forEach(s=>{const [k,n]=s.split(":");rows.push([n+"(원)",Math.round(S[k])])});
-  if(S&&S.roi!=null)rows.push(["수익률(%)",S.roi.toFixed(2)]);
-  let blob,name=(a.nm+"_보고서").replace(/[^\w가-힣]+/g,"_");
-  if(kind==="csv"){blob=new Blob(["\ufeff"+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});name+=".csv"}
-  else{blob=new Blob(['<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body><h2>'+esc(a.nm)+' 투자 보고서</h2><table border="1" cellpadding="5" style="border-collapse:collapse">'+rows.map(r=>"<tr><td>"+esc(r[0])+"</td><td>"+esc(r[1])+"</td></tr>").join("")+"</table><p>세금은 1주택 기준 추정치입니다.</p></body></html>"],{type:"application/msword"});name+=".doc"}
-  const u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+/* ===== 보고서 (워드·엑셀) : 화면에 그려진 ①~⑥ 내용을 그대로 옮겨 담음 ===== */
+const CRCT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+const U8=s=>new TextEncoder().encode(s);
+function zip(files){
+  const parts=[],cen=[];let off=0;const now=new Date(),dt=((now.getFullYear()-1980)<<9|(now.getMonth()+1)<<5|now.getDate()),tm=(now.getHours()<<11|now.getMinutes()<<5|now.getSeconds()>>1);
+  const u16=n=>[n&255,n>>8&255],u32=n=>[n&255,n>>8&255,n>>16&255,n>>>24&255];
+  files.forEach(([name,data])=>{const nb=U8(name),d=typeof data==="string"?U8(data):data,c=crc32(d);
+    const h=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(tm),...u16(dt),...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0)]);
+    parts.push(h,nb,d);
+    cen.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(tm),...u16(dt),...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+    off+=h.length+nb.length+d.length});
+  const cl=cen.reduce((x,y)=>x+y.length,0),end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cl),...u32(off),0,0]);
+  return new Blob([...parts,...cen,end])}
+const xe=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"");
+const sq=t=>String(t).replace(/\s+/g," ").trim();
+const CL={ac:"5F8A31",ink:"1F2937",gr:"6B7480",ln:"D5DCC4",lb:"F1F4EA",zb:"F7F9F2",up:"D93025",dn:"1A5FD0",nt:"F6F7F2"};
+/* --- 화면(DOM) → 보고서 모델 --- */
+function parseDetail(a,c){
+  const root=V(),h1=root.querySelector("h1"),cards=[...root.querySelectorAll(":scope > details.as-card")].slice(0,6);
+  const cls=e=>{const u=e.querySelector&&e.querySelector(".up,.dn");const k=u?u.className:e.className;return/\bup\b/.test(k)?"up":/\bdn\b/.test(k)?"dn":""};
+  const txRows=()=>{const m=c.m,f=(L,n)=>L.map(r=>[String(r[0]).slice(0,4)+"-"+String(r[0]).slice(4)+"-"+String(r[1]).padStart(2,"0"),n,W(r[3]),r[2]==null?"-":String(r[2]),r[0]*100+r[1]]);
+    return f(m.p6,"매매").concat(f(m.j6,"전세")).sort((x,y)=>y[4]-x[4]).map(r=>[r[1],r[0],r[2],r[3]])};
+  function walk(box){const out=[];let kv=null,bars=null;const ch=[...box.children];
+    for(let i=0;i<ch.length;i++){const e=ch[i],cl=e.classList;
+      if(e.tagName==="SUMMARY")continue;
+      if(cl.contains("as-r")){bars=null;if(!kv){kv={t:"kv",rows:[]};out.push(kv)}kv.rows.push([sq(e.children[0].textContent),sq(e.children[1].textContent),cls(e.children[1])]);continue}
+      const nx=ch[i+1];
+      if(nx&&nx.classList.contains("as-bar")){continue}
+      if(cl.contains("as-bar")){kv=null;if(!bars){bars={t:"kv",rows:[]};out.push(bars)}bars.rows.push([sq(ch[i-1].textContent)+" 평당가",sq(ch[i+1].textContent),""]);i++;continue}
+      kv=null;bars=null;
+      if(cl.contains("as-sub")){out.push({t:"h",text:sq(e.textContent)});continue}
+      if(cl.contains("as-sec")){out.push(...walk(e));continue}
+      if(e.tagName==="TABLE"){if(cl.contains("as-tx")){out.push({t:"table",head:["구분","계약일","금액","층"],n:4,rows:txRows(),me:[],cls:[]});continue}
+        const head=[...e.querySelectorAll("thead th")].map(x=>sq(x.innerHTML.replace(/<br>/g," ").replace(/<[^>]+>/g,"")));
+        const trs=[...e.querySelectorAll("tbody tr")].filter(r=>r.children.length>1||head.length<2);
+        const rws=trs.map(r=>[...r.children].map(x=>sq(x.textContent)));out.push({t:"table",head,n:head.length||(rws[0]||[]).length,rows:rws,me:trs.map(r=>r.classList.contains("me")),cls:trs.map(r=>[...r.children].map(x=>cls(x)))});continue}
+      if(cl.contains("as-2")&&e.children.length===5){out.push({t:"table",n:5,head:[...e.children].map(x=>sq(x.childNodes[0].textContent)),rows:[[...e.children].map(x=>sq(x.querySelector("b").textContent))],me:[false],cls:[[]]});continue}
+      if(cl.contains("as-note")||cl.contains("as-none")){const t=sq(e.textContent);if(t)out.push({t:"note",text:t});continue}
+      if(cl.contains("as-memo")){out.push({t:"memo",text:e.textContent.replace(/\n{2,}/g,"\n").trim(),b:/800|700|bold/.test(e.style.fontWeight)});continue}
+      if(cl.contains("as-ct")){const t=sq(e.textContent.replace("삭제",""));out.push({t:"memo",text:t});continue}
+      if(e.tagName==="svg"){out.push({t:"img",el:e});continue}
+    }return out}
+  return{title:sq(h1.textContent),meta:sq(h1.nextElementSibling.textContent),secs:cards.map(cd=>({title:sq(cd.querySelector("summary").textContent),blocks:walk(cd)}))}}
+function svgToPng(svg){return new Promise((res,rej)=>{
+  const cs=getComputedStyle(document.documentElement),vr=x=>x.replace(/var\((--[\w-]+)\)/g,(_,n)=>cs.getPropertyValue(n).trim()||"#888");
+  let x=new XMLSerializer().serializeToString(svg);x=vr(x).replace('class="as-ax"','style="font:10px sans-serif;fill:#6b7480"').replace(/class="as-ax"/g,'style="font:10px sans-serif;fill:#6b7480"');
+  const vb=svg.viewBox.baseVal,w=vb.width,hh=vb.height;if(!/xmlns=/.test(x.slice(0,200)))x=x.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"');
+  x=x.replace(/<svg([^>]*)>/,`<svg$1 width="${w*2}" height="${hh*2}"><rect width="100%" height="100%" fill="#fff"/>`);
+  const im=new Image();im.onload=()=>{const cv=document.createElement("canvas");cv.width=w*2;cv.height=hh*2;const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);
+    cv.toBlob(b=>b?b.arrayBuffer().then(ab=>res({png:new Uint8Array(ab),w:cv.width,h:cv.height})):rej(new Error("그래프 변환 실패")),"image/png")};
+  im.onerror=()=>rej(new Error("그래프 변환 실패"));im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(x)})}
+/* --- 엑셀 (.xlsx) --- */
+function buildXlsx(M){
+  const fonts=[],fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],borders=['<border><left/><right/><top/><bottom/><diagonal/></border>'],xfs=[],fmap={};
+  const idx=(arr,x)=>{let i=arr.indexOf(x);if(i<0){i=arr.length;arr.push(x)}return i};
+  const FN='맑은 고딕';
+  const font=o=>`<font>${o.b?"<b/>":""}${o.i?"<i/>":""}<sz val="${o.sz||10}"/><color rgb="FF${o.c||CL.ink}"/><name val="${FN}"/><family val="2"/></font>`;
+  const bord=k=>k==="all"?`<border>${["left","right","top","bottom"].map(s=>`<${s} style="thin"><color rgb="FF${CL.ln}"/></${s}>`).join("")}<diagonal/></border>`:k==="bottom"?`<border><left/><right/><top/><bottom style="medium"><color rgb="FF${CL.ac}"/></bottom><diagonal/></border>`:borders[0];
+  const S=o=>{o=o||{};const key=JSON.stringify(o);if(fmap[key]!=null)return fmap[key];
+    const f=idx(fonts,font(o)),fl=o.f?idx(fills,`<fill><patternFill patternType="solid"><fgColor rgb="FF${o.f}"/><bgColor indexed="64"/></patternFill></fill>`):0,b=idx(borders,bord(o.bd));
+    const nf=o.nf?` applyNumberFormat="1"`:"";
+    const x=`<xf numFmtId="${o.nf?3:0}" fontId="${f}" fillId="${fl}" borderId="${b}" xfId="0"${nf} applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${o.h||"left"}" vertical="${o.v||"center"}"${o.w?' wrapText="1"':""}/></xf>`;
+    xfs.push(x);return fmap[key]=xfs.length-1};
+  S({});idx(fonts,font({}));
+  const colL=n=>{let s="";n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
+  const sheets=M.secs.map((sec,si)=>{
+    const rows=[],merges=[],wid=[];const setW=(c,l)=>{wid[c]=Math.max(wid[c]||8,Math.min(l,62))};
+    const len=t=>{let n=0;for(const ch of String(t))n+=ch.charCodeAt(0)>255?1.9:1.1;return n};
+    const row=(cells,ht)=>{rows.push({cells,ht})};
+    const NC=Math.max(2,...sec.blocks.filter(b=>b.t==="table").map(b=>b.n));
+    const span=(text,st,ht)=>{const r=rows.length;const cs=[];cs[0]={v:text,s:st};for(let k=1;k<NC;k++)cs[k]={v:"",s:st};row(cs,ht);if(NC>1)merges.push(`A${r+1}:${colL(NC-1)}${r+1}`)};
+    span(sec.title,S({b:1,sz:16,c:CL.ac}),30);span(M.title,S({b:1,sz:11}),20);span(M.meta,S({sz:9,c:CL.gr}),16);row([],8);
+    sec.blocks.forEach(b=>{
+      if(b.t==="h"){row([],6);span(b.text,S({b:1,sz:11,c:CL.ac,bd:"bottom"}),22);row([],4)}
+      else if(b.t==="kv"){b.rows.forEach(([k,v,c],ri)=>{const bg=ri%2?CL.zb:"FFFFFF";const cs=[{v:k,s:S({b:1,c:CL.gr,f:CL.lb,bd:"all"})},{v,s:S({b:1,c:c==="up"?CL.up:c==="dn"?CL.dn:CL.ink,f:bg,bd:"all",w:1}),sp:Math.max(1,NC-1)}];
+          setW(0,len(k)+4);const need=len(v)+3;const ht=need>46?Math.ceil(need/46)*16:20;row(cs,ht);setW(1,Math.min(need,46))})}
+      else if(b.t==="table"){b.head.forEach((h,i)=>setW(i,len(h)+4));
+        if(b.head.length)row(b.head.map((h,i)=>({v:h,s:S({b:1,c:"FFFFFF",f:CL.ac,bd:"all",h:i?"right":"left"})})),22);
+        b.rows.forEach((r,ri)=>{row(r.map((v,i)=>{const num=/^-?[\d,]+(\.\d+)?$/.test(v)&&i>0&&!/^0\d/.test(v);const c=(b.cls[ri]||[])[i];
+          setW(i,len(v)+4);return{v:num?parseFloat(v.replace(/,/g,"")):v,s:S({b:b.me[ri]?1:0,f:b.me[ri]?"E8F0D8":(ri%2?CL.zb:"FFFFFF"),c:c==="up"?CL.up:c==="dn"?CL.dn:CL.ink,bd:"all",h:i?"right":"left",nf:num&&Math.abs(parseFloat(v.replace(/,/g,"")))>=1000?1:0})}}),20)});row([],6)}
+      else if(b.t==="note"||b.t==="memo"){const w=Math.max(40,wid.slice(0,NC).reduce((x,y)=>x+(y||8),0));const lines=b.text.split("\n").reduce((n,l)=>n+Math.max(1,Math.ceil(len(l)/w)),0);
+        span(b.text,S({w:1,sz:b.t==="note"?9:10,b:b.b?1:0,c:b.t==="note"?CL.gr:CL.ink,f:CL.nt,v:"top"}),Math.max(20,lines*15+6));row([],4)}
+      else if(b.t==="img"){row([],4);span("(그래프는 워드 보고서에서 볼 수 있어요)",S({sz:9,c:CL.gr}),16)}
+    });
+    for(let c=0;c<NC;c++)wid[c]=Math.max(wid[c]||8,c===0?18:10);
+    if(NC>2)wid[1]=Math.max(wid[1],14);
+    const xmlRows=rows.map((r,ri)=>{let cx="";const cells=r.cells;let col=0;cells.forEach(c=>{if(!c)return;const ref=colL(col)+(ri+1),st=c.s!=null?` s="${c.s}"`:"";
+        if(typeof c.v==="number")cx+=`<c r="${ref}"${st}><v>${c.v}</v></c>`;else cx+=`<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${xe(c.v)}</t></is></c>`;
+        if(c.sp&&c.sp>1){for(let k=1;k<c.sp;k++)cx+=`<c r="${colL(col+k)}${ri+1}"${st}/>`;merges.push(`${ref}:${colL(col+c.sp-1)}${ri+1}`);col+=c.sp}else col++});
+      return`<row r="${ri+1}"${r.ht?` ht="${r.ht}" customHeight="1"`:""}>${cx}</row>`}).join("");
+    const mg=[...new Set(merges)];
+    return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"${si===0?' tabSelected="1"':""}/></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${wid.slice(0,NC).map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${Math.min(Math.max(w,i?12:18),i===1&&NC<=3?50:34)}" customWidth="1"/>`).join("")}</cols><sheetData>${xmlRows}</sheetData>${mg.length?`<mergeCells count="${mg.length}">${mg.map(m=>`<mergeCell ref="${m}"/>`).join("")}</mergeCells>`:""}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>`});
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="${fonts.length}">${fonts.join("")}</fonts><fills count="${fills.length}">${fills.join("")}</fills><borders count="${borders.length}">${borders.join("")}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join("")}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const nm=M.secs.map(s=>s.title.replace(/[\\\/?*\[\]:]/g,"").slice(0,31));
+  const F=[["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+    ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${nm.map((n,i)=>`<sheet name="${xe(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`],
+    ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml",styles],...sheets.map((x,i)=>[`xl/worksheets/sheet${i+1}.xml`,x])];
+  return zip(F)}
+/* --- 워드 (.docx) --- */
+function buildDocx(M,imgs){
+  const FN="맑은 고딕",PW=9638;
+  const rp=o=>`<w:rPr><w:rFonts w:ascii="${FN}" w:hAnsi="${FN}" w:eastAsia="${FN}"/>${o.b?"<w:b/>":""}<w:color w:val="${o.c||CL.ink}"/><w:sz w:val="${o.sz||20}"/></w:rPr>`;
+  const run=(t,o)=>`<w:r>${rp(o||{})}<w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
+  const par=(t,o)=>{o=o||{};const lines=String(t).split("\n");return`<w:p><w:pPr><w:spacing w:before="${o.bf||0}" w:after="${o.af==null?60:o.af}" w:line="300" w:lineRule="auto"/>${o.kn?"<w:keepNext/>":""}${o.bd?`<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="3" w:color="${CL.ac}"/></w:pBdr>`:""}<w:jc w:val="${o.al||"left"}"/></w:pPr>${lines.map((l,i)=>(i?"<w:r><w:br/></w:r>":"")+run(l,o)).join("")}</w:p>`};
+  const bd=`<w:tcBorders>${["top","left","bottom","right"].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="${CL.ln}"/>`).join("")}</w:tcBorders>`;
+  const tc=(t,w,o)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${bd}${o.f?`<w:shd w:val="clear" w:color="auto" w:fill="${o.f}"/>`:""}<w:tcMar><w:top w:w="70" w:type="dxa"/><w:left w:w="110" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tcMar><w:vAlign w:val="center"/></w:tcPr>${par(t,{...o,af:0})}</w:tc>`;
+  const tbl=(ws,rows)=>`<w:tbl><w:tblPr><w:tblW w:w="${PW}" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${ws.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${rows.map(r=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.map((c,i)=>tc(c.t,ws[i],c)).join("")}</w:tr>`).join("")}</w:tbl>`+par("",{af:80,sz:8});
+  const tone=c=>c==="up"?CL.up:c==="dn"?CL.dn:CL.ink;
+  let body="",imgN=0;const media=[],rels=[];
+  body+=par(M.title,{b:1,sz:34,c:CL.ink,af:40})+par(M.meta,{sz:18,c:CL.gr,af:200,bd:1});
+  M.secs.forEach(sec=>{
+    body+=par(sec.title,{b:1,sz:26,c:CL.ac,bf:260,af:100,kn:1});
+    sec.blocks.forEach(b=>{
+      if(b.t==="h")body+=par(b.text,{b:1,sz:21,bf:160,af:70,kn:1});
+      else if(b.t==="kv")body+=tbl([2900,PW-2900],b.rows.map(([k,v,c],ri)=>[{t:k,b:1,c:CL.gr,sz:19,f:CL.lb},{t:v,b:1,c:tone(c),f:ri%2?CL.zb:"FFFFFF"}]));
+      else if(b.t==="table"){const n=b.n,w0=n>4?Math.round(PW*0.2):Math.round(PW*(n===2?0.5:0.28)),ws=[w0,...Array(n-1).fill(Math.floor((PW-w0)/(n-1)))];
+        if(n>2&&b.head.some((h,i)=>i&&/상위 5|메모/.test(h))){const last=Math.round(PW*0.5),mid=Math.floor((PW-w0-last)/(n-2));ws.length=0;ws.push(w0,...Array(n-2).fill(mid),last)}
+        body+=tbl(ws,[...(b.head.length?[b.head.map((h,i)=>({t:h,b:1,c:"FFFFFF",f:CL.ac,sz:18,al:i?"right":"left"}))]:[]),...b.rows.map((r,ri)=>r.map((v,i)=>({t:v,b:b.me[ri],f:b.me[ri]?"E8F0D8":(ri%2?CL.zb:"FFFFFF"),c:tone((b.cls[ri]||[])[i]),sz:19,al:i&&!/상위 5|메모/.test(b.head[i]||"")?"right":"left"})))])}
+      else if(b.t==="note")body+=tbl([PW],[[{t:b.text,sz:18,c:CL.gr,f:CL.nt}]]);
+      else if(b.t==="memo")body+=tbl([PW],[[{t:b.text,sz:20,b:b.b,f:CL.nt}]]);
+      else if(b.t==="img"){const im=imgs.get(b.el);if(im){imgN++;const cx=5900000,cy=Math.round(cx*im.h/im.w);media.push([`word/media/image${imgN}.png`,im.png]);rels.push(`<Relationship Id="rIdImg${imgN}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${imgN}.png"/>`);
+        body+=`<w:p><w:pPr><w:spacing w:before="60" w:after="120"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${imgN}" name="그래프 ${imgN}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${imgN}" name="image${imgN}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${imgN}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`}}
+    })});
+  body+=par("본 보고서의 세금·수익은 1주택 기준 추정치이며 투자 판단의 참고용입니다.",{sz:16,c:CL.gr,bf:240});
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  return zip([["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`],
+    ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`],
+    ["word/_rels/document.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdSt" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${rels.join("")}</Relationships>`],
+    ["word/styles.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${FN}" w:hAnsi="${FN}" w:eastAsia="${FN}"/><w:sz w:val="20"/><w:lang w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`],
+    ["word/document.xml",doc],...media])}
+async function report(a,kind){
+  const c=cache[a.id];if(!c)throw new Error("상세 화면을 먼저 열어 주세요");
+  const M=parseDetail(a,c),pad=n=>String(n).padStart(2,"0"),d=new Date();
+  M.meta+=" · 생성 "+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes());
+  const ds=""+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate()),base=("물건보고서_"+a.nm+"_"+(a.ho||"").replace(/\s+/g,"")+"_"+ds).replace(/[\\/:*?"<>|]+/g,"_");
+  let blob,name;
+  if(kind==="xlsx"){blob=buildXlsx(M);name=base+".xlsx"}
+  else{const imgs=new Map();for(const s of M.secs)for(const b of s.blocks)if(b.t==="img"){try{imgs.set(b.el,await svgToPng(b.el))}catch(_){}}
+    blob=buildDocx(M,imgs);name=base+".docx"}
+  const u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 function setup(){
   const v=V();if(v._on)return;v._on=1;
   v.addEventListener("click",e=>{const t=e.target;let b;
@@ -416,7 +550,7 @@ function setup(){
     if(b=t.closest("[data-lndel]")){const a=A.find(x=>x.id===rid);a.loans=a.loans.filter(x=>x.id!==b.dataset.lndel);save();drawDetail(rid);return}
     if(t.id==="lgAdd"){const a=A.find(x=>x.id===rid);if(!a)return;a.listings=a.listings||[];a.listings.push({date:$("lgDt").value,memo:$("lgMm").value.trim(),dong:$("lgDong").value.trim(),price:num($("lgPr").value),agent:$("lgAg").value.trim(),tel:$("lgTel").value.trim()});save();drawDetail(rid);return}
     if(b=t.closest("[data-dl]")){const a=A.find(x=>x.id===rid);a.listings.splice(+b.dataset.dl,1);save();drawDetail(rid);return}
-    if(b=t.closest("[data-rep]")){const a=A.find(x=>x.id===rid);if(a)report(a,b.dataset.rep);return}
+    if(b=t.closest("[data-rep]")){const a=A.find(x=>x.id===rid);if(a){const o=b.textContent;b.textContent="만드는 중…";b.disabled=true;report(a,b.dataset.rep).catch(e=>{console.error(e);alert("보고서를 만들지 못했어요: "+e.message)}).finally(()=>{b.textContent=o;b.disabled=false})}return}
     if(b=t.closest("[data-del]")){if(b.dataset.ask){A=A.filter(x=>x.id!==b.dataset.del);save();location.hash="#asset";return}b.dataset.ask=1;b.textContent="정말 삭제할까요? 한 번 더 누르면 지워지고 되돌릴 수 없어요";return}
   })}
 window.__assetShow=()=>{
