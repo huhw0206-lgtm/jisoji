@@ -12,6 +12,11 @@
 .pk-chips button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .pk-sec{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .pk-sec>h3{flex:1 0 100%;margin:4px 0 0;font-size:14px}
+.pk-loc{flex:1 0 100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.pk-loc h4{margin:0 0 6px;font-size:13px}
+.pk-loc .li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:6px 0;font-size:13px}
+.pk-loc .li b{font-size:14px}
+.pk-loc .li small,.pk-loc .nt{color:var(--mute);font-size:12px;line-height:1.55}
 .pk-strat{flex:1 0 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pk-strat button{font:700 14px var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 8px;cursor:pointer}
 .pk-strat button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
@@ -82,6 +87,7 @@
     <div class="pk-chips" id="pkChips"></div></div>
     <div class="pk-sec"><h3>전략</h3>
     <div class="pk-strat" id="pkStrat"><button type="button" aria-pressed="true" data-s="home">본진 투자</button><button type="button" aria-pressed="false" data-s="loc">입지 투자</button><button type="button" aria-pressed="false" data-s="gap">지방 갭투자</button><button type="button" aria-pressed="false" data-s="int">인테리어 투자</button></div></div>
+    <div class="pk-loc" id="pkLoc" hidden></div>
     <div class="pk-cond" id="pkCond">
       <div><b>평수대</b><div class="pk-chips" id="pkSize" aria-label="평수대"><button type="button" data-s="20">20평대</button><button type="button" data-s="30">30평대</button></div></div>
       <div><b>지역 순위</b><div class="pk-chips" id="pkTier" aria-label="지역 순위"><button type="button" data-t="0">전체</button><button type="button" data-t="1">1순위 지역만</button><button type="button" data-t="2">2순위 지역만</button></div></div>
@@ -134,12 +140,17 @@ function regionTiers(){
     out[k]={tier:s1?1:2,r3,r12}});
   return{map:out,base:a.m[i]};
 }
-function compute(limitMan,sz){
+function rprice(k){const a=seed();if(!a||!a.r||!a.r[k])return null;const x=a.r[k].p&&a.r[k].p[a.m.length-2];return x>0?x:null}
+function homeAssets(){try{return (window.__assetGet?window.__assetGet():[]).filter(a=>a.kind==="home")}catch(_){return[]}}
+function homeInfo(){const hs=homeAssets(),api=window.__danGet&&window.__danGet();
+  const L=hs.map(a=>{const o=api?api.D.find(x=>api.wKey(x)===a.k)||null:null;return{a,o,rp:rprice(a.rg)}});
+  const ps=L.map(x=>x.rp).filter(x=>x!=null);return{L,minP:ps.length?Math.max(...ps):null}}
+function compute(limitMan,sz,minP){
   const api=window.__danGet&&window.__danGet();if(!api)return null;
   const rt=regionTiers();if(!rt)return null;
-  const best={};let nReg=Object.keys(rt.map).length,pool=0;
+  const best={};let nReg=Object.keys(rt.map).filter(k=>minP==null||(rprice(k)!=null&&rprice(k)>minP)).length,pool=0;
   api.D.forEach(o=>{
-    const g=rt.map[o.rg];if(!g||api.REGU(o.rg))return;
+    const g=rt.map[o.rg];if(!g||api.REGU(o.rg))return;if(minP!=null){const rp=rprice(o.rg);if(rp==null||rp<=minP)return}
     if(o.py==null||o.py<sz||o.py>=sz+10||o.tot==null||o.tot<500)return;
     if(o.gap==null||o.P==null||o.inv==null||o.inv>limitMan)return;
     if(o.pm12==null||o.pm12>13||!(o.tr>=3)||o.pr==null||o.pr<=70)return;
@@ -154,7 +165,7 @@ function compute(limitMan,sz){
   band.forEach(e=>e.sc=a1.get(e)+a2.get(e)+a3.get(e)+2*a4.get(e));
   band.sort((x,y)=>x.tier-y.tier||x.sc-y.sc||y.o.inv-x.o.inv);
   const inb=new Set(band),rest=all.filter(e=>!inb.has(e)).sort((x,y)=>x.tier-y.tier||y.o.inv-x.o.inv);
-  const regs=Object.keys(rt.map).map(k=>({k,tier:rt.map[k].tier,r3:rt.map[k].r3,x:!!api.REGU(k)})).sort((a,b)=>a.x-b.x||a.tier-b.tier||b.r3-a.r3);
+  const regs=Object.keys(rt.map).filter(k=>minP==null||(rprice(k)!=null&&rprice(k)>minP)).map(k=>({k,tier:rt.map[k].tier,r3:rt.map[k].r3,x:!!api.REGU(k),rp:rprice(k)})).sort((a,b)=>a.x-b.x||a.tier-b.tier||b.r3-a.r3);
   return{regs,list:band.concat(rest),n:all.length,nBand:band.length,lo,nReg,base:rt.base};
 }
 const mny=v=>v>=10000?Math.floor(v/10000)+"억"+(v%10000?" "+(v%10000).toLocaleString():""):v.toLocaleString()+"만";
@@ -179,19 +190,22 @@ function render(){
   document.querySelectorAll("#pkSize button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===size?"true":"false"));
   document.querySelectorAll("#pkTier button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t===tf?"true":"false"));
   if(cv>0){$("pkEok").textContent="= "+eok(cv*10000);try{localStorage.setItem(KEY,String(cv*10000))}catch(_){}}else $("pkEok").textContent="";
-  const go=$("pkGo");go.classList.toggle("dirty",!!S&&(S.val!==cv||S.size!==size));go.textContent=S&&(S.val!==cv||S.size!==size)?"조건이 바뀌었어요 · 다시 검색":"검색";
+  const go=$("pkGo");const dirty=!!S&&(S.val!==cv||S.size!==size||S.strat!==strat);go.classList.toggle("dirty",dirty);go.textContent=dirty?"조건이 바뀌었어요 · 다시 검색":"검색";
+  document.querySelectorAll("#pkStrat button").forEach(b=>{if(b.dataset.s==="home"||b.dataset.s==="loc")b.setAttribute("aria-pressed",b.dataset.s===strat?"true":"false")});
+  const lb=$("pkLoc");lb.hidden=strat!=="loc";if(strat==="loc")drawLoc();
   if(!S){host.innerHTML="";sum.textContent="";$("pkRegs").innerHTML="";return}
-  const val=S.val,sz=S.size;
-  let r;try{r=compute(val*10000,sz)}catch(e){console.error("투자 후보",e);r=null}
+  const val=S.val,sz=S.size,hi=S.strat==="loc"?homeInfo():null;
+  if(hi&&hi.minP==null){host.innerHTML='<div class="pk-empty">자산 탭에서 본진으로 체크한 물건이 없어요. 본진 물건을 체크한 뒤 다시 검색해 주세요.</div>';sum.textContent="";$("pkRegs").innerHTML="";return}
+  let r;try{r=compute(val*10000,sz,hi?hi.minP:null)}catch(e){console.error("투자 후보",e);r=null}
   if(!r&&(window.__pkTry=(window.__pkTry||0)+1)<=8){setTimeout(render,400)}
   if(!r){host.innerHTML='<div class="pk-empty">자료를 불러오는 중이거나 계산에 실패했어요. 새로고침 해 주세요.</div>';sum.textContent="";return}
   if(!r.n){host.innerHTML='<div class="pk-empty">'+eok(val*10000)+' 한도로 살 수 있으면서 기준을 모두 통과한 단지가 없어요. 한도를 올려 보세요.</div>';
     sum.innerHTML="기준월 <b>"+esc(r.base)+"</b> · R 통과 지역 <b>"+r.nReg+"</b>곳";return}
-  sum.innerHTML="기준월 <b>"+esc(r.base)+"</b> · R 통과 지역 <b>"+r.nReg+"</b>곳 · 기준 통과 단지 <b>"+r.n+"</b>곳 → "+
+  sum.innerHTML="기준월 <b>"+esc(r.base)+"</b> · "+(hi?"본진 지역보다 평단가가 높은 R 통과 지역 <b>":"R 통과 지역 <b>")+r.nReg+"</b>곳 · 기준 통과 단지 <b>"+r.n+"</b>곳 → "+
     (r.lo===0.8?"한도의 <b>80% 이상</b> 쓰는 단지 "+r.nBand+"곳에서 순위를 매겼어요.":"한도의 80% 이상 쓰는 단지가 10곳 미만이라 하한을 <b>"+Math.round(r.lo*100)+"%</b>로 낮췄어요 ("+r.nBand+"곳).");
   const lst=tf?r.list.filter(e=>e.tier===tf):r.list;
   document.querySelectorAll("#pkTier button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t===tf?"true":"false"));
-  const chip=g=>'<button type="button" class="pk-rg'+(g.x?' x':'')+'" data-rg="'+esc(g.k)+'" title="눌러서 지소테이블 보기">'+esc(g.k)+'<em>'+(g.x?'규제지역 제외':'3개월 '+(g.r3>=0?'+':'')+(g.r3*100).toFixed(1)+'%')+'</em></button>';
+  const chip=g=>'<button type="button" class="pk-rg'+(g.x?' x':'')+'" data-rg="'+esc(g.k)+'" title="눌러서 지소테이블 보기">'+esc(g.k)+'<em>'+(g.x?'규제지역 제외':'3개월 '+(g.r3>=0?'+':'')+(g.r3*100).toFixed(1)+'%')+(hi&&g.rp?' · '+Math.round(g.rp).toLocaleString()+'만/평':'')+'</em></button>';
   const rgs=(t,f)=>{const a=r.regs.filter(f);return a.length?'<div class="pk-rgh">'+t+' <small>'+a.length+'곳</small></div>'+a.map(chip).join(''):''};
   $("pkRegs").innerHTML=rgs('1순위 지역 (R·1단계 모두 통과)',g=>!g.x&&g.tier===1)+rgs('2순위 지역 (R만 통과)',g=>!g.x&&g.tier===2)+rgs('규제지역이라 제외',g=>g.x);
   const api=window.__danGet();cur=lst;
@@ -214,14 +228,19 @@ function render(){
       '</div><div class="pk-tx"><button type="button" class="pk-txb" data-k="'+esc(api.wKey(o))+'" data-rg="'+esc(o.rg)+'" aria-expanded="'+(opened.has(api.wKey(o))?'true':'false')+'">'+(opened.has(api.wKey(o))?'▴ 실거래가 접기':'▾ 실거래가 보기')+'</button><div class="pk-txp" hidden></div></div></div>'}).join("")+(lst.length>shown?'<button type="button" class="pk-more">더 보기 ('+shown+' / '+lst.length+')</button>':(lst.length>10?'<div class="pk-end">후보 '+lst.length+'곳을 모두 보여줬어요.</div>':''));
   host.querySelectorAll('.pk-txb[aria-expanded="true"]').forEach(b=>fillTx(b));
 }
-let S=null,tf=0,opened=new Set(),ready=false,cur=[],shown=10,pkKey='';
+function drawLoc(){
+  const hi=homeInfo(),b=$("pkLoc");
+  if(!hi.L.length){b.innerHTML='<h4>본진 물건</h4><div class="nt">자산 탭에서 내 물건 오른쪽의 <b>본진</b>을 체크하면 여기에 나타나요. 체크한 물건이 있어야 입지투자 지역을 찾을 수 있어요.</div>';return}
+  b.innerHTML='<h4>본진 물건 '+hi.L.length+'개</h4>'+hi.L.map(({a,o,rp})=>'<div class="li"><b>'+esc(a.nm)+'</b> <small>'+esc(a.ho||"")+(a.py!=null?' · '+Math.round(a.py)+'평':'')+'</small><br><small>'+esc(a.rg)+' '+esc(a.dg||"")+' · 지역 평단가 '+(rp?Math.round(rp).toLocaleString()+'만원/평':'-')+(a.buy?' · 매수 '+mny(a.buy):'')+(o&&o.P?' · 현재 시세 '+mny(o.P):'')+'</small></div>').join("")+
+    '<div class="nt">검색하면 <b>평단가 '+(hi.minP?Math.round(hi.minP).toLocaleString()+'만원/평':'-')+'</b>'+(hi.L.length>1?'(본진 지역 중 가장 높은 값)':'')+'보다 높은 지역의 단지만, 본진투자와 같은 선정 기준으로 찾아요.</div>'}
+let S=null,strat='home',tf=0,opened=new Set(),ready=false,cur=[],shown=10,pkKey='';
 function setup(){
   if(ready)return;ready=true;
   const ch=$("pkChips");ch.innerHTML=[10000,15000,20000,30000,40000,50000].map(v=>'<button type="button" data-v="'+v+'">'+eok(v)+'</button>').join("");
   try{const z=+localStorage.getItem(KS);if(z===20||z===30)size=z}catch(_){}
   $("pkTier").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tf=+b.dataset.t;render()});
-  $("pkStrat").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.s!=="home")return});/* 입지·갭·인테리어는 아직 반응 없음 */
-  $("pkGo").addEventListener("click",()=>{const v=parseFloat($("pkLimit").value)/10000;if(!(v>0)){$("pkList").innerHTML='<div class="pk-empty">투자금 한도를 만원 단위로 입력해 주세요.</div>';return}window.__pkTry=0;S={val:v,size:size};render()});
+  $("pkStrat").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.s==="home"||b.dataset.s==="loc"){strat=b.dataset.s;render()}});/* 지방 갭투자·인테리어 투자는 아직 반응 없음 */
+  $("pkGo").addEventListener("click",()=>{const v=parseFloat($("pkLimit").value)/10000;if(!(v>0)){$("pkList").innerHTML='<div class="pk-empty">투자금 한도를 만원 단위로 입력해 주세요.</div>';return}window.__pkTry=0;S={val:v,size:size,strat:strat};render()});
   $("pkSize").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;size=+b.dataset.s;try{localStorage.setItem(KS,String(size))}catch(_){}render()});
   ch.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("pkLimit").value=b.dataset.v;render()});
   try{const s=parseFloat(localStorage.getItem(KEY));if(s>0)$("pkLimit").value=Math.round(s/1000)*1000}catch(_){}

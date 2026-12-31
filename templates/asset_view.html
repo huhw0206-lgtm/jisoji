@@ -13,6 +13,11 @@
 #viewAsset .as-btn.red{background:var(--card);color:var(--sell);border:1px solid var(--sell)}
 #viewAsset .as-btn.sm{display:inline-block;width:auto;padding:8px 14px;font-size:13px;margin:0}
 #viewAsset .as-back{align-self:flex-start;font:700 13px var(--f-body);color:var(--fg);background:var(--accent-soft);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;margin:10px 0 6px}
+#viewAsset .as-row{display:flex;align-items:stretch;gap:8px;margin:0 0 8px}
+#viewAsset .as-row .as-item{margin:0;flex:1;min-width:0;width:auto}
+#viewAsset .as-kind{display:flex;flex-direction:column;justify-content:center;gap:6px;flex:none}
+#viewAsset .as-kind button{font:700 12px var(--f-body);color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+#viewAsset .as-kind button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 #viewAsset .as-item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px;cursor:pointer;font:inherit;color:var(--fg)}
 #viewAsset .as-item .t{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:15px}
 #viewAsset .as-item .s{font-size:12px;color:var(--mute);margin-top:3px}
@@ -77,6 +82,7 @@ const mk=m=>m.slice(0,4)+"."+m.slice(4);
 let A=[];function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");A=Array.isArray(v)?v:[]}catch(_){A=[]}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(A))}catch(_){}try{window.__cloudPush&&window.__cloudPush("asset")}catch(_){}}
 load();
+window.__assetGet=()=>{load();return A};
 const api=()=>window.__danGet&&window.__danGet();
 function seed(){return (typeof ALL!=="undefined"&&ALL&&ALL.r)?ALL:(typeof SEED!=="undefined"?SEED:null)}
 const SIDO={"서울":"서울특별시","부산":"부산광역시","대구":"대구광역시","인천":"인천광역시","광주":"광주광역시","대전":"대전광역시","울산":"울산광역시","세종":"세종특별자치시","경기":"경기도","강원":"강원특별자치도","충북":"충청북도","충남":"충청남도","전북":"전북특별자치도","전남":"전라남도","경북":"경상북도","경남":"경상남도","제주":"제주특별자치도"};
@@ -174,9 +180,9 @@ async function drawHome(){
   const ms=await Promise.all(A.map(metrics));if(route!=="home")return;
   const item=(a,m)=>{const o=m.o,lease=curLease(a),gap=a.buy!=null?a.buy-(lease?lease.amt:0)-loanSum(a):null;
     const pl=a.st==="own"&&m.cur!=null&&a.buy!=null?m.cur-a.buy:null,roi=pl!=null&&gap>0?pl/gap*100:null;
-    return`<button type="button" class="as-item" data-go="#asset-${a.id}"><div class="t"><span>${esc(a.nm)}</span>${pl!=null?`<span class="${sc(pl)}">${pl>0?"+":""}${W(pl)}</span>`:""}</div>
+    return`<div class="as-row"><button type="button" class="as-item" data-go="#asset-${a.id}"><div class="t"><span>${esc(a.nm)}</span>${pl!=null?`<span class="${sc(pl)}">${pl>0?"+":""}${W(pl)}</span>`:""}</div>
       <div class="s">${esc(a.rg)} ${esc(a.dg||"")} · ${esc(a.ho||"동호 미입력")} · ${a.py!=null?Math.round(a.py)+"평":""}</div>
-      <div class="n">${a.st==="own"&&a.buy!=null?`<span><i>매수</i>${W(a.buy)}</span>`:`<span><i>목표 매수가</i>${a.target?W(a.target):"-"}</span>`}<span><i>현재 시세</i>${m.cur!=null?W(m.cur):"-"}</span>${roi!=null?`<span><i>수익률</i><b class="${sc(roi)}">${pc(roi)}</b></span>`:""}</div></button>`};
+      <div class="n">${a.st==="own"&&a.buy!=null?`<span><i>매수</i>${W(a.buy)}</span>`:`<span><i>목표 매수가</i>${a.target?W(a.target):"-"}</span>`}<span><i>현재 시세</i>${m.cur!=null?W(m.cur):"-"}</span>${roi!=null?`<span><i>수익률</i><b class="${sc(roi)}">${pc(roi)}</b></span>`:""}</div></button><div class="as-kind" data-kid="${esc(a.id)}"><button type="button" data-kind="home" aria-pressed="${a.kind==="home"}">본진</button><button type="button" data-kind="loc" aria-pressed="${a.kind==="loc"}">입지</button></div></div>`};
   $("asOwn").innerHTML=own.length?own.map(a=>item(a,ms[A.indexOf(a)])).join(""):'<div class="as-none">없음</div>';
   $("asCand").innerHTML=cand.length?cand.map(a=>item(a,ms[A.indexOf(a)])).join(""):'<div class="as-none">없음</div>';
   let pl=0,inv=0,ok=0;own.forEach(a=>{const m=ms[A.indexOf(a)],lease=curLease(a);if(m.cur!=null&&a.buy!=null){pl+=m.cur-a.buy;inv+=a.buy-(lease?lease.amt:0)-loanSum(a);ok++}});
@@ -355,6 +361,7 @@ function editForm(a,fl){
   return`<div class="as-sub" style="margin-top:0">물건 개요</div><div class="as-fm">
     <div class="as-2"><label class="as-f">동/호<input id="edHo" value="${esc(a.ho||"")}"></label>${own?`<label class="as-f">매수일<input id="edDt" type="date" value="${esc(a.buyDate||"")}"></label>`:`<label class="as-f">목표 매수가(만원)<input id="edTg" inputmode="numeric" value="${a.target||""}"></label>`}</div>
     <div class="as-2">${own?`<label class="as-f">매수금액(만원)<input id="edBuy" inputmode="numeric" value="${a.buy||""}"></label>`:'<div></div>'}<label class="as-f">층(자동 추출)<input id="edFl" inputmode="numeric" value="${a.floor!=null?a.floor:(fl!=null?fl:"")}" placeholder="${fl!=null?fl+"층":""}"></label></div>
+    <div class="as-f">본진/입지<div class="as-ch" id="edKind"><button type="button" data-v="home" aria-pressed="${a.kind==="home"}">본진</button><button type="button" data-v="loc" aria-pressed="${a.kind==="loc"}">입지</button></div></div>
     <div class="as-f">구분<div class="as-ch" id="edSt"><button type="button" data-v="own" aria-pressed="${own}">보유 물건</button><button type="button" data-v="cand" aria-pressed="${!own}">후보 물건</button></div></div></div>
   <div class="as-sub">물건 특성</div><div class="as-fm">${feat("로열동","royal")}${feat("향","dir",["남","남동","남서","동","서","북"])}${feat("확장","ext",["예","아니오"])}${feat("조망","view",["상","중","하"])}${feat("일조","sun",["상","중","하"])}${feat("구조","plan")}${feat("계단식/복도식","hall",["계단식","복도식","복합"])}${feat("수리 상태","fix",["올수리","부분","없음"])}<label class="as-f">기타<textarea data-f="etc">${esc(F.etc||"")}</textarea></label></div>
   <div class="as-sub">투자가치판단</div><div class="as-fm">${["A 시장","B 지역","C 단지","D 물건"].map(n=>`<label class="as-f">${n}<textarea data-j="${n[0]}">${esc(J[n[0]]||"")}</textarea></label>`).join("")}</div>
@@ -374,7 +381,7 @@ function editForm(a,fl){
 /* ---------- 저장/이벤트 ---------- */
 function readEdit(a){
   const V_=V(),g=s=>V_.querySelector(s);
-  const st=g("#edSt [aria-pressed=true]");if(st)a.st=st.dataset.v;
+  const st=g("#edSt [aria-pressed=true]");if(st)a.st=st.dataset.v;const kd=g("#edKind [aria-pressed=true]");a.kind=kd?kd.dataset.v:"";
   a.ho=g("#edHo").value.trim();
   if(g("#edDt"))a.buyDate=g("#edDt").value;if(g("#edBuy"))a.buy=num(g("#edBuy").value);if(g("#edTg"))a.target=num(g("#edTg").value);
   const fl=num(g("#edFl").value);a.floor=fl!=null?fl:(floorOf(a.ho));
@@ -531,12 +538,13 @@ async function report(a,kind){
 function setup(){
   const v=V();if(v._on)return;v._on=1;
   v.addEventListener("click",e=>{const t=e.target;let b;
+    if(b=t.closest("[data-kind]")){const a=A.find(x=>x.id===b.parentNode.dataset.kid);if(!a)return;a.kind=a.kind===b.dataset.kind?"":b.dataset.kind;save();b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(a.kind===x.dataset.kind)));return}
     if(b=t.closest("[data-go]")){location.hash=b.dataset.go;return}
     if(b=t.closest("[data-flow]")){try{window.__openFlow(b.dataset.flow)}catch(_){}return}
     if(b=t.closest("[data-more]")){moreRows=!moreRows;drawDetail(rid);return}
     if(b=t.closest("[data-tx]")){txTab=b.dataset.tx;const y=scrollY;drawDetail(rid).then(()=>scrollTo(0,y));return}
     if(b=t.closest("[data-pick]")){reg.pick=b.dataset.pick;drawNew();return}
-    const chip=t.closest(".as-ch button");if(chip){chip.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===chip?"true":"false"));
+    const chip=t.closest(".as-ch button");if(chip){const was=chip.getAttribute("aria-pressed")==="true",tg=chip.parentNode.id==="edKind";chip.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===chip&&!(tg&&was)?"true":"false"));
       if(chip.parentNode.id==="nwS"){$("nwOwn").hidden=chip.dataset.v!=="own";$("nwCand").hidden=chip.dataset.v==="own"}return}
     if(t.id==="nwGo"){const g=api(),k=$("nwT").value,o=g.D.find(x=>g.wKey(x)===k);if(!o)return;
       const own=$("nwS").querySelector("[aria-pressed=true]").dataset.v==="own",ho=$("nwHo").value.trim();
