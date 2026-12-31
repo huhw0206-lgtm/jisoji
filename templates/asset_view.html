@@ -96,6 +96,7 @@ const floorOf=ho=>{const m=String(ho||"").match(/(\d{3,4})\s*호/);if(!m)return 
 const curLease=a=>(a.lease||[]).slice().sort((x,y)=>(y.date||"").localeCompare(x.date||""))[0]||null;
 const loanSum=a=>(a.loans||[]).reduce((s,x)=>s+(+x.amt||0),0);
 /* ---------- 실거래·시세 (hist) ---------- */
+function bandName(fl,m,a){const seen=(m.p12||[]).filter(x=>!x[4]&&x[2]!=null).map(x=>x[2]),est=seen.length?Math.max(...seen,fl):fl,top=a.top>0?a.top:est,A=Math.max(1,Math.round(top/3));return fl<=A?"저층":fl<=A+8?"중층":fl<=A+16?"고층":"상층"}
 async function metrics(a){
   const g=api(),o=findRow(a),m={o,p12:[],j12:[],p6:[],j6:[],cur:null,last:null,hasTx:false};
   if(!g||!o)return m;
@@ -303,9 +304,13 @@ async function drawDetail(id){
   h+=`<details class="as-card" open><summary>④ 단지 정보</summary>${dnH}</details>`;
   /* ⑤ */
   const F=a.feat||{};
-  const lb=(()=>{if(!m.hasTx)return'<div class="as-none">층별 실거래 목록은 500세대 이상 20~40평형 단지만 제공돼요.</div>';const B=[[1,5,"저층"],[6,10,"중층"],[11,15,"고층"],[16,99,"초고층"]];
-    const rows=B.map(([lo,hi,nmB])=>{const r=m.p12.filter(x=>!x[4]&&x[2]!=null&&x[2]>=lo&&x[2]<=hi);const pp=r.map(x=>x[3]/a.py).sort((x,y)=>x-y);return{lo,hi,nmB,n:r.length,md:pp.length?pp[Math.floor(pp.length/2)]:null,me:fl!=null&&fl>=lo&&fl<=hi}}).filter(r=>r.n||r.me);
-    return`<table class="as-t"><thead><tr><th>구간</th><th>층</th><th>건수</th><th>평당가(중간값)</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.me?"me":""}"><td>${r.me?"★ ":""}${r.nmB}</td><td>${r.lo}~${r.hi>=99?"":r.hi}층</td><td>${r.n}건</td><td>${r.md?Math.round(r.md).toLocaleString()+"만원/평":"-"}</td></tr>`).join("")}</tbody></table>`})();
+  const lb=(()=>{if(!m.hasTx)return'<div class="as-none">층별 실거래 목록은 500세대 이상 20~40평형 단지만 제공돼요.</div>';const seen=m.p12.filter(x=>!x[4]&&x[2]!=null).map(x=>x[2]),est=seen.length?Math.max(...seen):null,top=a.top>0?a.top:(est!=null&&fl!=null?Math.max(est,fl):est),A=top>0?Math.max(1,Math.round(top/3)):null;
+    if(A==null)return'<div class="as-none">동 층수를 알 수 없어요. 아래 ⑦ 정보 수정에서 "동 층수(최고층)"를 입력해 주세요.</div>';
+    const B=[[1,A,"저층"],[A+1,A+8,"중층"],[A+9,A+16,"고층"]];
+    const hasEtc=m.p12.some(x=>!x[4]&&x[2]!=null&&x[2]>A+16);if(hasEtc)B.push([A+17,999,"기타(상층)"]);
+    const rows=B.map(([lo,hi,nmB])=>{const r=m.p12.filter(x=>!x[4]&&x[2]!=null&&x[2]>=lo&&x[2]<=hi);const pp=r.map(x=>x[3]/a.py).sort((x,y)=>x-y);return{lo,hi:hi>=999?99:hi,nmB,n:r.length,md:pp.length?pp[Math.floor(pp.length/2)]:null,me:fl!=null&&fl>=lo&&fl<=hi}});
+    const note=`<div class="as-note">${a.top>0?"동 층수 "+top+"층":"동 층수 미입력 → 거래된 최고층 "+top+"층으로 추정"} ÷ 3 = ${A} (반올림) · 저층 1~${A}층 · 중층 ${A+1}~${A+8}층 · 고층 ${A+9}~${A+16}층</div>`;
+    return`<table class="as-t"><thead><tr><th>구간</th><th>층</th><th>건수</th><th>평당가(중간값)</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.me?"me":""}"><td>${r.me?"★ ":""}${r.nmB}</td><td>${r.lo}~${r.hi>=99?"":r.hi}층</td><td>${r.n}건</td><td>${r.md?Math.round(r.md).toLocaleString()+"만원/평":"-"}</td></tr>`).join("")}</tbody></table>${note}`})();
   h+=`<details class="as-card" open><summary>⑤ 물건 정보</summary><div class="as-memo" style="font-weight:800">${nameLine.replace("·","·")}</div>
     <div class="as-r"><span>주소</span><b>${esc(addr)}</b></div>
     ${own?`<div class="as-r"><span>매수</span><b>${a.buyDate?esc(a.buyDate)+" · ":""}${land!=null?W(land):"-"}</b></div>`:""}
@@ -333,7 +338,7 @@ async function drawDetail(id){
     <div class="as-sub" style="margin-top:4px">A 시장 ${tag(ec.txt,ec.sg>0?"up":ec.sg<0?"dn":"")}</div><div class="as-note">경제지표는 부동산 ${ec.sg<0?"하락":ec.sg>0?"상승":"혼조"} 시그널 흐름입니다. ${ec.items.map(x=>x.n.replace(/\(.*\)/,"")+" <b>"+x.lab+"</b>").join(" · ")}.</div><div class="as-memo">${esc(J.A||"-")}</div>
     <div class="as-sec"><div class="as-sub">B 지역 ${rg?tag(rg.phase+(rg.isCur?" 시작":""),rg.phase==="상승"?"up":rg.phase==="하락"?"dn":""):""}</div>${rg&&rg.isCur&&rg.cur?`<div class="as-note" style="margin-top:0">${esc(mk(rg.S.m[rg.cur[1]].replace("-","")))}부터 ${rg.phase} ${rg.i-rg.cur[1]+1}개월째 · 누적 ${pc(rg.ch)}</div>`:""}<div class="as-memo">${esc(J.B||"-")}</div></div>
     <div class="as-sec"><div class="as-sub">C 단지 ${o?tag("단소지수 "+o.sum,"or"):""}</div>${o?`<div class="as-note" style="margin-top:0">${o.ym?esc(o.ym.slice(0,4))+"년 입주("+o.age+"년차) · ":""}${o.tot!=null?o.tot.toLocaleString()+"세대":""}${dongAvg&&o.ppp?" · 동 평균보다 "+Math.abs((o.ppp/dongAvg-1)*100).toFixed(0)+"% "+(o.ppp>=dongAvg?"높음":"낮음"):""}</div>`:""}<div class="as-memo">${esc(J.C||"-")}</div></div>
-    <div class="as-sec"><div class="as-sub">D 물건 ${fl!=null?tag(fl+"층 · "+(fl<=5?"저층":fl<=10?"중층":fl<=15?"고층":"초고층"),"or"):""}</div><div class="as-memo">${esc(J.D||"-")}</div></div>
+    <div class="as-sec"><div class="as-sub">D 물건 ${fl!=null?tag(fl+"층 · "+bandName(fl,m,a),"or"):""}</div><div class="as-memo">${esc(J.D||"-")}</div></div>
     <div class="as-sec"><div class="as-sub">매수 투자전략</div>${strat("bp","매수")}</div>
     <div class="as-sec"><div class="as-sub">매도 투자전략</div>${strat("sp","매도")}</div>
     <div class="as-sec"><div class="as-sub">수익 시뮬레이션</div>${simH}</div></details>`;
@@ -362,6 +367,7 @@ function editForm(a,fl){
   return`<div class="as-sub" style="margin-top:0">물건 개요</div><div class="as-fm">
     <div class="as-2"><label class="as-f">동/호<input id="edHo" value="${esc(a.ho||"")}"></label>${own?`<label class="as-f">매수일<input id="edDt" type="date" value="${esc(a.buyDate||"")}"></label>`:`<label class="as-f">목표 매수가(만원)<input id="edTg" inputmode="numeric" value="${a.target||""}"></label>`}</div>
     <div class="as-2">${own?`<label class="as-f">매수금액(만원)<input id="edBuy" inputmode="numeric" value="${a.buy||""}"></label>`:'<div></div>'}<label class="as-f">층(자동 추출)<input id="edFl" inputmode="numeric" value="${a.floor!=null?a.floor:(fl!=null?fl:"")}" placeholder="${fl!=null?fl+"층":""}"></label></div>
+    <div class="as-2"><label class="as-f">동 층수(최고층)<input id="edTop" inputmode="numeric" value="${a.top!=null?a.top:""}" placeholder="예: 25"></label><div></div></div>
     <div class="as-f">본진/입지<div class="as-ch" id="edKind"><button type="button" data-v="home" aria-pressed="${a.kind==="home"}">본진</button><button type="button" data-v="loc" aria-pressed="${a.kind==="loc"}">입지</button></div></div>
     <div class="as-f">구분<div class="as-ch" id="edSt"><button type="button" data-v="own" aria-pressed="${own}">보유 물건</button><button type="button" data-v="cand" aria-pressed="${!own}">후보 물건</button></div></div></div>
   <div class="as-sub">물건 특성</div><div class="as-fm">${feat("로열동","royal")}${feat("향","dir",["남","남동","남서","동","서","북"])}${feat("확장","ext",["예","아니오"])}${feat("조망","view",["상","중","하"])}${feat("일조","sun",["상","중","하"])}${feat("구조","plan")}${feat("계단식/복도식","hall",["계단식","복도식","복합"])}${feat("수리 상태","fix",["올수리","부분","없음"])}<label class="as-f">기타<textarea data-f="etc">${esc(F.etc||"")}</textarea></label></div>
@@ -386,6 +392,7 @@ function readEdit(a){
   a.ho=g("#edHo").value.trim();
   if(g("#edDt"))a.buyDate=g("#edDt").value;if(g("#edBuy"))a.buy=num(g("#edBuy").value);if(g("#edTg"))a.target=num(g("#edTg").value);
   const fl=num(g("#edFl").value);a.floor=fl!=null?fl:(floorOf(a.ho));
+  {const tp=num(g("#edTop").value);a.top=tp>0?Math.round(tp):null}
   a.feat=a.feat||{};V_.querySelectorAll("[data-f]").forEach(e=>{a.feat[e.dataset.f]=e.value.trim()});
   V_.querySelectorAll("[data-chip]").forEach(c=>{const k=c.dataset.chip.slice(2),p=c.querySelector("[aria-pressed=true]");a.feat[k]=p?p.dataset.v:""});
   a.judge={};V_.querySelectorAll("[data-j]").forEach(e=>{a.judge[e.dataset.j]=e.value.trim()});
