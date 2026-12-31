@@ -273,7 +273,7 @@ async function drawDetail(id){
     ${(()=>{if(!o)return"";const ds=g.D.filter(x=>x.rg===o.rg&&x.dg===o.dg&&x.ppp!=null).map(x=>x.ppp).sort((x,y)=>x-y);if(!ds.length)return"";const md=ds[Math.floor(ds.length/2)];return`<div class="as-r"><span>동 위치</span><b>${esc(o.dg)} ${Math.round(md).toLocaleString()}만원/평 · ${esc(sigun(o.rg))} ${Math.round(rg.now).toLocaleString()}만원/평 <span class="${sc(md-rg.now)}">${pc((md/rg.now-1)*100)}</span></b></div>`})()}
     <div class="as-sub">과거 사이클</div>
     <table class="as-t"><tbody>${rg.past.slice(0,8).map(p=>`<tr><td>${esc(p.s.replace("-","."))}~${esc(p.e.replace("-","."))}</td><td>${p.n}개월</td><td class="${p.t==="U"?"up":"dn"}">${p.t==="U"?"상승":"하락"}</td><td class="${sc(p.ch)}">${pc(p.ch)}</td></tr>`).join("")}</tbody></table>
-    <div class="as-sub">지소테이블 (현재 기준) · 입주 물량과 수요량 (수집된 전체 기간)</div><div class="as-flow" id="asFlow"></div>`}
+    <div class="as-sub">지소테이블 (현재 기준) · 입주 물량과 수요량 (최근 10년)</div><div class="as-flow" id="asFlow"></div>`}
   h+=`<details class="as-card" open><summary>③ 지역 정보</summary>${regH}</details>`;
   /* ④ */
   let dnH='<div class="as-none">단지 자료를 찾지 못했어요.</div>';
@@ -434,7 +434,7 @@ function parseDetail(a,c){
       if(cl.contains("as-note")||cl.contains("as-none")){const t=sq(e.textContent);if(t)out.push({t:"note",text:t});continue}
       if(cl.contains("as-memo")){out.push({t:"memo",text:e.textContent.replace(/\n{2,}/g,"\n").trim(),b:/800|700|bold/.test(e.style.fontWeight)});continue}
       if(cl.contains("as-ct")){const t=sq(e.textContent.replace("삭제",""));out.push({t:"memo",text:t});continue}
-      if(cl.contains("as-flow")){[["cvT","지소테이블 · 매매평단가"],["cvB","지소지수"],["cvI","입주 물량과 수요량 (수집된 전체 기간)"]].forEach(([id,t])=>{const cv=e.querySelector("#"+id);if(cv){out.push({t:"h",text:t});out.push({t:"img",el:cv})}});continue}
+      if(cl.contains("as-flow")){[["cvT","지소테이블 · 매매평단가"],["cvB","지소지수"],["cvI","입주 물량과 수요량 (최근 10년)"]].forEach(([id,t])=>{const cv=e.querySelector("#"+id);if(cv){out.push({t:"h",text:t});out.push({t:"img",el:cv})}});continue}
       if(e.tagName==="svg"){out.push({t:"img",el:e});continue}
     }return out}
   return{title:sq(h1.textContent),meta:sq(h1.nextElementSibling.textContent),secs:cards.map(cd=>({title:sq(cd.querySelector("summary").textContent),blocks:walk(cd)}))}}

@@ -549,7 +549,7 @@ const ipHover={id:"ipHover",afterDatasetsDraw(ch){const act=ch.tooltip&&ch.toolt
 function drawIpju(){const cv=$("#cvI");if(!cv||typeof Chart==="undefined")return;
   const r=ALL.r[region],mm=IPJU.r[region]||{k:{},p:{}},L=DATA.m.slice();
   {let y=+L[N-1].slice(0,4),m=+L[N-1].slice(5,7);for(let k=0;k<IPFUT;k++){m++;if(m>12){m=1;y++}L.push(y+"-"+String(m).padStart(2,"0"))}}
-  const lo=window.__ipFull?0:start,hi=Math.min(N-1,start+win-1),xmax=window.__ipFull?L.length-1:(hi>=N-1?L.length-1:hi);
+  const lo=window.__ipFull?Math.max(0,L.findIndex(m=>+m.slice(0,4)>=(+L[L.length-1].slice(0,4))-10)):start,hi=Math.min(N-1,start+win-1),xmax=window.__ipFull?L.length-1:(hi>=N-1?L.length-1:hi);
   const yv=(arr,y)=>{const v=arr&&arr[y-2006];return v==null?null:v};
   let lastD=null;for(let y=2006;y<=2030;y++){const v=yv(r.yd,y);if(v)lastD=y}
   const yi=L.map(l=>{const y=+l.slice(0,4);return y<=2029?yv(r.yi,y):null});
