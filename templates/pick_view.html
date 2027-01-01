@@ -55,6 +55,12 @@
 .pk-end{text-align:center;color:var(--mute);font-size:12px;padding:6px}
 .pk-rgh{flex:0 0 100%;font:700 12px var(--f-body);margin-top:4px}
 .pk-rgh small{font-weight:500;color:var(--mute)}
+.pk-diff{margin:10px 0;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--card,transparent)}
+.pk-diff>summary{cursor:pointer;padding:11px 14px;font-weight:600;font-size:14px}
+.pk-dbody{padding:0 12px 12px;display:grid;gap:8px}.pk-dn{font-size:12px;opacity:.7;line-height:1.5}
+.pk-df{border:1px solid var(--line,#ddd);border-left-width:4px;border-radius:10px;padding:8px 10px}.pk-df.up{border-left-color:#e5484d}.pk-df.dn{border-left-color:#3b82f6}
+.pk-dh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}.pk-dh em{font-size:11px;opacity:.7;font-style:normal}.pk-dh span{margin-left:auto;font-size:13px}
+.pk-df ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.55}
 .pk-regs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
 .pk-rg{font:600 12px var(--f-body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer}
 .pk-rg em{font-style:normal;color:var(--accent);margin-left:5px}
@@ -96,6 +102,7 @@
   </div>
   <div class="pk-note" id="pkSum"></div>
   <div class="pk-regs" id="pkRegs"></div>
+  <details class="pk-diff" id="pkDiff" hidden></details>
   <div class="pk-list" id="pkList"></div>
   <details>
     <summary>이 순위는 어떻게 정해졌나요?</summary>
@@ -126,8 +133,8 @@ const $=id=>document.getElementById(id),KEY="pick_limit_v2",KS="pick_size_v1";le
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const eok=v=>(v/10000).toFixed(v>=100000?0:2).replace(/\.?0+$/,"")+"억";
 function seed(){return (typeof ALL!=="undefined"&&ALL&&ALL.r)?ALL:(typeof SEED!=="undefined"?SEED:null)}
-function regionTiers(){
-  const a=seed();if(!a||!a.m)return null;const i=bIdx(a.m),out={};
+function regionTiers(ii,full){
+  const a=seed();if(!a||!a.m)return null;const i=ii==null?bIdx(a.m):ii,out={};
   const pm3=(R,k)=>{let q=0,c=0;for(let j=k-2;j<=k;j++){const x=R.p&&R.p[j];if(x!=null&&x>0){q+=x;c++}}return c>=2?q/c:null};
   const vavg=(R,k,n,mn)=>{let q=0,c=0;for(let j=k-n+1;j<=k;j++){const w=R.vol&&R.vol[j];if(w!=null){q+=w;c++}}return c>=mn?q/c:null};
   Object.keys(a.r).forEach(k=>{const R=a.r[k];if(!R||!R.p)return;
@@ -135,10 +142,37 @@ function regionTiers(){
     const ch=n=>{const o=pm3(R,i-n);return o?c/o-1:null};
     const r3=ch(3),r6=ch(6),r12=ch(12),v3=vavg(R,i,3,2),v24=vavg(R,i,24,12);
     if(r3==null||r6==null||r12==null||v3==null||!v24)return;
-    const rp=r3>0&&r6>0&&r12>0&&v3/v24>=1;if(!rp)return;
+    const vr=v3/v24,rp=r3>0&&r6>0&&r12>0&&vr>=1;
     const v=R.v?R.v[i]:null,s1=v!=null&&v>=4&&r12>=0;
-    out[k]={tier:s1?1:2,r3,r12}});
+    if(!rp&&!full)return;
+    out[k]={tier:rp?(s1?1:2):0,r3,r6,r12,vr,v}});
   return{map:out,base:a.m[i]};
+}
+/* 지난달 기준 1·2순위 지역과 이번 달 비교 (같은 규칙을 기준월 −1 에 적용) */
+function diffHtml(){
+  const a=seed();if(!a||!a.m)return"";const i=bIdx(a.m);if(i<1)return"";
+  const A=regionTiers(i-1,true),B=regionTiers(i,true);if(!A||!B)return"";
+  const T=["해당 없음","1순위","2순위"],ord=t=>t===1?0:t===2?1:2;
+  const pc=x=>(x>=0?"+":"")+(x*100).toFixed(1)+"%";
+  const rows=[];let n1a=0,n1b=0,n2a=0,n2b=0;
+  Object.keys(a.r).forEach(k=>{const x=A.map[k],y=B.map[k],ta=x?x.tier:0,tb=y?y.tier:0;
+    if(ta===1)n1a++;if(tb===1)n1b++;if(ta===2)n2a++;if(tb===2)n2b++;
+    if(ta===tb||(!x&&!y))return;
+    const why=[];
+    if(x&&y){
+      const fl=(n,f,lab,fmt)=>{const o=f(x),q=f(y);if(o!==q)why.push(lab+" "+(q?"충족":"미달")+" ("+fmt(x)+" → "+fmt(y)+")")};
+      fl("r3",z=>z.r3>0,"3개월 평단가 상승",z=>pc(z.r3));fl("r6",z=>z.r6>0,"6개월 평단가 상승",z=>pc(z.r6));fl("r12",z=>z.r12>0,"12개월 평단가 상승",z=>pc(z.r12));
+      fl("vr",z=>z.vr>=1,"거래량(최근 3개월÷24개월 평균)",z=>Math.round(z.vr*100)+"%");
+      if(ta>0&&tb>0){if(x.v!==y.v&&((x.v>=4)!==(y.v>=4)))why.push("거래량지수 "+x.v+" → "+y.v+" (1순위는 4 이상)");if((x.r12>=0)!==(y.r12>=0))why.push("12개월 평단가 변동 "+pc(x.r12)+" → "+pc(y.r12))}
+    }else if(!x||!y){why.push("지난달 자료 부족")}
+    if(!why.length)why.push("조건 경계값 근처에서 소폭 변동");
+    rows.push({k,ta,tb,why,x:!!(window.__danGet&&window.__danGet().REGU(k))})});
+  rows.sort((p,q)=>(ord(p.tb)-ord(q.tb))||(ord(p.ta)-ord(q.ta)));
+  const lab=(t)=>t?'<b class="t'+t+'">'+T[t]+'</b>':'<span>해당 없음</span>';
+  const cls=r=>r.tb&&(!r.ta||r.tb<r.ta)?"up":"dn";
+  const head='<summary>지난달('+esc(A.base)+') 대비 변동 · 1순위 '+n1a+'→'+n1b+'곳, 2순위 '+n2a+'→'+n2b+'곳 · 바뀐 지역 '+rows.length+'곳</summary>';
+  const body=rows.length?rows.map(r=>'<div class="pk-df '+cls(r)+'"><div class="pk-dh"><b>'+esc(r.k)+'</b>'+(r.x?'<em>규제지역</em>':'')+'<span>'+lab(r.ta)+' → '+lab(r.tb)+'</span></div><ul>'+r.why.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></div>').join(""):'<div class="pk-empty">지난달과 1·2순위 지역이 같아요.</div>';
+  return head+'<div class="pk-dbody"><div class="pk-dn">'+esc(A.base)+' → '+esc(B.base)+' 기준 · 같은 규칙(R 통과 = 3·6·12개월 평단가 상승 + 거래량 평균 이상, 1순위 = 거래량지수 4 이상 + 12개월 상승)을 두 달에 똑같이 적용한 결과예요. 규제지역도 포함해 보여줘요.</div>'+body+'</div>';
 }
 window.__bIdx=m=>{const n=new Date(),t=new Date(n.getFullYear(),n.getMonth()-2,1),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0"),i=m.indexOf(s);return i>=0?i:(s>m[m.length-1]?m.length-1:m.length-2)};
 const bIdx=window.__bIdx;
@@ -187,6 +221,7 @@ async function fillTx(btn){
 }
 function render(){
   const host=$("pkList"),sum=$("pkSum");
+  {const de=$("pkDiff");if(de)de.hidden=true}
   const cv=parseFloat($("pkLimit").value)/10000;
   document.querySelectorAll("#pkChips button").forEach(b=>b.setAttribute("aria-pressed",parseFloat(b.dataset.v)/10000===cv?"true":"false"));
   document.querySelectorAll("#pkSize button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===size?"true":"false"));
@@ -198,6 +233,7 @@ function render(){
   if(!S){host.innerHTML="";sum.textContent="";$("pkRegs").innerHTML="";return}
   const val=S.val,sz=S.size,hi=S.strat==="loc"?homeInfo():null;
   if(hi&&hi.minP==null){host.innerHTML='<div class="pk-empty">자산 탭에서 본진으로 체크한 물건이 없어요. 본진 물건을 체크한 뒤 다시 검색해 주세요.</div>';sum.textContent="";$("pkRegs").innerHTML="";return}
+  try{const dh=S.strat==="loc"?"":diffHtml(),de=$("pkDiff");if(de){const was=de.open;de.innerHTML=dh;de.hidden=!dh;de.open=was}}catch(e){console.error("변동",e)}
   let r;try{r=compute(val*10000,sz,hi?hi.minP:null)}catch(e){console.error("투자 후보",e);r=null}
   if(!r&&(window.__pkTry=(window.__pkTry||0)+1)<=8){setTimeout(render,400)}
   if(!r){host.innerHTML='<div class="pk-empty">자료를 불러오는 중이거나 계산에 실패했어요. 새로고침 해 주세요.</div>';sum.textContent="";return}
