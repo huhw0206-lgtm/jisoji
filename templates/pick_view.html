@@ -127,7 +127,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",
 const eok=v=>(v/10000).toFixed(v>=100000?0:2).replace(/\.?0+$/,"")+"억";
 function seed(){return (typeof ALL!=="undefined"&&ALL&&ALL.r)?ALL:(typeof SEED!=="undefined"?SEED:null)}
 function regionTiers(){
-  const a=seed();if(!a||!a.m)return null;const i=a.m.length-2,out={};
+  const a=seed();if(!a||!a.m)return null;const i=bIdx(a.m),out={};
   const pm3=(R,k)=>{let q=0,c=0;for(let j=k-2;j<=k;j++){const x=R.p&&R.p[j];if(x!=null&&x>0){q+=x;c++}}return c>=2?q/c:null};
   const vavg=(R,k,n,mn)=>{let q=0,c=0;for(let j=k-n+1;j<=k;j++){const w=R.vol&&R.vol[j];if(w!=null){q+=w;c++}}return c>=mn?q/c:null};
   Object.keys(a.r).forEach(k=>{const R=a.r[k];if(!R||!R.p)return;
@@ -140,7 +140,9 @@ function regionTiers(){
     out[k]={tier:s1?1:2,r3,r12}});
   return{map:out,base:a.m[i]};
 }
-function rprice(k){const a=seed();if(!a||!a.r||!a.r[k])return null;const x=a.r[k].p&&a.r[k].p[a.m.length-2];return x>0?x:null}
+window.__bIdx=m=>{const n=new Date(),t=new Date(n.getFullYear(),n.getMonth()-2,1),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0"),i=m.indexOf(s);return i>=0?i:(s>m[m.length-1]?m.length-1:m.length-2)};
+const bIdx=window.__bIdx;
+function rprice(k){const a=seed();if(!a||!a.r||!a.r[k])return null;const x=a.r[k].p&&a.r[k].p[bIdx(a.m)];return x>0?x:null}
 function homeAssets(){try{return (window.__assetGet?window.__assetGet():[]).filter(a=>a.kind==="home")}catch(_){return[]}}
 function homeInfo(){const hs=homeAssets(),api=window.__danGet&&window.__danGet();
   const L=hs.map(a=>{const o=api?api.D.find(x=>api.wKey(x)===a.k)||null:null;return{a,o,rp:rprice(a.rg)}});

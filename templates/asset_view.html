@@ -117,7 +117,7 @@ function econ(){
   return{items:out,sg:t>=2?1:t<=-2?-1:0,txt:t>=2?"상승 흐름":t<=-2?"하락 흐름":"혼조"}}
 function region(a){
   const S=seed();if(!S||!S.r)return null;const R=S.r[a.rg];if(!R)return null;
-  const i=S.m.length-2,p=R.p||[];if(p[i]==null)return null;
+  const i=(window.__bIdx?window.__bIdx(S.m):S.m.length-2),p=R.p||[];if(p[i]==null)return null;
   const ph=(R.ph||[]).slice(),pi=ph.filter(x=>x[1]<=i).sort((x,y)=>y[1]-x[1]);
   const cur=pi[0]||null,isCur=cur&&cur[2]>=i-1;
   const at=j=>{const x=ph.find(([t,s,e])=>s<=j&&j<=e);return x?(x[0]==="U"?"상승":"하락"):"보합"};

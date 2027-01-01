@@ -379,7 +379,7 @@ function wToggle(o){const k=wKey(o),i=WL.findIndex(x=>x.k===k);if(i>=0)WL.splice
    근거: 2006~2025년 전 지역 단지·평형 약 103만 건, 지표 20개 조합 약 13만 개 규칙 전수 검토 + 국면 하나씩 빼고 확인(12개월 뒤 -10% 이하 실패율). 과거 통과 때 실패율 0.8~2.4%(전체 4~25%). */
 const g1Calc=o=>{try{const A=(typeof ALL!=="undefined"&&ALL&&ALL.r)?ALL:(typeof SEED!=="undefined"?SEED:null);if(!A)return null;
   const R=A.r[o.rg],M=A.m||(typeof DATA!=="undefined"?DATA.m:null);if(!R||!M||!R.v||!R.p)return null;
-  const i=M.length-2;if(i<14)return null;
+  const i=(window.__bIdx?window.__bIdx(M):M.length-2);if(i<14)return null;
   const mean=e=>{let q=0,c=0;for(let k=e-2;k<=e;k++){const x=R.p[k];if(x!=null&&x>0){q+=x;c++}}return c>=2?q/c:null};
   const v=R.v[i],a=mean(i),b=mean(i-12);if(v==null||a==null||b==null)return null;
   const r12=a/b-1;return{v,r12,m:M[i],ok:(v>=4&&r12>=0)?1:0}}catch(_){return null}};
