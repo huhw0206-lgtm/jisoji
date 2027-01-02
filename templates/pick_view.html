@@ -60,6 +60,7 @@
 .pk-dbody{padding:0 12px 12px;display:grid;gap:8px}.pk-dn{font-size:12px;opacity:.7;line-height:1.5}
 .pk-df{border:1px solid var(--line,#ddd);border-left-width:4px;border-radius:10px;padding:8px 10px}.pk-df.up{border-left-color:#e5484d}.pk-df.dn{border-left-color:#3b82f6}
 .pk-dh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}.pk-dh em{font-size:11px;opacity:.7;font-style:normal}.pk-dh span{margin-left:auto;font-size:13px}
+.pk-dgh{font-weight:600;font-size:14px;margin-top:6px}.pk-dgh small{font-weight:400;opacity:.65;font-size:12px}.pk-dnone{font-size:13px;opacity:.6;padding:2px 2px 4px}
 .pk-df ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.55}
 .pk-regs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
 .pk-rg{font:600 12px var(--f-body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer}
@@ -171,7 +172,9 @@ function diffHtml(){
   const lab=(t)=>t?'<b class="t'+t+'">'+T[t]+'</b>':'<span>해당 없음</span>';
   const cls=r=>r.tb&&(!r.ta||r.tb<r.ta)?"up":"dn";
   const head='<summary>지난달('+esc(A.base)+') 대비 변동 · 1순위 '+n1a+'→'+n1b+'곳, 2순위 '+n2a+'→'+n2b+'곳 · 바뀐 지역 '+rows.length+'곳</summary>';
-  const body=rows.length?rows.map(r=>'<div class="pk-df '+cls(r)+'"><div class="pk-dh"><b>'+esc(r.k)+'</b>'+(r.x?'<em>규제지역</em>':'')+'<span>'+lab(r.ta)+' → '+lab(r.tb)+'</span></div><ul>'+r.why.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></div>').join(""):'<div class="pk-empty">지난달과 1·2순위 지역이 같아요.</div>';
+  const G=[["g1","1순위로 올라온 지역",r=>r.tb===1&&r.ta!==1,"2순위였거나 순위에 없다가 1순위가 된 지역"],["g2","새로 2순위에 들어온 지역",r=>r.tb===2&&r.ta===0,"순위에 없다가 2순위가 된 지역"],["g3","1순위에서 내려온 지역",r=>r.ta===1&&r.tb===2,"1순위였다가 2순위로 내려간 지역"],["g4","순위에서 빠진 지역",r=>r.tb===0,"1·2순위였다가 기준 미달로 빠진 지역"]];
+  const card=r=>'<div class="pk-df '+cls(r)+'"><div class="pk-dh"><b>'+esc(r.k)+'</b>'+(r.x?'<em>규제지역</em>':'')+'<span>'+lab(r.ta)+' → '+lab(r.tb)+'</span></div><ul>'+r.why.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></div>';
+  const body=G.map(([c,t,f,sub])=>{const L=rows.filter(f);return '<div class="pk-dgh">'+t+' <small>'+L.length+'곳 · '+sub+'</small></div>'+(L.length?L.map(card).join(""):'<div class="pk-dnone">없어요</div>')}).join("");
   return head+'<div class="pk-dbody"><div class="pk-dn">'+esc(A.base)+' → '+esc(B.base)+' 기준 · 같은 규칙(R 통과 = 3·6·12개월 평단가 상승 + 거래량 평균 이상, 1순위 = 거래량지수 4 이상 + 12개월 상승)을 두 달에 똑같이 적용한 결과예요. 규제지역도 포함해 보여줘요.</div>'+body+'</div>';
 }
 window.__bIdx=m=>{const n=new Date(),t=new Date(n.getFullYear(),n.getMonth()-2,1),s=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0"),i=m.indexOf(s);return i>=0?i:(s>m[m.length-1]?m.length-1:m.length-2)};
